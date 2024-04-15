@@ -2,17 +2,18 @@
 // import IndexRouters from "./router/index"
 
 //scss
-import "./assets/scss/hope-ui.scss"
-import "./assets/scss/custom.scss"
-import "./assets/scss/dark.scss"
-import "./assets/scss/rtl.scss"
-import "./assets/scss/customizer.scss"
+import "./main/webapp/assets/scss/hope-ui.scss";
+import "./main/webapp/assets/scss/custom.scss";
+import "./main/webapp/assets/scss/dark.scss";
+import "./main/webapp/assets/scss/rtl.scss";
+
+import "./main/webapp/assets/scss/customizer.scss"
 
 // Redux Selector / Action
 import { useDispatch } from 'react-redux';
 
 // import state selectors
-import { setSetting } from './store/setting/actions'
+import { setSetting } from "./main/webapp/store/setting/actions";
 
 function App({children}) {
   const dispatch = useDispatch()
