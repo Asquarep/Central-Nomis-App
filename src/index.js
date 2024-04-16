@@ -1,29 +1,32 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
-import reportWebVitals from "./reportWebVitals";
+
 
 //router
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 //store
 import { Provider } from "react-redux";
 //reducer
-import { store } from "./store";
+import { store } from "./main/webapp/store";
 
-import Index from "./views/dashboard/auth/sign-in";
-import { IndexRouters } from "./router";
-import { SimpleRouter } from "./router/simple-router";
-import { DefaultRouter } from "./router/default-router";
+import Index from "./main/webapp/views/dashboard/auth/sign-in";
+import { IndexRouters } from "./main/webapp/router";
+import { SimpleRouter } from "./main/webapp/router/simple-router";
+import { DefaultRouter } from "./main/webapp/router/default-router";
 
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <Index />,
-  },
-  ...DefaultRouter,
-  ...IndexRouters,
-  ...SimpleRouter
-] ,{basename: process.env.PUBLIC_URL });
+const router = createBrowserRouter(
+  [
+    {
+      path: "/",
+      element: <Index />,
+    },
+    ...DefaultRouter,
+    ...IndexRouters,
+    ...SimpleRouter,
+  ],
+  { basename: process.env.PUBLIC_URL }
+);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -35,7 +38,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   </React.StrictMode>
 );
 
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+
