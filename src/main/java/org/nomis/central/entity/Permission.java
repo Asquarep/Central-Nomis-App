@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Set;
+
 @Getter
 @Setter
 @Entity
@@ -24,8 +26,7 @@ public class Permission extends Audit {
     private String permissionUuid;
     @Column(name = "permission_description")
     private String description;
-    @ManyToOne
-    @JoinColumn(name = "role_id")
-    private Role role;
+    @ManyToMany(mappedBy = "permissions")
+    private Set<Role> role;
 
 }

@@ -35,7 +35,11 @@ public class User extends Audit implements UserDetails, Principal {
     private boolean accountLocked;
     private boolean enabled;
     private String userUuid;
-    @ManyToMany(fetch = FetchType.EAGER, mappedBy = "user")
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles;
     @ManyToOne
     @JoinColumn(name = "organization_id")

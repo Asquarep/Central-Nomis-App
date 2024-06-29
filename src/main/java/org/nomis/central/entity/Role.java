@@ -24,10 +24,13 @@ public class Role extends Audit{
     @Column(unique = true)
     private String roleUuid;
     @ManyToMany(mappedBy = "roles")
-    @JoinColumn(name = "user_id")
     @JsonIgnore
     private Set<User> user;
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "role")
-    private List<Permission> permissions;
+    @ManyToMany(fetch = FetchType.EAGER, mappedBy = "role")
+    @JoinTable(
+            name = "role_permission",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id"))
+    private Set<Permission> permissions;
 
 }
