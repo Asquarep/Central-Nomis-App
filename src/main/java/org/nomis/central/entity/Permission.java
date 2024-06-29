@@ -18,9 +18,11 @@ public class Permission extends Audit {
             strategy = GenerationType.SEQUENCE)
     @Id
     private Long id;
+    @Column(name = "permission_name")
     private String name;
     @Column(unique = true)
     private String permissionUuid;
+    @Column(name = "permission_description")
     private String description;
     @ManyToOne
     @JoinColumn(name = "role_id")
