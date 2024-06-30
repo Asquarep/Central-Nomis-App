@@ -1,7 +1,6 @@
-package org.nomis.central.config;
+package org.nomis.central.security;
 
 import lombok.RequiredArgsConstructor;
-import org.nomis.central.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -33,8 +32,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(
-                                "/auth/**",
-                                ""
+                                "/auth/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
