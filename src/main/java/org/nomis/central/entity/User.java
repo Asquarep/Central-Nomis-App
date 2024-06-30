@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 @NoArgsConstructor
 @ToString
+@Builder
 @Table(name = "nomis_central_user")
 public class User extends Audit implements UserDetails, Principal {
 

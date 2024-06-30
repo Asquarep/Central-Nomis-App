@@ -1,12 +1,12 @@
 package org.nomis.central.service;
 
+import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AuthenticationService {
+public interface AuthenticationService {
 
 
-    public Object register(RegistrationRequest request) {
-    }
+    ApiResponse register(RegistrationRequest request);
 }
