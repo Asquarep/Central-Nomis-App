@@ -7,19 +7,19 @@ import org.nomis.central.entity.SubOrganization;
 import org.nomis.central.exception.OrganizationAlreadyExistException;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.SubOrganizationRepository;
+import org.nomis.central.service.OrganizationService;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class OrganizationServiceImpl {
+public class OrganizationServiceImpl implements OrganizationService {
 
     private final SubOrganizationRepository subOrganizationRepository;
 
     private final OrganizationRepository organizationRepository;
 
 
-
-
+    @Override
     public Organization createOrganization(OrganizationRequest request) {
 
         // Check if the organization already exists

@@ -1,25 +1,34 @@
 package org.nomis.central.serviceImpl;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
+import org.nomis.central.dto.AuthenticationRequest;
+import org.nomis.central.dto.AuthenticationResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.Role;
+import org.nomis.central.entity.Token;
 import org.nomis.central.entity.User;
-import org.nomis.central.exception.OrganizationNotFoundException;
-import org.nomis.central.exception.RoleNotFoundException;
-import org.nomis.central.exception.UserAlreadyExistException;
+import org.nomis.central.exception.*;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.RoleRepository;
+import org.nomis.central.repository.TokenRepository;
 import org.nomis.central.repository.UserRepository;
+import org.nomis.central.security.JwtService;
 import org.nomis.central.service.AuthenticationService;
 
 import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,8 +40,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    private final UUIDGenerator uuidGenerator;
     private final OrganizationRepository organizationRepository;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final TokenRepository tokenRepository;
     //private final EmailService emailService;
 
 
@@ -68,15 +79,55 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .build();
 
 
-        User save = userRepository.save(user);
+        User saveUser = userRepository.save(user);
 
-       // sendValidationEmail(user);
+       // TODO sendValidationEmail(user);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
                 .message("User registered successfully")
-                .data(save)
+                .data(saveUser)
                 .build();
+    }
+
+    @Override
+    public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        var auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                )
+        );
+        var claims = new HashMap<String, Object>();
+        var user =((User)auth.getPrincipal());
+        claims.put("fullName", user.getFullName());
+        var jwtToken = jwtService.generateToken(claims, user);
+
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .build();
+    }
+
+    @Override
+    @Transactional
+    public void activateAccount(String token) {
+
+        Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
+                new tokenNotFoundException("Invalid Token"));
+        // if token is expired
+        if(LocalDateTime.now().isAfter(savedToken.getExpiryAt())){
+           // sendValidationEmail(savedToken.getUser());
+            throw  new TokenHasExpiredException("token has expired. A new token has been sent to the same email address");
+        }
+        var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
+                ()-> new UserNotFoundException("user Not found"));
+        user.setEnabled(true);
+        userRepository.save(user);
+        savedToken.setValidatedAt(LocalDateTime.now());
+        tokenRepository.save(savedToken);
+
+
+
     }
 
 //    private void sendValidationEmail(User user) {
