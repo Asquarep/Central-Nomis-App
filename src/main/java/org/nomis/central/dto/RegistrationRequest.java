@@ -34,12 +34,10 @@ public class RegistrationRequest{
     @NotEmpty(message = "phone number is required")
     @NotBlank(message = "phone number is required")
     private String phoneNumber;
-    @NotEmpty(message = "role number is required")
-    @NotBlank(message = "role number is required")
     private List<String> roleNames;
     @NotEmpty(message = "role number is required")
     @NotBlank(message = "role number is required")
-    private String organizationName;
+    private String organization;
 
 
 }

@@ -1,5 +1,6 @@
 package org.nomis.central.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,7 +27,8 @@ public class Permission extends Audit {
     private String permissionUuid;
     @Column(name = "permission_description")
     private String description;
-    @ManyToMany(mappedBy = "permissions")
-    private Set<Role> role;
+    @ManyToMany(fetch = FetchType.EAGER, mappedBy = "permissions")
+    @JsonIgnore
+    private Set<Role> roles;
 
 }

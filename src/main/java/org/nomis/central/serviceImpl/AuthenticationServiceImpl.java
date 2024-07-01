@@ -8,7 +8,7 @@ import org.nomis.central.entity.Role;
 import org.nomis.central.entity.User;
 import org.nomis.central.exception.OrganizationNotFoundException;
 import org.nomis.central.exception.RoleNotFoundException;
-import org.nomis.central.exception.UserNotFoundException;
+import org.nomis.central.exception.UserAlreadyExistException;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.UserRepository;
@@ -33,13 +33,15 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final UserRepository userRepository;
     private final UUIDGenerator uuidGenerator;
     private final OrganizationRepository organizationRepository;
+    //private final EmailService emailService;
+
 
     @Override
     public ApiResponse register(RegistrationRequest request) {
 
         var userOptional = userRepository.findByEmail(request.getEmail());
-        if(userOptional.isEmpty()){
-            throw new UserNotFoundException("user not found ");
+        if(userOptional.isPresent()){
+            throw new UserAlreadyExistException("user already exist ");
         }
 
         // Find the roles by their names
@@ -49,10 +51,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .collect(Collectors.toSet());
 
         // Find the organization by its name
-        Organization organization = organizationRepository.findByName(request.getOrganizationName())
+        Organization organization = organizationRepository.findByName(request.getOrganization())
                 .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
 
-        String userUuid = uuidGenerator.generateRandomUUID();
+        String userUuid = UUIDGenerator.generateRandomUUID();
 
         var user = User.builder()
                 .username(request.getUsername())
@@ -61,11 +63,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .accountLocked(false)
                 .userUuid(userUuid)
                 .enabled(false)
-                .roles(roles) // Set the roles
+                .roles(roles)// Set the roles
                 .organization(organization) // Set the organization
                 .build();
 
+
         User save = userRepository.save(user);
+
+       // sendValidationEmail(user);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
@@ -73,4 +78,12 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .data(save)
                 .build();
     }
+
+//    private void sendValidationEmail(User user) {
+//        var newToken = tokenGenerator.generateAndSendActivationToken(user);
+//        //send email
+//    }
+
+
+
 }

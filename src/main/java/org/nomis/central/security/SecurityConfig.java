@@ -32,7 +32,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(
-                                "/auth/**"
+                                "/auth/**",
+                                "/roles/**",
+                                "/permissions/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()

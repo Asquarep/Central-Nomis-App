@@ -6,7 +6,7 @@ import java.util.UUID;
 
 @Component
 public class UUIDGenerator {
-    public String generateRandomUUID() {
+    public static String generateRandomUUID() {
         return UUID.randomUUID().toString();
     }
 }
