@@ -1,5 +1,5 @@
 import React from 'react'
-import {Row,Col,Image} from 'react-bootstrap'
+import {Row,Col,Image, Button} from 'react-bootstrap'
 import {Link} from 'react-router-dom'
 import Card from '../../../components/Card'
 
@@ -10,103 +10,117 @@ import shap3 from '../../../assets/images/shapes/03.png'
 import shap4 from '../../../assets/images/shapes/04.png'
 import shap5 from '../../../assets/images/shapes/05.png'
 import shap6 from '../../../assets/images/shapes/06.png'
+import { FormControl, Input, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import FilterListOutlinedIcon from '@mui/icons-material/FilterListOutlined';
+import SearchBar from '../../../utilities/SearchBar'
+import { BsPlus } from 'react-icons/bs'
+
 
 const userlist = [
    {
       img: `${shap1}`,
-      name: 'Anna Sthesia',
+      firstName: 'Anna',
+      lastName: 'Sthesia',
       phone: '(760) 756 7568',
       email: 'annasthesia@gmail.com',
-      country: 'USA',
-      status: 'Active',
+      role: 'Administrator',
+      status: 'Enabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap2}`,
-      name: 'Brock Lee',
+      firstName: 'Brock',
+      lastName: 'Lee',
       phone: '+62 5689 458 658',
       email: 'brocklee@gmail.com',
-      country: 'Indonesia',
-      status: 'Active',
+      role: 'Data.Fi',
+      status: 'Enabled',
       company: 'Soylent Corp',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap3}`,
-      name: 'Dan Druff',
+      firstName: 'Dan',
+      lastName: 'Druff',
       phone: '+55 6523 456 856',
       email: 'dandruff@gmail.com',
-      country: 'Brazil',
-      status: 'Pending',
+      role: 'USAID',
+      status: 'Disabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
-      color: 'bg-warning'
+      color: 'bg-danger'
    }, 
    {
       img: `${shap4}`,
-      name: 'Hans Olo',
+      firstName: 'Hans',
+      lastName: 'Olo',
       phone: '+91 2586 253 125',
       email: 'hansolo@gmail.com',
-      country: 'India',
-      status: 'Inactive',
+      role: 'CDC',
+      status: 'InEnabled',
       company: 'Vehement Capital',
       joindate: '2019/12/01', 
       color: 'bg-danger'
    },
    {
       img: `${shap5}`,
-      name: 'Lynn Guini',
+      firstName: 'Lynn Guini',
+      lastName: 'Sthesia',
       phone: '+27 2563 456 589',
       email: 'lynnguini@gmail.com',
-      country: 'Africa',
-      status: 'Active',
+      role: 'FMWA',
+      status: 'Enabled',
       company: 'Massive Dynamic',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap6}`,
-      name: 'Eric Shun',
+      firstName: 'Eric',
+      lastName: 'Shun',
       phone: '+55 25685 256 589',
       email: 'ericshun@gmail.com',
-      country: 'Brazil',
-      status: 'Pending',
+      role: 'Implementing Partner',
+      status: 'Disabled',
       company: 'Globex Corporation',
       joindate: '2019/12/01',
-      color: 'bg-warning'
+      color: 'bg-danger'
    },
    {
       img: `${shap3}`,
-      name: 'aaronottix',
+      firstName: 'aaron',
+      lastName: 'ottix',
       phone: '(760) 756 7568',
       email: 'budwiser@ymail.com',
-      country: 'USA',
-      status: 'Hold',
+      role: 'CBO',
+      status: 'Enabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
-      color: 'bg-info'
+      color: 'bg-primary'
    },
    {
       img: `${shap5}`,
-      name: 'Marge Arita',
+      firstName: 'Marge',
+      lastName: 'Arita',
       phone: '+27 5625 456 589',
       email: 'margearita@gmail.com',
-      country: 'Africa',
-      status: 'Complite',
+      role: 'CBO',
+      status: 'Enabled',
       company: 'Vehement Capital',
       joindate: '2019/12/01',
-      color: 'bg-success'
+      color: 'bg-primary'
    },
    {
       img: `${shap2}`,
-      name: 'Bill Dabear',
+      firstName: 'Bill',
+      lastName: 'Dabear',
       phone: '+55 2563 456 589',
       email: 'billdabear@gmail.com',
-      country: 'Brazil',
-      status: 'Active',
+      role: 'USAID',
+      status: 'Enabled',
       company: 'Massive Dynamic',
       joindate: '2019/12/01',
       color: 'bg-primary'
@@ -122,22 +136,51 @@ const UserList =() =>{
                <Card>
                   <Card.Header className="d-flex justify-content-between">
                      <div className="header-title">
-                        <h4 className="card-title">User List</h4>
+                        <h4 className="card-title">User Management</h4>
                      </div>
                   </Card.Header>
+                  <div style={{display: 'flex', justifyContent:'space-between', alignContent:'center'}}>
+                     <div style={{ marginLeft: 'auto', height:"30px", display: 'flex', justifyContent:'center', alignContent:'center'}}>
+                        <SearchBar placeholder="Search User" style={{border: '2px solid #d9d7d7'}} />
+                     </div>
+                     <div style={{ marginLeft: 'auto', display: 'flex', width:"240px", paddingRight:"20px", justifyContent:'space-between', alignContent:'center'}}>
+                          <FormControl fullWidth style={{width:"100px"}}>
+                             <InputLabel id="demo-simple-select-label">Filter</InputLabel>
+                             <Select
+                                labelId="demo-simple-select-label"
+                                id="demo-simple-select"
+                                placeholder='Filter'
+                                IconComponent={() =>{}}
+                                label="Filter"
+                             //   onChange={handleChange}
+                             >
+                                <MenuItem value={1}>Option 1</MenuItem>
+                                <MenuItem value={2}>Option 2</MenuItem>
+                                <MenuItem value={3}>Option 3</MenuItem>
+                             </Select>
+                          </FormControl>
+                          {/* <Button style={{height:'50px', width:'120px'}}>Button</Button> */}
+                          <Button variant="primary" style={{backgroundColor:'#0C795E', display:'flex', justifyContent:'space-around'}}>
+                           <BsPlus/>
+                           <Typography>Add User</Typography>
+                           </Button>
+                        {/* <SearchBar placeholder="Search User" style={{border: '2px solid #d9d7d7'}} /> */}
+                     </div>
+
+                  </div>
                   <Card.Body className="px-0">
                      <div className="table-responsive">
-                        <table id="user-list-table" className="table table-striped" role="grid" data-toggle="data-table">
+                        <table id="user-list-table" className="table" role="grid" data-toggle="data-table">
                            <thead>
                               <tr className="ligth">
-                                 <th>Profile</th>
-                                 <th>Name</th>
-                                 <th>Contact</th>
-                                 <th>Email</th>
-                                 <th>Country</th>
+                                 <th>First Name</th>
+                                 <th>Last Name</th>
+                                 <th>Username</th>
+                                 <th>User Role</th>
                                  <th>Status</th>
+                                 {/* <th>Actions</th>
                                  <th>Company</th>
-                                 <th>Join Date</th>
+                                 <th>Join Date</th> */}
                                  <th min-width= "100px">Action</th>
                               </tr>
                            </thead>
@@ -145,14 +188,18 @@ const UserList =() =>{
                            { 
                               userlist.map((item,idx) => (
                               <tr key={idx}>
-                                 <td className="text-center"><Image className="bg-soft-primary rounded img-fluid avatar-40 me-3" src={item.img} alt="profile"/></td>
-                                 <td>{item.name}</td>
-                                 <td>{item.phone}</td>
+                                 {/* <td className="text-center"><Image className="bg-soft-primary rounded img-fluid avatar-40 me-3" src={item.img} alt="profile"/></td> */}
+                                 <td>{item.firstName}</td>
+                                 <td>{item.lastName}</td>
                                  <td>{item.email}</td>
-                                 <td>{item.country}</td>
+                                 <td>{item.role}</td>
                                  <td><span className={`badge ${item.color}`}>{item.status}</span></td>
-                                 <td>{item.company}</td>
-                                 <td>{item.joindate}</td>
+                                 <td>
+                                    <div>
+
+                                    </div>
+                                 </td>
+                                 {/* <td>{item.joindate}</td>
                                  <td>
                                     <div className="flex align-items-center list-user-action">
                                        <Link className="btn btn-sm btn-icon btn-success" data-toggle="tooltip" data-placement="top"  title="Add" data-original-title="Add" to="#">
@@ -184,7 +231,7 @@ const UserList =() =>{
                                           </span>
                                        </Link>{' '}
                                     </div>
-                                 </td>
+                                 </td> */}
                               </tr>))}
                            </tbody>
                         </table>
