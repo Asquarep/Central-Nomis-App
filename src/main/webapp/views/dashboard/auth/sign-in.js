@@ -50,12 +50,22 @@ const SignIn = () => {
                           </Form.Group>
                         </Col>
                       </Row>
-                      <div className="d-grid gap-2">
+                      {/* <div className="d-grid gap-2">
                         <Button
                           variant="secondary"
                           style={{ backgroundColor: "#0C795E" }}
                           size="lg"
                           onClick={() => navigate("/dashboard")}
+                        >
+                          Enter
+                        </Button>
+                      </div> */}
+                      <div className="d-grid gap-2">
+                        <Button
+                          variant="secondary"
+                          style={{ backgroundColor: "#0C795E" }}
+                          size="lg"
+                          onClick={() => navigate("/verify-page")}
                         >
                           Enter
                         </Button>

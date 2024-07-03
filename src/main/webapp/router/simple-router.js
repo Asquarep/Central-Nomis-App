@@ -12,6 +12,9 @@ import Error404 from '../views/dashboard/errors/error404'
 import Error500 from '../views/dashboard/errors/error500'
 import Maintenance from '../views/dashboard/errors/maintenance'
 
+// verify user
+import VerifyPage from '../views/dashboard/auth/verify-page'
+
 // const SimpleRouter = () => {
 //     return (
 //             <>
@@ -65,5 +68,9 @@ export const SimpleRouter = [
     {
         path: 'errors/maintenance',
         element: <Maintenance />
-    }
+    }, 
+    {
+        path: 'verify-page',
+        element: <VerifyPage />
+    },
 ]

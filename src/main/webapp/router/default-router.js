@@ -150,7 +150,7 @@ export const DefaultRouter = [
             {
                 path: 'dashboard/icon/dual-tone',
                 element: <DualTone />
-            }
+            },
         ]
     }
 ]
