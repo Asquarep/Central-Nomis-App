@@ -1,9 +1,12 @@
 package org.nomis.central.serviceImpl;
 
+import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.*;
+import org.nomis.central.emailSerivice.EMAILTemplateName;
+import org.nomis.central.emailSerivice.EmailServiceImpl;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.Role;
 import org.nomis.central.entity.Token;
@@ -16,6 +19,7 @@ import org.nomis.central.repository.UserRepository;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.service.UserService;
 
+import org.nomis.central.utils.TokenGenerator;
 import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -44,11 +48,12 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TokenRepository tokenRepository;
-    //private final EmailService emailService;
+    private final EmailServiceImpl emailService;
+    private final TokenGenerator tokenGenerator;
 
 
     @Override
-    public ApiResponse register(RegistrationRequest request) {
+    public ApiResponse register(RegistrationRequest request) throws MessagingException {
 
         var userOptional = userRepository.findByEmail(request.getEmail());
         log.info("User found: {}", userOptional);
@@ -92,6 +97,7 @@ public class UserServiceImpl implements UserService {
         log.info("User response: {}", userResponse);
 
         // TODO sendValidationEmail(user);
+        sendValidationEmail(saveUser);
 
 
         return ApiResponse.builder()
@@ -100,6 +106,25 @@ public class UserServiceImpl implements UserService {
                 .data(userResponse)
                 .build();
     }
+
+
+
+    @Override
+    public ApiResponse findByUserUuId(String userUuId) {
+        User user = userRepository.findByUserUuid(userUuId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        UserResponse userResponse = mapUserToResponse(user);
+
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("User found")
+                .data(userResponse)
+                .build();
+
+    }
+
 
     @Override
     public AuthenticationResponse authenticate(UserRequest request) {
@@ -119,6 +144,9 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+
+
+
     @Override
     @Transactional
     public void activateAccount(String token) {
@@ -137,34 +165,25 @@ public class UserServiceImpl implements UserService {
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
 
-
-
-    }
-
-    @Override
-    public ApiResponse findByUserUuId(String userUuId) {
-        User user = userRepository.findByUserUuid(userUuId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-        UserResponse userResponse = mapUserToResponse(user);
-
-
-        return ApiResponse.builder()
-                .statusCode(String.valueOf(HttpStatus.OK.value()))
-                .message("User found")
-                .data(userResponse)
-                .build();
-
     }
 
 
+    private void sendValidationEmail(User user) throws MessagingException {
+        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
+        //send email
+        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
+
+        emailService.sendEmail(
+                user.getEmail(),
+                user.getFullName(),
+                EMAILTemplateName.ACTIVATE_ACCOUNT,
+                activationUrl,
+                (String) newToken,
+                "Account_Activation"
+        );
 
 
-
-//    private void sendValidationEmail(User user) {
-//        var newToken = tokenGenerator.generateAndSendActivationToken(user);
-//        //send email
-//    }
+    }
 
 
 

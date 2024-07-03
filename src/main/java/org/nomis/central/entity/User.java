@@ -7,7 +7,9 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -58,9 +60,15 @@ public class User extends Audit implements UserDetails, Principal {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return this.roles
+        List<String> perms = new ArrayList<>();
+        for (Role role : roles) {
+            for (Permission permission : role.getPermissions()) {
+                perms.add(permission.getName());
+            }
+        }
+        return perms
                 .stream()
-                .map(role -> new SimpleGrantedAuthority(role.getName()))
+                .map(p -> new SimpleGrantedAuthority(p.toUpperCase()))
                 .collect(Collectors.toList());
     }
 

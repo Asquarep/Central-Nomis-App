@@ -75,27 +75,38 @@ public class ApiMapper {
         response.setPhoneNumber(user.getPhoneNumber());
         response.setUserUuid(user.getUserUuid());
 
-        // Map roles using inline lambda expression
+                // Map roles using inline lambda expression
         List<RoleResponse> roleResponses = user.getRoles().stream()
                 .map(role -> {
                     RoleResponse roleResponse = new RoleResponse();
                     roleResponse.setName(role.getName());
-                    roleResponse.setDescription(role.getDescription());
-                    roleResponse.setRoleUuid(role.getRoleUuid());
-                    roleResponse.setPermissions(role.getPermissions().stream()
-                            .map(ApiMapper::mapPermissionToResponse)
-                            .collect(Collectors.toSet()));
                     return roleResponse;
                 })
                 .collect(Collectors.toList());
-
         response.setRoles(roleResponses);
+
+
+        // Map permissions
+        List<PermissionResponse> permissionResponses = user.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .distinct()
+                .map(ApiMapper::mapPermissionToResponse)
+                .collect(Collectors.toList());
+        response.setPermissions(permissionResponses);
 
         // Map organization directly within the UserResponse mapper
         response.setOrganization(mapToResponse(user.getOrganization()));
 
         return response;
     }
+
+
+
+    // Map roles
+//        List<RoleResponse> roleResponses = user.getRoles().stream()
+//                .map(ApiMapper::mapRoleToResponse)
+//                .collect(Collectors.toList());
+//        response.setRoles(roleResponses);
 
 
 }

@@ -1,5 +1,6 @@
 package org.nomis.central.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
@@ -19,7 +20,7 @@ public class AuthenticationController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request){
+    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }
 

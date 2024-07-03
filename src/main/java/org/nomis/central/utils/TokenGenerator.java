@@ -15,7 +15,7 @@ public class TokenGenerator {
 
     private final TokenRepository tokenRepository;
 
-    public Object generateAndSendActivationToken(User user) {
+    public Object generateAndSaveActivationToken(User user) {
         String generateToken = generateActivationCode(4);
         var token = Token.builder()
                 .token(generateToken)

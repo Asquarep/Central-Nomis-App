@@ -20,5 +20,7 @@ public class UserResponse {
     private String phoneNumber;
     private String userUuid;
     private List<RoleResponse> roles;
+    private List<PermissionResponse> permissions;
     private OrganizationResponse organization;
+
 }

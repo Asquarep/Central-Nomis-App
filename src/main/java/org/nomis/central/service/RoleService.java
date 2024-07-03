@@ -7,4 +7,7 @@ import org.nomis.central.entity.Role;
 public interface RoleService {
 
     ApiResponse createRole(RoleRequest roleRequest);
+    ApiResponse updateRole(RoleRequest roleRequest);
+    ApiResponse getRoleByUuid(String roleUuid);
+    ApiResponse getAllRoles();
 }
