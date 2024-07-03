@@ -1,21 +1,26 @@
 server:
+  servlet:
+    context-path: /api/v1/
   port: 8080
+
 
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
 spring:
+  profiles:
+    active: dev
   application:
     name: nomis-central
   datasource:
     driver-class-name: org.postgresql.Driver
     username: postgres
-    password: emeka
-    url: jdbc:postgresql://localhost:5432/radet-generation
+    password: postgres
+    url: jdbc:postgresql://localhost:5432/
     hibernate:
-      ddl-auto: none
-      event.merge.entry_copy_observer: allow
+        ddl-auto: update
+        event.merge.entry_copy_observer: allow
     hikari:
       auto-commit: true
       data-source-properties:
