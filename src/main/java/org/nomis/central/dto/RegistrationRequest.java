@@ -4,6 +4,7 @@ package org.nomis.central.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.nomis.central.entity.Organization;
 
 import java.util.List;
 
@@ -35,9 +36,9 @@ public class RegistrationRequest{
     @NotBlank(message = "phone number is required")
     private String phoneNumber;
     private List<String> roleNames;
-    @NotEmpty(message = "role number is required")
-    @NotBlank(message = "role number is required")
-    private String organization;
+    @NotEmpty(message = "organization is required")
+    @NotBlank(message = "organization is required")
+    private String  organizationName;
 
 
 }

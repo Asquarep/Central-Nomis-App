@@ -1,6 +1,7 @@
 package org.nomis.central.security;
 
 import lombok.RequiredArgsConstructor;
+import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -19,4 +20,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         return userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
+
+
 }

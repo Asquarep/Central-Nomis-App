@@ -5,10 +5,10 @@ spring:
         driver-class-name: org.postgresql.Driver
         username: postgres
         password: postgres
-        url: jdbc:postgresql://localhost:5432/nomis_central_db
+        url: jdbc:postgresql://localhost:5432/nomis_central_dev
     jpa:
       hibernate:
-        ddl-auto: create
+        ddl-auto: create-drop
       show-sql: false
       properties:
         hibernate:

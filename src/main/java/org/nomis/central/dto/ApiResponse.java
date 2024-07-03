@@ -7,7 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class ApiResponse{
+public class ApiResponse {
 
     private String statusCode;
     private String message;

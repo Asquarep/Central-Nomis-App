@@ -1,18 +1,20 @@
 package org.nomis.central.service;
 
 import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.AuthenticationRequest;
+import org.nomis.central.dto.UserRequest;
 import org.nomis.central.dto.AuthenticationResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.springframework.stereotype.Service;
 
 @Service
-public interface AuthenticationService {
+public interface UserService {
 
 
     ApiResponse register(RegistrationRequest request);
 
-    AuthenticationResponse authenticate(AuthenticationRequest request);
+    AuthenticationResponse authenticate(UserRequest request);
 
     void activateAccount(String token);
+
+    ApiResponse findByUserUuId(String userUuId);
 }

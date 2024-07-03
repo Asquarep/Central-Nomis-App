@@ -26,7 +26,7 @@ public class Role extends Audit{
     @ManyToMany(mappedBy = "roles")
     @JsonIgnore
     private Set<User> user;
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "role_permission",
             joinColumns = @JoinColumn(name = "role_id"),

@@ -27,7 +27,7 @@ public class Permission extends Audit {
     private String permissionUuid;
     @Column(name = "permission_description")
     private String description;
-    @ManyToMany(fetch = FetchType.EAGER, mappedBy = "permissions")
+    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "permissions")
     @JsonIgnore
     private Set<Role> roles;
 

@@ -1,7 +1,5 @@
 package org.nomis.central.exception;
 
-
-
 import jakarta.mail.MessagingException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
