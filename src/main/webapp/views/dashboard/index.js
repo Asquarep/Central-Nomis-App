@@ -480,18 +480,21 @@ const Index = memo((props) => {
           <Row className="row-cols-1 full">
             <div
               className="overflow-hidden d-slider1"
+              style={{width:'100%', backgroundColor: ''}}
               data-aos="fade-up"
               data-aos-delay="800"
             >
-              <div className="p-0 m-0 mb-2 d-flex flex-wrap justify-content-center">
-                <div className="d-flex justify-content-center">
+              <div className="p-0 m-0 mb-2 d-flex flex-wrap justify-content-between"
+              // style={{width:'100%', backgroundColor: '', display:"flex", }}
+              >
+                <div className="d-flex" style={{ flexWrap:'wrap', display:"flex", justifyContent: 'space-between', width:'100%', backgroundColor: ''}}>
                   <SwiperSlide
                     className="card card-slide"
                     style={{
                       width: "200px",
                       height: "auto",
                       padding: 0,
-                      margin: "0 10px",
+                      marginTop: "30px",
                     }}
                   >
                     <div
@@ -527,7 +530,7 @@ const Index = memo((props) => {
                       width: "200px",
                       height: "auto",
                       padding: 0,
-                      margin: "0 10px",
+                      marginTop: "30px",
                     }}
                   >
                     <div
@@ -561,7 +564,7 @@ const Index = memo((props) => {
                       width: "200px",
                       height: "auto",
                       padding: 0,
-                      margin: "0 10px",
+                      marginTop: "30px",
                     }}
                   >
                     <div
@@ -595,7 +598,7 @@ const Index = memo((props) => {
                       width: "200px",
                       height: "auto",
                       padding: 0,
-                      margin: "0 10px",
+                      marginTop: "30px",
                     }}
                   >
                     <div
@@ -629,7 +632,7 @@ const Index = memo((props) => {
                       width: "200px",
                       height: "auto",
                       padding: 0,
-                      margin: "0 10px",
+                      marginTop: "30px",
                     }}
                   >
                     <div
