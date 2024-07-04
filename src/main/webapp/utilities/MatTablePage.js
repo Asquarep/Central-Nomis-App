@@ -8,9 +8,11 @@ import {
     MaterialReactTable,
     useMaterialReactTable,
 } from 'material-react-table';
-import { Box, Button } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { mkConfig, generateCsv, download } from 'export-to-csv'; 
+import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
+import { mkConfig, generateCsv, download } from 'export-to-csv';
+import { Card, Col, Row } from 'react-bootstrap';
 //nested data is ok, see accessorKeys in ColumnDef below
 // const data = [
 //   {
@@ -60,17 +62,20 @@ import { mkConfig, generateCsv, download } from 'export-to-csv';
 //   },
 // ];
 
-const MatTable = ({ columns = [], data = [], 
-    customRightButtonIcon, customRightButtonStyles, 
-    customRightButtonText, customRightButtonCallBackFunction, 
-    customRightButton=false
+const MatTable = ({ columns = [], data = [],
+    customRightButtonIcon, customRightButtonStyles,
+    customRightButtonText, customRightButtonCallBackFunction,
+    customRightButton = false,
+    showBackButton = false,
+    backButtonCallBackFunction = () => { },
+    tableHeader='Enter Table Header'
 }) => {
 
     const csvConfig = mkConfig({
         fieldSeparator: ',',
         decimalSeparator: '.',
         useKeysAsHeaders: true,
-      });
+    });
 
     const handleExportRows = (rows) => {
         const rowData = rows.map((row) => row.original);
@@ -86,7 +91,7 @@ const MatTable = ({ columns = [], data = [],
     const table = useMaterialReactTable({
         columns,
         data, //data must be memoized or stable (useState, useMemo, defined outside of this component, etc.)
-        // initialState: { showColumnFilters: false, showGlobalFilter: true },
+        initialState: { showColumnFilters: false, showGlobalFilter: true },
         muiTableHeadRowProps: {
             sx: {
                 fontWeight: 'bold',
@@ -104,31 +109,19 @@ const MatTable = ({ columns = [], data = [],
                 sx={{
                     display: 'flex',
                     justifyContent: 'space-between',
-                    gap: '16px',
+                    gap: '5px',
                     padding: '20px',
                     flexWrap: 'wrap',
 
                 }}
             >
-                <Button
-                    //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                    onClick={handleExportData}
-                    startIcon={<FileDownloadIcon />}
-                    sx={{bgcolor:'#0B795F', color:'#fff'}}
-                >
-                    Export Data
-                </Button>
-                {/* <Button
-                    disabled={table.getPrePaginationRowModel().rows.length === 0}
-                    //export all rows, including from the next page, (still respects filtering and sorting)
-                    onClick={() =>
-                        handleExportRows(table.getPrePaginationRowModel().rows)
-                    }
-                    startIcon={<FileDownloadIcon />}
-                >
-                    Export All Rows
-                </Button> */}
-                <Box sx={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                {showBackButton ? (<Box onClick={backButtonCallBackFunction} sx={{ display: "flex", justifyContent: "flex-start", marginX: "10px", cursor:'pointer' }}>
+                    <ArrowBackIosNewOutlinedIcon />
+                    <Typography fontWeight={600}>
+                        Back
+                    </Typography>
+                </Box>) : (<Box width={'120px'}></Box>)}
+                <Box sx={{ display: 'flex', gap: '0.1rem', alignItems: 'center' }}>
                     {/* import MRT sub-components */}
                     <MRT_GlobalFilterTextField table={table} />
                     <MRT_ToggleFiltersButton table={table} />
@@ -136,20 +129,44 @@ const MatTable = ({ columns = [], data = [],
                     <MRT_ShowHideColumnsButton table={table} />
                     <MRT_ToggleFullScreenButton table={table} />
                 </Box>
-                {customRightButton ? (<Button
-                    //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                    onClick={customRightButtonCallBackFunction}
-                    startIcon={customRightButtonIcon}
-                    sx={customRightButtonStyles}
-                >
-                    {customRightButtonText}
-                </Button>) : <Box width={'120px'}></Box>}
+                <Box sx={{ display: "", justifyContent: "flex-start", alignItems: "center" }}>
+                    {customRightButton ? (<Button
+                        //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                        onClick={customRightButtonCallBackFunction}
+                        startIcon={customRightButtonIcon}
+                        sx={customRightButtonStyles}
+                    >
+                        {customRightButtonText}
+                    </Button>) : <Box width={'120px'}></Box>}
+                    <Button
+                        //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                        onClick={handleExportData}
+                        startIcon={<FileDownloadIcon />}
+                        sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
+                    >
+                        Export Data
+                    </Button>
+                </Box>
+
             </Box>
-            
+
         ),
     });
 
-    return <MaterialReactTable table={table} />;
+    return (
+        <Row>
+            <Col sm="12">
+                <Card>
+                    <Card.Header className="d-flex justify-content-between">
+                        <div className="header-title">
+                            <h4 className="card-title">{tableHeader}</h4>
+                        </div>
+                    </Card.Header>
+                    <MaterialReactTable table={table} />
+                </Card>
+            </Col>
+        </Row>
+    );
 };
 
 export default MatTable;
