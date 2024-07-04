@@ -15,26 +15,7 @@ const SubHeader = memo((props) => {
 
     return (
       <Fragment>
-        <div
-          className="iq-navbar-header"
-          style={{ height: "100px", 
-            // backgroundColor: "#0C795E"
-            backgroundColor: "red"
-           }}
-        >
-          <Container fluid className="iq-container">
-            <Row>
-              <Col md="12">
-                <div className="d-flex justify-content-between flex-wrap">
-                  <div>
-                    <h1>Hello John!</h1>
-                  </div>
-                </div>
-              </Col>
-            </Row>
-          </Container>
-       
-        </div>
+        <div style={{backgroundColor:'#001D13', height:'10px'}}/>
       </Fragment>
     );
 })

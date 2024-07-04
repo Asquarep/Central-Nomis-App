@@ -68,7 +68,7 @@ const MatTable = ({ columns = [], data = [],
     customRightButton = false,
     showBackButton = false,
     backButtonCallBackFunction = () => { },
-    tableHeader='Enter Table Header'
+    tableHeader = 'Enter Table Header'
 }) => {
 
     const csvConfig = mkConfig({
@@ -96,76 +96,94 @@ const MatTable = ({ columns = [], data = [],
             sx: {
                 fontWeight: 'bold',
                 fontSize: '14px',
-                bgcolor: "#F3F8F7"
+                bgcolor: "#F3F8F7",
+                boxShadow: 0,
+                borderRadius: 'none',
+                shadow: 'none'
+
             },
         },
         muiTableProps: {
             sx: {
-                paddingX: "20px"
+                paddingX: "20px",
+                boxShadow: 0,
+                borderRadius: 'none',
+                shadow: 'none'
+
             }
         },
         renderTopToolbar: ({ table }) => (
-            <Box
-                sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: '5px',
-                    padding: '20px',
-                    flexWrap: 'wrap',
-
-                }}
-            >
-                {showBackButton ? (<Box onClick={backButtonCallBackFunction} sx={{ display: "flex", justifyContent: "flex-start", marginX: "10px", cursor:'pointer' }}>
-                    <ArrowBackIosNewOutlinedIcon />
-                    <Typography fontWeight={600}>
-                        Back
-                    </Typography>
-                </Box>) : (<Box width={'120px'}></Box>)}
-                <Box sx={{ display: 'flex', gap: '0.1rem', alignItems: 'center' }}>
-                    {/* import MRT sub-components */}
-                    <MRT_GlobalFilterTextField table={table} />
-                    <MRT_ToggleFiltersButton table={table} />
-                    <MRT_ToggleDensePaddingButton table={table} />
-                    <MRT_ShowHideColumnsButton table={table} />
-                    <MRT_ToggleFullScreenButton table={table} />
+            <Box>
+                {/* <Row>
+            <Col sm="12">
+                <Card>
+                    <Card.Header className="d-flex justify-content-between">
+                    </Card.Header>
+                </Card>
+            </Col>
+        </Row> */}
+                <Box sx={{marginX:'20px', marginY:'10px'}} className="header-title">
+                    <h4 className="card-title">{tableHeader}</h4>
                 </Box>
-                <Box sx={{ display: "", justifyContent: "flex-start", alignItems: "center" }}>
-                    {customRightButton ? (<Button
-                        //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                        onClick={customRightButtonCallBackFunction}
-                        startIcon={customRightButtonIcon}
-                        sx={customRightButtonStyles}
-                    >
-                        {customRightButtonText}
-                    </Button>) : <Box width={'120px'}></Box>}
-                    <Button
-                        //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                        onClick={handleExportData}
-                        startIcon={<FileDownloadIcon />}
-                        sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
-                    >
-                        Export Data
-                    </Button>
-                </Box>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: '5px',
+                        padding: '20px',
+                        flexWrap: 'wrap',
+                        shadow: 'none'
 
+
+                    }}
+                    style={{
+                        boxShadow: 'none',
+                        borderRadius: '0',
+                        bgcolor: 'red'
+                    }}
+                >
+                    {showBackButton ? (<Box onClick={backButtonCallBackFunction} sx={{ boxShadow: 'none', display: "flex", justifyContent: "flex-start", marginX: "10px", cursor: 'pointer' }}>
+                        <ArrowBackIosNewOutlinedIcon />
+                        <Typography fontWeight={600}>
+                            Back
+                        </Typography>
+                    </Box>) : (<Box width={'120px'}></Box>)}
+                    <Box sx={{ display: 'flex', gap: '0.1rem', alignItems: 'center' }}>
+                        {/* import MRT sub-components */}
+                        <MRT_GlobalFilterTextField table={table} />
+                        <MRT_ToggleFiltersButton table={table} />
+                        <MRT_ToggleDensePaddingButton table={table} />
+                        <MRT_ShowHideColumnsButton table={table} />
+                        <MRT_ToggleFullScreenButton table={table} />
+                    </Box>
+                    <Box sx={{ display: "", justifyContent: "flex-start", alignItems: "center" }}>
+                        {customRightButton ? (<Button
+                            //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                            onClick={customRightButtonCallBackFunction}
+                            startIcon={customRightButtonIcon}
+                            sx={customRightButtonStyles}
+                        >
+                            {customRightButtonText}
+                        </Button>) : <Box width={'120px'}></Box>}
+                        <Button
+                            //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                            onClick={handleExportData}
+                            startIcon={<FileDownloadIcon />}
+                            sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
+                        >
+                            Export Data
+                        </Button>
+                    </Box>
+
+                </Box>
             </Box>
 
         ),
     });
 
     return (
-        <Row>
-            <Col sm="12">
-                <Card>
-                    <Card.Header className="d-flex justify-content-between">
-                        <div className="header-title">
-                            <h4 className="card-title">{tableHeader}</h4>
-                        </div>
-                    </Card.Header>
-                    <MaterialReactTable table={table} />
-                </Card>
-            </Col>
-        </Row>
+
+        <MaterialReactTable table={table} />
     );
 };
 

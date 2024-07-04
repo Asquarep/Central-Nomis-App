@@ -14,6 +14,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import MoreVertOutlinedIcon from '@mui/icons-material/MoreVertOutlined';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import MatTablePage from '../../../utilities/MatTablePage'
+import useCustomNavigate from '../../../utilities/useCustomNavigate'
 
 
 const userlist = [
@@ -129,6 +130,11 @@ const userlist = [
 
 
 const UserList = () => {
+   const customNavigate = useCustomNavigate();
+   const doNavigate = (link) => {
+      console.log(link);
+      customNavigate(link);
+   }
 
    const columns = useMemo(
       () => [
@@ -177,7 +183,7 @@ const UserList = () => {
             header: 'Action',
             size: 150,
             Cell: ({ cell }) => (
-               <MoreVertOutlinedIcon />
+               <MoreVertOutlinedIcon sx={{cursor: 'pointer'}} />
             ),
          },
       ],
@@ -194,6 +200,7 @@ const UserList = () => {
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
                customRightButtonText={'Add User'}
                tableHeader={'User Management'}
+               customRightButtonCallBackFunction={(e)=>doNavigate('../system-configuration/createUser')}
             />
          </Box>
       </>
