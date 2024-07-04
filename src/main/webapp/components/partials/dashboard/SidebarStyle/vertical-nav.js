@@ -297,7 +297,7 @@ const VerticalNav = memo((props) => {
             </Link>
           </li> */}
 
-          <li className="nav-item">
+          {/* <li className="nav-item">
             <Link
               className={`${
                 location.pathname === "/dashboard/admin/admin" ? "active" : ""
@@ -312,7 +312,102 @@ const VerticalNav = memo((props) => {
                 Beneficiary Management
               </span>
             </Link>
-          </li>
+          </li> */}
+          <Accordion.Item
+            as="li"
+            className={`${activeMenu === "0" ? "active" : ""}`}
+            eventKey="sidebar-beneficiary"
+            bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+            onClick={() => setActive("auth")}
+          >
+            <CustomToggle
+              eventKey="sidebar-beneficiary"
+              onClick={(activeKey) => setActiveMenu(activeKey)}
+            >
+              <i className="icon">
+              <BsPeople/>
+              </i>
+              <span className="item-name" style={{ color: "#fff" }}>
+                Beneficiary Management
+              </span>
+              <i className="right-icon" style={{ color: "#fff" }}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </i>
+            </CustomToggle>
+            <Accordion.Collapse eventKey="sidebar-beneficiary">
+              <ul className="sub-nav">
+                <li className="nav-item">
+                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
+                    } nav-link`}
+                    style={{ 
+                      backgroundColor: "#0c795e", 
+                      // backgroundColor: "#000000", 
+                      color: "#fff", cursor:"pointer" }}
+                      onClick={() => doNavigate('/beneficiaries/households')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Households
+                    </span>
+                  </div>
+                </li>
+                <li className="nav-item">
+                  <Link
+                    className={`${
+                      location.pathname === "/auth/sign-up" ? "active" : ""
+                    } nav-link`}
+                    to="#"
+                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                    onClick={() => doNavigate('/beneficiaries/beneficiary')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Beneficiaries 
+                    </span>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
+                    className={`${
+                      location.pathname === "/auth/lock-screen" ? "active" : ""
+                    } nav-link`}
+                    to="#"
+                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                    onClick={() => doNavigate('/beneficiaries/caregiverinfo')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Caregiver Info
+                    </span>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link
+                    className={`${
+                      location.pathname === "/auth/recoverpw" ? "active" : ""
+                    } nav-link`}
+                    to="#"
+                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                    onClick={() => doNavigate('/beneficiaries/enrollment')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Enrollments
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </Accordion.Collapse>
+          </Accordion.Item>
           <li className="nav-item">
             <Link
               className={`${
@@ -329,6 +424,7 @@ const VerticalNav = memo((props) => {
               </span>
             </Link>
           </li>
+          
           <li className="nav-item">
             <Link
               className={`${
