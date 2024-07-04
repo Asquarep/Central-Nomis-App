@@ -19,10 +19,12 @@ public class SubOrganization extends Audit{
             generator = "sub_organization_id_seq",
             strategy = GenerationType.SEQUENCE)
     private Long id;
-
+    @Column(name = "sub_organization_name")
     private String name;
+    @Column(name = "sub_organization_description")
     private String description;
     private String subOrganizationUuid;
+    @Column(name = "sub_organization_type")
     private String type;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organization_id")

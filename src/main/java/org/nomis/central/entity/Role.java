@@ -21,7 +21,7 @@ public class Role extends Audit{
     private String name;
     @Column(name = "role_description")
     private String description;
-    @Column(unique = true)
+    @Column(unique = true, name = "role_uuid")
     private String roleUuid;
     @ManyToMany(mappedBy = "roles")
     @JsonIgnore

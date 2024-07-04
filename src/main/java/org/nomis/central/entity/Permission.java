@@ -23,7 +23,7 @@ public class Permission extends Audit {
     private Long id;
     @Column(name = "permission_name")
     private String name;
-    @Column(unique = true)
+    @Column(unique = true, name = "permission_uuid")
     private String permissionUuid;
     @Column(name = "permission_description")
     private String description;

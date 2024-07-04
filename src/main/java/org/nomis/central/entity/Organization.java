@@ -18,14 +18,14 @@ public class Organization extends Audit{
             allocationSize = 1)
     @GeneratedValue(generator = "organization_id_seq", strategy = GenerationType.SEQUENCE)
     @Id
-    @Column(name = "organization_name")
     private Long id;
+    @Column(name = "organization_name")
     private String name;
     @Column(name = "organization_description")
     private String description;
     @Column(name = "organization_type")
     private String type;
-    @Column(unique = true)
+    @Column(unique = true, name = "organization_uuid")
     private String organizationUuid;
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "organization", cascade = CascadeType.ALL)
     private List<SubOrganization> subOrganizations = new ArrayList<>();

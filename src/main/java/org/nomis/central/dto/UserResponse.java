@@ -19,8 +19,8 @@ public class UserResponse {
     private String email;
     private String phoneNumber;
     private String userUuid;
-    private List<RoleResponse> roles;
-    private List<PermissionResponse> permissions;
+    private List<String> roles;
+    private List<String> permissions;
     private OrganizationResponse organization;
 
 }

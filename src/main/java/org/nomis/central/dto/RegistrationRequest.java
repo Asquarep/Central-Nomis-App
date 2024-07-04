@@ -21,9 +21,6 @@ public class RegistrationRequest{
     @NotEmpty(message = "last name is required")
     @NotBlank(message = "last name is required")
     private String  lastName;
-    @NotEmpty(message = "username is required")
-    @NotBlank(message = "username is required")
-    private String username;
     @NotEmpty(message = "password is required")
     @NotBlank(message = "password is required")
     @Size(min = 8, max = 20, message = "password must be between 8 and 20 characters")
