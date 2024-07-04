@@ -43,6 +43,10 @@ import RtlSupport from '../views/dashboard/special-pages/RtlSupport'
 //admin
 import Admin from '../views/dashboard/admin/admin';
 import Default from '../layouts/dashboard/default';
+import Households from '../views/dashboard/beneficiaries/household';
+import CaregiverInfo from '../views/dashboard/beneficiaries/caregiverinfo';
+import Enrollment from '../views/dashboard/beneficiaries/enrollment';
+import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
 
 
 export const DefaultRouter = [
@@ -158,6 +162,22 @@ export const DefaultRouter = [
             {
                 path: 'system-configuration/createUser',
                 element: <UserAdd />
+            },
+            {
+                path: 'beneficiaries/households',
+                element: <Households />
+            },
+            {
+                path: 'beneficiaries/beneficiary',
+                element: <Beneficiary />
+            },
+            {
+                path: 'beneficiaries/caregiverinfo',
+                element: <CaregiverInfo />
+            },
+            {
+                path: 'beneficiaries/enrollment',
+                element: <Enrollment />
             }
         ]
     }
