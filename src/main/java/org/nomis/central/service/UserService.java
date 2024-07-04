@@ -19,5 +19,7 @@ public interface UserService {
 
     ApiResponse findByUserUuId(String userUuId);
 
+    ApiResponse updateUser(Long userId, UserRequest request);
+
 
 }

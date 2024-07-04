@@ -109,6 +109,9 @@ public class UserServiceImpl implements UserService {
 
 
 
+
+
+
     @Override
     public ApiResponse findByUserUuId(String userUuId) {
         User user = userRepository.findByUserUuid(userUuId)
@@ -123,6 +126,11 @@ public class UserServiceImpl implements UserService {
                 .data(userResponse)
                 .build();
 
+    }
+
+    @Override
+    public ApiResponse updateUser(Long userId, UserRequest request) {
+        return null;
     }
 
 

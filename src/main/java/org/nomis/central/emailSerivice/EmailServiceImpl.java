@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 
-import javax.naming.Context;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -56,7 +56,7 @@ public class EmailServiceImpl {
             properties.put("subject", subject);
             properties.put("emailBody", emailBody);
 
-            helper.setFrom("NomisCentralRepository@Gmail.com");
+            helper.setFrom("codemarathon2@gmail.com");
             helper.setTo(to);
             helper.setSubject(subject);
 
