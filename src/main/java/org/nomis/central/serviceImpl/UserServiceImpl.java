@@ -2,10 +2,8 @@ package org.nomis.central.serviceImpl;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.AuthenticationRequest;
-import org.nomis.central.dto.AuthenticationResponse;
-import org.nomis.central.dto.RegistrationRequest;
+import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.dto.*;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.Role;
 import org.nomis.central.entity.Token;
@@ -16,7 +14,7 @@ import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.TokenRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.security.JwtService;
-import org.nomis.central.service.AuthenticationService;
+import org.nomis.central.service.UserService;
 
 import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
@@ -28,14 +26,16 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.nomis.central.mapper.ApiMapper.mapUserToResponse;
+
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
-public class AuthenticationServiceImpl implements AuthenticationService {
+public class UserServiceImpl implements UserService {
 
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
@@ -51,6 +51,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public ApiResponse register(RegistrationRequest request) {
 
         var userOptional = userRepository.findByEmail(request.getEmail());
+        log.info("User found: {}", userOptional);
+
         if(userOptional.isPresent()){
             throw new UserAlreadyExistException("user already exist ");
         }
@@ -60,16 +62,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .map(roleName -> roleRepository.findByName(roleName)
                         .orElseThrow(() -> new RoleNotFoundException("Error: Role is not found.")))
                 .collect(Collectors.toSet());
+        log.info("Roles found: {}", roles);
 
         // Find the organization by its name
-        Organization organization = organizationRepository.findByName(request.getOrganization())
+        Organization organization = organizationRepository.findByName(request.getOrganizationName())
                 .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
 
         String userUuid = UUIDGenerator.generateRandomUUID();
 
         var user = User.builder()
                 .username(request.getUsername())
+                .firstName(request.getFirstName())
+                .lastName(request.getLastName())
                 .password(passwordEncoder.encode(request.getPassword()))
+                .phoneNumber(request.getPhoneNumber())
                 .email(request.getEmail())
                 .accountLocked(false)
                 .userUuid(userUuid)
@@ -80,18 +86,23 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
 
         User saveUser = userRepository.save(user);
+        log.info("User saved: {}", saveUser);
 
-       // TODO sendValidationEmail(user);
+        UserResponse userResponse = mapUserToResponse(saveUser);
+        log.info("User response: {}", userResponse);
+
+        // TODO sendValidationEmail(user);
+
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
                 .message("User registered successfully")
-                .data(saveUser)
+                .data(userResponse)
                 .build();
     }
 
     @Override
-    public AuthenticationResponse authenticate(AuthenticationRequest request) {
+    public AuthenticationResponse authenticate(UserRequest request) {
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -129,6 +140,26 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
 
     }
+
+    @Override
+    public ApiResponse findByUserUuId(String userUuId) {
+        User user = userRepository.findByUserUuid(userUuId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        UserResponse userResponse = mapUserToResponse(user);
+
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("User found")
+                .data(userResponse)
+                .build();
+
+    }
+
+
+
+
 
 //    private void sendValidationEmail(User user) {
 //        var newToken = tokenGenerator.generateAndSendActivationToken(user);

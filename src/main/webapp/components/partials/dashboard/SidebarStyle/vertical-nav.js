@@ -1,6 +1,13 @@
 import React, {useState, useContext,memo,Fragment} from 'react'
-import { Link, useLocation} from 'react-router-dom'
+import { Link, useLocation, useNavigate} from 'react-router-dom'
 import {Accordion, useAccordionButton, AccordionContext} from 'react-bootstrap'
+import { GoDatabase } from "react-icons/go";
+import { HiOutlineChartBar } from "react-icons/hi";
+import { BsPeople } from "react-icons/bs";
+import { GiSettingsKnobs } from "react-icons/gi";
+import { MdExpandMore, MdOutlineExpandLess } from "react-icons/md";
+import { Collapse} from '@mui/material';
+import useCustomNavigate from '../../../../utilities/useCustomNavigate';
 
 
 function CustomToggle({ children, eventKey, onClick }) {
@@ -30,8 +37,22 @@ function CustomToggle({ children, eventKey, onClick }) {
 const VerticalNav = memo((props) => {
     const [activeMenu, setActiveMenu] = useState(false)
     const [active, setActive] = useState('')
+    const [userMgtOpen, setUserMgtOpen] = useState(false);
+    const toggleUserMgtOpen = () => {
+      setUserMgtOpen(!userMgtOpen);
+    }
+    const customNavigate = useCustomNavigate()
+
+    const doNavigate = (link, state) => {
+      // NavigateHelper.useCustomNavigate(link, state)
+      // console.log("navigator", navigator)
+      customNavigate(link)
+      
+    }
+
     //location
     let location = useLocation();
+    const navigate = useNavigate();
     return (
       <Fragment>
         <Accordion
@@ -50,8 +71,8 @@ const VerticalNav = memo((props) => {
                 location.pathname === "/dashboard" ? "active" : ""
               } nav-link `}
               aria-current="page"
-              href="/dashboard"
-              onClick={() => {}}
+              // href="/dashboard"
+              onClick={() => {navigate("/dashboard")}}
               style={{ backgroundColor: "#0C795E", color: "#fff" }}
             >
               <i className="icon">
@@ -244,7 +265,7 @@ const VerticalNav = memo((props) => {
             </Accordion.Collapse>
           </Accordion.Item> */}
 
-          <li className="nav-item">
+          {/* <li className="nav-item">
             <Link
               className={`${location.pathname === "" ? "active" : ""} nav-link`}
               to="#"
@@ -274,7 +295,7 @@ const VerticalNav = memo((props) => {
                 Upload Status
               </span>
             </Link>
-          </li>
+          </li> */}
 
           <li className="nav-item">
             <Link
@@ -284,28 +305,43 @@ const VerticalNav = memo((props) => {
               to="#"
               style={{ backgroundColor: "#0C795E", color: "#fff" }}
             >
-              <i className="icon" style={{ color: "#fff" }}>
-                <svg
-                  width="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M7.7688 8.71387H16.2312C18.5886 8.71387 20.5 10.5831 20.5 12.8885V17.8254C20.5 20.1308 18.5886 22 16.2312 22H7.7688C5.41136 22 3.5 20.1308 3.5 17.8254V12.8885C3.5 10.5831 5.41136 8.71387 7.7688 8.71387ZM11.9949 17.3295C12.4928 17.3295 12.8891 16.9419 12.8891 16.455V14.2489C12.8891 13.772 12.4928 13.3844 11.9949 13.3844C11.5072 13.3844 11.1109 13.772 11.1109 14.2489V16.455C11.1109 16.9419 11.5072 17.3295 11.9949 17.3295Z"
-                    fill="currentColor"
-                  ></path>
-                  <path
-                    opacity="0.4"
-                    d="M17.523 7.39595V8.86667C17.1673 8.7673 16.7913 8.71761 16.4052 8.71761H15.7447V7.39595C15.7447 5.37868 14.0681 3.73903 12.0053 3.73903C9.94257 3.73903 8.26594 5.36874 8.25578 7.37608V8.71761H7.60545C7.20916 8.71761 6.83319 8.7673 6.47754 8.87661V7.39595C6.4877 4.41476 8.95692 2 11.985 2C15.0537 2 17.523 4.41476 17.523 7.39595Z"
-                    fill="currentColor"
-                  ></path>
-                </svg>
+              <i className="icon">
+              <BsPeople/>
               </i>
               <span className="item-name" style={{ color: "#fff" }}>
-                Analytics
+                Beneficiary Management
+              </span>
+            </Link>
+          </li>
+          <li className="nav-item">
+            <Link
+              className={`${
+                location.pathname === "/dashboard/admin/admin" ? "active" : ""
+              } nav-link`}
+              to="#"
+              style={{ backgroundColor: "#0C795E", color: "#fff" }}
+            >
+              <i className="icon">
+              <GoDatabase />
+              </i>
+              <span className="item-name" style={{ color: "#fff" }}>
+                Data Management
+              </span>
+            </Link>
+          </li>
+          <li className="nav-item">
+            <Link
+              className={`${
+                location.pathname === "/dashboard/admin/admin" ? "active" : ""
+              } nav-link`}
+              to="#"
+              style={{ backgroundColor: "#0C795E", color: "#fff" }}
+            >
+              <i className="icon">
+              <HiOutlineChartBar />
+              </i>
+              <span className="item-name" style={{ color: "#fff" }}>
+                Reports & Analytics
               </span>
             </Link>
           </li>
@@ -321,7 +357,7 @@ const VerticalNav = memo((props) => {
               onClick={(activeKey) => setActiveMenu(activeKey)}
             >
               <i className="icon" style={{ color: "#fff" }}>
-                <svg
+                {/* <svg
                   width="20"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -336,10 +372,11 @@ const VerticalNav = memo((props) => {
                     d="M11.3194 14.3209C11.1261 14.3219 10.9328 14.2523 10.7838 14.1091L8.86695 12.2656C8.57097 11.9793 8.56795 11.5145 8.86091 11.2262C9.15387 10.9369 9.63207 10.934 9.92906 11.2193L11.3083 12.5451L14.6758 9.22479C14.9698 8.93552 15.448 8.93258 15.744 9.21793C16.041 9.50426 16.044 9.97004 15.751 10.2574L11.8519 14.1022C11.7049 14.2474 11.5127 14.3199 11.3194 14.3209Z"
                     fill="currentColor"
                   ></path>
-                </svg>
+                </svg> */}
+                <GiSettingsKnobs style={{transform: 'rotate(90deg)'}} />
               </i>
               <span className="item-name" style={{ color: "#fff" }}>
-                Admin
+                System Configurations
               </span>
               <i className="right-icon" style={{ color: "#fff" }}>
                 <svg
@@ -361,12 +398,21 @@ const VerticalNav = memo((props) => {
             <Accordion.Collapse eventKey="sidebar-auth">
               <ul className="sub-nav">
                 <li className="nav-item">
-                  <Link
+                  {/* <Link
                     className={`${
                       location.pathname === "/auth/sign-in" ? "active" : ""
                     } nav-link`}
                     to="#"
                     style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                    onClick={toggleUserMgtOpen}
+                  > */}
+                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
+                    } nav-link`}
+                    style={{ 
+                      backgroundColor: "#0c795e", 
+                      // backgroundColor: "#000000", 
+                      color: "#fff", cursor:"pointer" }}
+                      onClick={toggleUserMgtOpen}
                   >
                     <i className="icon">
                       <svg
@@ -390,9 +436,18 @@ const VerticalNav = memo((props) => {
                       L{" "}
                     </i>
                     <span className="item-name" style={{ color: "#fff" }}>
-                      User Setup
+                      User Management
                     </span>
-                  </Link>
+                    {userMgtOpen ? <MdOutlineExpandLess /> : <MdExpandMore />}
+                  {/* </Link> */}
+                  </div>
+                    <Collapse style={{color: '#fff', marginLeft: "20px"}} in={userMgtOpen} timeout={'auto'} unmountOnExit>
+                        <ul>
+                          <li style={{cursor:'pointer'}} onClick={(e) => doNavigate('../system-configuration/userList', null)}>List Of Users</li>
+                          <li style={{cursor:'pointer'}} onClick={(e) => navigate('../system-configuration/createUser')}>Create User</li>
+                          <li style={{cursor:'pointer'}} onClick={(e) => navigate('../system-configuration/userGroups')}>User Groups</li>
+                        </ul>
+                    </Collapse>
                 </li>
                 <li className="nav-item">
                   <Link
@@ -424,41 +479,7 @@ const VerticalNav = memo((props) => {
                       R{" "}
                     </i>
                     <span className="item-name" style={{ color: "#fff" }}>
-                      Domain Setup
-                    </span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/confirm-mail" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                  >
-                    <i className="icon">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <g>
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="8"
-                            fill="currentColor"
-                          ></circle>
-                        </g>
-                      </svg>
-                    </i>
-                    <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
-                      {" "}
-                      C{" "}
-                    </i>
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      CBO Project Setup
+                      Organisations 
                     </span>
                   </Link>
                 </li>
@@ -492,7 +513,7 @@ const VerticalNav = memo((props) => {
                       L{" "}
                     </i>
                     <span className="item-name" style={{ color: "#fff" }}>
-                      OVC Linkage
+                      Settings
                     </span>
                   </Link>
                 </li>
@@ -526,7 +547,7 @@ const VerticalNav = memo((props) => {
                       R{" "}
                     </i>
                     <span className="item-name" style={{ color: "#fff" }}>
-                      Organization Unit
+                      Account Activity
                     </span>
                   </Link>
                 </li>

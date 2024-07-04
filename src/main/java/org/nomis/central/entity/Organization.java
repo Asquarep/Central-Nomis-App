@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -18,6 +19,7 @@ public class Organization extends Audit{
     @GeneratedValue(generator = "organization_id_seq", strategy = GenerationType.SEQUENCE)
     @Id
     @Column(name = "organization_name")
+    private Long id;
     private String name;
     @Column(name = "organization_description")
     private String description;
@@ -25,6 +27,7 @@ public class Organization extends Audit{
     private String type;
     @Column(unique = true)
     private String organizationUuid;
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "organization")
-    private List<SubOrganization> subOrganizations;
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "organization", cascade = CascadeType.ALL)
+    private List<SubOrganization> subOrganizations = new ArrayList<>();
+
 }

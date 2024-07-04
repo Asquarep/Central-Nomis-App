@@ -3,6 +3,7 @@ package org.nomis.central.serviceImpl;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.PermissionRequest;
+import org.nomis.central.dto.PermissionResponse;
 import org.nomis.central.entity.Permission;
 import org.nomis.central.exception.PermissionAlreadyExistException;
 import org.nomis.central.repository.PermissionRepository;
@@ -12,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+
+import static org.nomis.central.mapper.ApiMapper.mapPermissionToResponse;
 
 
 @Service
@@ -41,10 +44,12 @@ public class PermissionServiceImpl implements PermissionService {
 
         Permission savedPermission = permissionRepository.save(permission);
 
+        PermissionResponse permissionResponse = mapPermissionToResponse(savedPermission);
+
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.CREATED.value()))
                 .message("Permission Created Successfully")
-                .data(savedPermission)
+                .data(permissionResponse)
                 .build();
 
     }

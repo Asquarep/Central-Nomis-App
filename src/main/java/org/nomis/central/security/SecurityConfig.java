@@ -34,7 +34,8 @@ public class SecurityConfig {
                         request.requestMatchers(
                                 "/auth/**",
                                 "/roles/**",
-                                "/permissions/**"
+                                "/permissions/**",
+                                "/organizations/**"
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()

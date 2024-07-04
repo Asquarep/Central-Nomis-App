@@ -11,7 +11,7 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class AuthenticationRequest {
+public class UserRequest {
 
     @NotEmpty(message = "password is required")
     @NotBlank(message = "password is required")

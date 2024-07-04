@@ -151,6 +151,14 @@ export const DefaultRouter = [
                 path: 'dashboard/icon/dual-tone',
                 element: <DualTone />
             },
+            {
+                path: 'system-configuration/userList',
+                element: <UserList />
+            },
+            {
+                path: 'system-configuration/createUser',
+                element: <UserAdd />
+            }
         ]
     }
 ]

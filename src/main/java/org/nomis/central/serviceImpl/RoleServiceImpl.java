@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.RoleRequest;
+import org.nomis.central.dto.RoleResponse;
 import org.nomis.central.entity.Permission;
 import org.nomis.central.entity.Role;
 import org.nomis.central.exception.PermissionNotFoundException;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+
+import static org.nomis.central.mapper.ApiMapper.mapRoleToResponse;
 
 
 @Service
@@ -59,10 +62,12 @@ public class RoleServiceImpl implements RoleService {
 
         Role savedRole = roleRepository.save(role);
 
+        RoleResponse roleResponse = mapRoleToResponse(savedRole);
+
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.CREATED.value()))
                 .message("Role Created Successfully")
-                .data(savedRole)
+                .data(roleResponse)
                 .build();
 
     }

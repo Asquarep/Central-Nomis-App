@@ -1,5 +1,6 @@
 package org.nomis.central.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -18,13 +19,12 @@ public class SubOrganization extends Audit{
             generator = "sub_organization_id_seq",
             strategy = GenerationType.SEQUENCE)
     private Long id;
+
     private String name;
     private String description;
-    @Column(unique = true)
     private String subOrganizationUuid;
     private String type;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organization_id")
     private Organization organization;
-
 }
