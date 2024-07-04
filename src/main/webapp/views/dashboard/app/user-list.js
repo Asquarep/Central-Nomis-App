@@ -1,7 +1,8 @@
-import React from 'react'
-import {Row,Col,Image} from 'react-bootstrap'
+import React, { useMemo } from 'react'
+import {Row,Col,Image, Button} from 'react-bootstrap'
 import {Link} from 'react-router-dom'
 import Card from '../../../components/Card'
+import MaterialTable from 'material-table'
 
 // img
 import shap1 from '../../../assets/images/shapes/01.png'
@@ -10,110 +11,179 @@ import shap3 from '../../../assets/images/shapes/03.png'
 import shap4 from '../../../assets/images/shapes/04.png'
 import shap5 from '../../../assets/images/shapes/05.png'
 import shap6 from '../../../assets/images/shapes/06.png'
+import { Box, FormControl, Input, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
+import MoreVertOutlinedIcon from '@mui/icons-material/MoreVertOutlined';
+import MatTable from '../../../utilities/MatTable'
+
 
 const userlist = [
    {
       img: `${shap1}`,
-      name: 'Anna Sthesia',
+      firstName: 'Anna',
+      lastName: 'Sthesia',
       phone: '(760) 756 7568',
-      email: 'annasthesia@gmail.com',
-      country: 'USA',
-      status: 'Active',
+      username: 'annasthesia@gmail.com',
+      role: 'Administrator',
+      status: 'Enabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap2}`,
-      name: 'Brock Lee',
+      firstName: 'Brock',
+      lastName: 'Lee',
       phone: '+62 5689 458 658',
-      email: 'brocklee@gmail.com',
-      country: 'Indonesia',
-      status: 'Active',
+      username: 'brocklee@gmail.com',
+      role: 'Data.Fi',
+      status: 'Enabled',
       company: 'Soylent Corp',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap3}`,
-      name: 'Dan Druff',
+      firstName: 'Dan',
+      lastName: 'Druff',
       phone: '+55 6523 456 856',
-      email: 'dandruff@gmail.com',
-      country: 'Brazil',
-      status: 'Pending',
+      username: 'dandruff@gmail.com',
+      role: 'USAID',
+      status: 'Disabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
-      color: 'bg-warning'
+      color: 'bg-danger'
    }, 
    {
       img: `${shap4}`,
-      name: 'Hans Olo',
+      firstName: 'Hans',
+      lastName: 'Olo',
       phone: '+91 2586 253 125',
-      email: 'hansolo@gmail.com',
-      country: 'India',
-      status: 'Inactive',
+      username: 'hansolo@gmail.com',
+      role: 'CDC',
+      status: 'Enabled',
       company: 'Vehement Capital',
       joindate: '2019/12/01', 
       color: 'bg-danger'
    },
    {
       img: `${shap5}`,
-      name: 'Lynn Guini',
+      firstName: 'Lynn Guini',
+      lastName: 'Sthesia',
       phone: '+27 2563 456 589',
-      email: 'lynnguini@gmail.com',
-      country: 'Africa',
-      status: 'Active',
+      username: 'lynnguini@gmail.com',
+      role: 'FMWA',
+      status: 'Enabled',
       company: 'Massive Dynamic',
       joindate: '2019/12/01',
       color: 'bg-primary'
    },
    {
       img: `${shap6}`,
-      name: 'Eric Shun',
+      firstName: 'Eric',
+      lastName: 'Shun',
       phone: '+55 25685 256 589',
-      email: 'ericshun@gmail.com',
-      country: 'Brazil',
-      status: 'Pending',
+      username: 'ericshun@gmail.com',
+      role: 'Implementing Partner',
+      status: 'Disabled',
       company: 'Globex Corporation',
       joindate: '2019/12/01',
-      color: 'bg-warning'
+      color: 'bg-danger'
    },
    {
       img: `${shap3}`,
-      name: 'aaronottix',
+      firstName: 'aaron',
+      lastName: 'ottix',
       phone: '(760) 756 7568',
-      email: 'budwiser@ymail.com',
-      country: 'USA',
-      status: 'Hold',
+      username: 'budwiser@ymail.com',
+      role: 'CBO',
+      status: 'Enabled',
       company: 'Acme Corporation',
       joindate: '2019/12/01',
-      color: 'bg-info'
+      color: 'bg-primary'
    },
    {
       img: `${shap5}`,
-      name: 'Marge Arita',
+      firstName: 'Marge',
+      lastName: 'Arita',
       phone: '+27 5625 456 589',
-      email: 'margearita@gmail.com',
-      country: 'Africa',
-      status: 'Complite',
+      username: 'margearita@gmail.com',
+      role: 'CBO',
+      status: 'Enabled',
       company: 'Vehement Capital',
       joindate: '2019/12/01',
-      color: 'bg-success'
+      color: 'bg-primary'
    },
    {
       img: `${shap2}`,
-      name: 'Bill Dabear',
+      firstName: 'Bill',
+      lastName: 'Dabear',
       phone: '+55 2563 456 589',
-      email: 'billdabear@gmail.com',
-      country: 'Brazil',
-      status: 'Active',
+      username: 'billdabear@gmail.com',
+      role: 'USAID',
+      status: 'Enabled',
       company: 'Massive Dynamic',
       joindate: '2019/12/01',
       color: 'bg-primary'
    }
 ]
 
+
 const UserList =() =>{
+   
+const columns = useMemo(
+   () => [
+     {
+       accessorKey: 'firstName', //access nested data with dot notation
+       header: 'First Name',
+       size: 150,
+     },
+     {
+       accessorKey: 'lastName',
+       header: 'Last Name',
+       size: 150,
+     },
+     {
+       accessorKey: 'username', //normal accessorKey
+       header: 'UserName',
+       size: 200,
+     },
+     {
+       accessorKey: 'role',
+       header: 'User Group',
+       size: 150,
+     },
+     {
+       accessorKey: 'status',
+       header: 'Status',
+       size: 150,
+       Cell: ({ cell }) => (
+         <Box
+           component="span"
+           sx={(theme) => ({
+             backgroundColor:
+               cell.getValue() === 'Enabled' ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
+             borderRadius: '0.25rem',
+             color: cell.getValue() === 'Enabled' ? '#0B795F' : '#F45B69',
+             maxWidth: '9ch',
+             p: '0.25rem',
+           })}
+         >
+           {cell.getValue()}
+         </Box>
+       ),
+     },
+     {
+       accessorKey: 'action',
+       header: 'Action',
+       size: 150,
+       Cell: ({ cell }) => (
+         <MoreVertOutlinedIcon />
+       ),
+     },
+   ],
+   [],
+ );
   return(
      <>
        <div>
@@ -122,22 +192,45 @@ const UserList =() =>{
                <Card>
                   <Card.Header className="d-flex justify-content-between">
                      <div className="header-title">
-                        <h4 className="card-title">User List</h4>
+                        <h4 className="card-title">User Management</h4>
                      </div>
                   </Card.Header>
+                  {/* <div style={{display: 'flex', justifyContent:'space-between', alignContent:'center'}}>
+                     <div style={{ marginLeft: 'auto', height:"30px", display: 'flex', justifyContent:'center', alignContent:'center'}}>
+                        <SearchBar placeholder="Search User" style={{border: '2px solid #d9d7d7'}} />
+                     </div>
+                     <div style={{ marginLeft: 'auto', display: 'flex', width:"240px", paddingRight:"20px", justifyContent:'space-between', alignContent:'center'}}>
+                          <FormControl fullWidth style={{width:"100px"}}>
+                             <InputLabel id="demo-simple-select-label">Filter</InputLabel>
+                             <Select
+                                labelId="demo-simple-select-label"
+                                id="demo-simple-select"
+                                placeholder='Filter'
+                                IconComponent={() =>{}}
+                                label="Filter"
+                             >
+                                <MenuItem value={1}>Option 1</MenuItem>
+                                <MenuItem value={2}>Option 2</MenuItem>
+                                <MenuItem value={3}>Option 3</MenuItem>
+                             </Select>
+                          </FormControl>
+                          <Button variant="primary" style={{backgroundColor:'#0C795E', display:'flex', justifyContent:'space-around'}}>
+                           <BsPlus/>
+                           <Typography>Add User</Typography>
+                           </Button>
+                     </div>
+
+                  </div> */}
                   <Card.Body className="px-0">
-                     <div className="table-responsive">
-                        <table id="user-list-table" className="table table-striped" role="grid" data-toggle="data-table">
+                     {/* <div className="table-responsive">
+                        <table id="user-list-table" className="table" role="grid" data-toggle="data-table">
                            <thead>
                               <tr className="ligth">
-                                 <th>Profile</th>
-                                 <th>Name</th>
-                                 <th>Contact</th>
-                                 <th>Email</th>
-                                 <th>Country</th>
+                                 <th>First Name</th>
+                                 <th>Last Name</th>
+                                 <th>Username</th>
+                                 <th>User Role</th>
                                  <th>Status</th>
-                                 <th>Company</th>
-                                 <th>Join Date</th>
                                  <th min-width= "100px">Action</th>
                               </tr>
                            </thead>
@@ -145,50 +238,28 @@ const UserList =() =>{
                            { 
                               userlist.map((item,idx) => (
                               <tr key={idx}>
-                                 <td className="text-center"><Image className="bg-soft-primary rounded img-fluid avatar-40 me-3" src={item.img} alt="profile"/></td>
-                                 <td>{item.name}</td>
-                                 <td>{item.phone}</td>
+                                 <td>{item.firstName}</td>
+                                 <td>{item.lastName}</td>
                                  <td>{item.email}</td>
-                                 <td>{item.country}</td>
+                                 <td>{item.role}</td>
                                  <td><span className={`badge ${item.color}`}>{item.status}</span></td>
-                                 <td>{item.company}</td>
-                                 <td>{item.joindate}</td>
                                  <td>
-                                    <div className="flex align-items-center list-user-action">
-                                       <Link className="btn btn-sm btn-icon btn-success" data-toggle="tooltip" data-placement="top"  title="Add" data-original-title="Add" to="#">
-                                          <span className="btn-inner">
-                                             <svg width="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" >
-                                                <path fillRule="evenodd" clipRule="evenodd" d="M9.87651 15.2063C6.03251 15.2063 2.74951 15.7873 2.74951 18.1153C2.74951 20.4433 6.01251 21.0453 9.87651 21.0453C13.7215 21.0453 17.0035 20.4633 17.0035 18.1363C17.0035 15.8093 13.7415 15.2063 9.87651 15.2063Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path fillRule="evenodd" clipRule="evenodd" d="M9.8766 11.886C12.3996 11.886 14.4446 9.841 14.4446 7.318C14.4446 4.795 12.3996 2.75 9.8766 2.75C7.3546 2.75 5.3096 4.795 5.3096 7.318C5.3006 9.832 7.3306 11.877 9.8456 11.886H9.8766Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path d="M19.2036 8.66919V12.6792" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path d="M21.2497 10.6741H17.1597" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                             </svg>                                        
-                                          </span>
-                                       </Link>{' '}
-                                       <Link className="btn btn-sm btn-icon btn-warning" data-toggle="tooltip" data-placement="top" title="Edit" data-original-title="Edit" to="#">
-                                          <span className="btn-inner">
-                                             <svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <path d="M11.4925 2.78906H7.75349C4.67849 2.78906 2.75049 4.96606 2.75049 8.04806V16.3621C2.75049 19.4441 4.66949 21.6211 7.75349 21.6211H16.5775C19.6625 21.6211 21.5815 19.4441 21.5815 16.3621V12.3341" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path fillRule="evenodd" clipRule="evenodd" d="M8.82812 10.921L16.3011 3.44799C17.2321 2.51799 18.7411 2.51799 19.6721 3.44799L20.8891 4.66499C21.8201 5.59599 21.8201 7.10599 20.8891 8.03599L13.3801 15.545C12.9731 15.952 12.4211 16.181 11.8451 16.181H8.09912L8.19312 12.401C8.20712 11.845 8.43412 11.315 8.82812 10.921Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path d="M15.1655 4.60254L19.7315 9.16854" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                             </svg>
-                                          </span>
-                                       </Link>{' '}
-                                       <Link className="btn btn-sm btn-icon btn-danger" data-toggle="tooltip" data-placement="top" title="Delete" data-original-title="Delete" to="#">
-                                          <span className="btn-inner">
-                                             <svg width="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="currentColor">
-                                                <path d="M19.3248 9.46826C19.3248 9.46826 18.7818 16.2033 18.4668 19.0403C18.3168 20.3953 17.4798 21.1893 16.1088 21.2143C13.4998 21.2613 10.8878 21.2643 8.27979 21.2093C6.96079 21.1823 6.13779 20.3783 5.99079 19.0473C5.67379 16.1853 5.13379 9.46826 5.13379 9.46826" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path d="M20.708 6.23975H3.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                                <path d="M17.4406 6.23973C16.6556 6.23973 15.9796 5.68473 15.8256 4.91573L15.5826 3.69973C15.4326 3.13873 14.9246 2.75073 14.3456 2.75073H10.1126C9.53358 2.75073 9.02558 3.13873 8.87558 3.69973L8.63258 4.91573C8.47858 5.68473 7.80258 6.23973 7.01758 6.23973" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
-                                             </svg>
-                                          </span>
-                                       </Link>{' '}
+                                    <div>
+
                                     </div>
                                  </td>
                               </tr>))}
                            </tbody>
                         </table>
-                     </div>
+                     </div> */}
+                     <MatTable 
+                        columns={columns} 
+                        data={userlist} 
+                        customRightButton={true}
+                        customRightButtonIcon={<AddOutlinedIcon/>}
+                        customRightButtonStyles={{bgcolor:'#0B795F', color:'#fff'}}
+                        customRightButtonText={'Add User'}
+                      />
                   </Card.Body>
                </Card>
             </Col>

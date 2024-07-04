@@ -19,21 +19,24 @@ const VerifyPage = () => {
       newOtp[index] = value;
       setMail(newOtp);
 
-      // Automatically focus the next input box if a number is entered
+      // This focus on the next input box if a number is entered
       if (value && index < 3) {
         document.getElementById(`otp-input-${index + 1}`).focus();
       }
     }
-
-    // Check if all inputs are filled
-    if (newOtp.every((val) => val !== "") && newOtp.length === 4) {
-      setTimeout(() => {
-        // Navigate to "/dashboard"
-        console.log("All inputs filled, navigating to dashboard...");
-        navigate("/dashboard");
-      }, 500);
-    }
   };
+
+    // This navigate to the dashboard after checking if the input box is not empty and is equal 4
+    const handleConfirm = () => {
+      const isOtpComplete = mail.every(val => val !== "") && mail.length === 4;
+
+      if (isOtpComplete) {
+        navigate("/dashboard");
+      } else {
+        console.log("OTP verification is not complete.");
+      }
+    };
+    
 
   const handleKeyDown = (e, index) => {
     if (e.key === "Backspace") {
@@ -170,6 +173,7 @@ const VerifyPage = () => {
                           <Button
                             variant="success"
                             style={{ width: "100%", borderRadius: "8px" }}
+                            onClick={handleConfirm} 
                           >
                             Confirm
                           </Button>
