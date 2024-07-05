@@ -47,7 +47,7 @@ public class EmailServiceImpl {
             Map<String, Object> properties = new HashMap<>();
 
             String emailBody = "Hello, \n" +
-                    "TYou are signing up on NOMIS Central Repository. Please click on the link below to activate your account. \n" +
+                    "You are signing up on NOMIS Central Repository. Please click on the link below to activate your account. \n" +
                     confirmationUrl + "?token=" + activationCode + "\n" +
                     "Best regards, \n" +
                     "Nomis Team";

@@ -9,6 +9,7 @@ import org.nomis.central.dto.AuthenticationResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -31,7 +32,7 @@ public class AuthenticationController {
     }
 
     @GetMapping("/activate-account")
-    public void confirm(@RequestParam String token){
+    public void activateAccount(@RequestParam String token){
         userService.activateAccount(token);
 
     }

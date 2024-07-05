@@ -66,14 +66,14 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
-//    @ExceptionHandler(ConstraintViolationException.class)
-//    public ResponseEntity<ExceptionResponse>handleConstraintException(ConstraintViolationException ex){
-//        return ResponseEntity
-//                .status(BAD_REQUEST)
-//                .body(ExceptionResponse.builder()
-//                        .error(ex.getMessage())
-//                        .build());
-//    }
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ExceptionResponse>handleConstraintException(ConstraintViolationException ex){
+        return ResponseEntity
+                .status(BAD_REQUEST)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
 
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -194,6 +194,16 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(TokenNotFoundException.class)
     public ResponseEntity<ExceptionResponse> handleTokenNotFoundException(TokenNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(MailNotSentException.class)
+    public ResponseEntity<ExceptionResponse> handleMailNotSentException(MailNotSentException ex){
         return ResponseEntity
                 .status(NOT_FOUND)
                 .body(ExceptionResponse.builder()

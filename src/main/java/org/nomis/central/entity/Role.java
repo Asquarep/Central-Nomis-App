@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.List;
+
 import java.util.Set;
 
 @Getter
@@ -32,8 +32,5 @@ public class Role extends Audit{
             joinColumns = @JoinColumn(name = "role_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id"))
     private Set<Permission> permissions;
-
-    //private Set<Menu> menu;
-
 
 }

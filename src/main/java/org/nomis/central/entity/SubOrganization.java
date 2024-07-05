@@ -1,13 +1,15 @@
 package org.nomis.central.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @Entity
+@ToString
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "sub_organization")
 public class SubOrganization extends Audit{
     @Id
