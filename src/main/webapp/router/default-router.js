@@ -47,6 +47,9 @@ import Households from '../views/dashboard/beneficiaries/household';
 import CaregiverInfo from '../views/dashboard/beneficiaries/caregiverinfo';
 import Enrollment from '../views/dashboard/beneficiaries/enrollment';
 import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
+import UploadStatus from '../views/dashboard/data/uploadstatus';
+import UploadData from '../views/dashboard/data/uploaddata';
+import UserGroups from '../views/dashboard/app/user-group';
 
 
 export const DefaultRouter = [
@@ -178,7 +181,19 @@ export const DefaultRouter = [
             {
                 path: 'beneficiaries/enrollment',
                 element: <Enrollment />
-            }
+            },
+            {
+                path: 'data/uploadstatus',
+                element: <UploadStatus />
+            },
+            {
+                path: 'data/uploaddata',
+                element: <UploadData />
+            },
+            {
+                path: 'system-configuration/userGroups',
+                element: <UserGroups />
+            },
         ]
     }
 ]

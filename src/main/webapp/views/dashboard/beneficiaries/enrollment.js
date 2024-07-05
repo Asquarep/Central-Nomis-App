@@ -116,7 +116,7 @@ const Enrollment = () => {
           <MatTablePage
             columns={columns}
             data={householdList}
-            tableHeader={"OVCs enrolled"}
+            tableHeader={"Vunerable enrolled"}
           />
         </Box>
       </div>
