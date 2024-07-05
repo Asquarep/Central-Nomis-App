@@ -72,7 +72,18 @@ public class ApiMapper {
     }
 
 
+    public static SimplifiedOrganizationResponse mapOrganizationToSimplifiedResponse(Organization organization) {
+        SimplifiedOrganizationResponse response = new SimplifiedOrganizationResponse();
+        response.setName(organization.getName());
+        response.setDescription(organization.getDescription());
+        response.setType(organization.getType());
+        response.setOrganizationUuid(organization.getOrganizationUuid());
+        return response;
+    }
+
+
     public static UserResponse mapUserToResponse(User user) {
+
         UserResponse response = new UserResponse();
         response.setFirstName(user.getFirstName());
         response.setLastName(user.getLastName());
@@ -96,7 +107,7 @@ public class ApiMapper {
         response.setPermissions(permissionResponses);
 
         // Map organization directly within the UserResponse mapper
-        response.setOrganization(mapOrganizationToResponse(user.getOrganization()));
+        response.setOrganization(mapOrganizationToSimplifiedResponse(user.getOrganization()));
 
         return response;
     }

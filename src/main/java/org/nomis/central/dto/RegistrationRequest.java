@@ -36,6 +36,7 @@ public class RegistrationRequest{
     @NotEmpty(message = "organization is required")
     @NotBlank(message = "organization is required")
     private String  organizationName;
+    private String userUuid;
 
 
 }

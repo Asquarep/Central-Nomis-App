@@ -19,6 +19,6 @@ public class UserResponse {
     private String userUuid;
     private List<String> roles;
     private List<String> permissions;
-    private OrganizationResponse organization;
+    private SimplifiedOrganizationResponse organization;;
 
 }

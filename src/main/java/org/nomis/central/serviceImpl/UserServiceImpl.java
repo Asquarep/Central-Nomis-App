@@ -18,6 +18,7 @@ import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.TokenRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.security.JwtService;
+import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
 
 import org.nomis.central.utils.TokenGenerator;
@@ -25,6 +26,7 @@ import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -32,6 +34,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -96,7 +99,7 @@ public class UserServiceImpl implements UserService {
         log.info("User saved: {}", saveUser);
 
         UserResponse userResponse = mapUserToResponse(saveUser);
-        log.info("User response: {}", userResponse);
+        //log.info("User response: {}", userResponse);
 
         // TODO sendValidationEmail(user);
         //sendValidationEmail(saveUser);
@@ -110,11 +113,18 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    @Override
-    public ApiResponse updateUser(Long userId, RegistrationRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+    public Optional<User> getUserWithRoles() {
+        return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
+    }
+
+
+   @Override
+    public ApiResponse updateUser(RegistrationRequest request) {
+        User user = userRepository.findByUserUuid(request.getUserUuid())
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserUuid()));
         log.info("User found: {}", user);
+       System.out.println("User found: " + user);
+
 
         // Update user details
         user.setFirstName(request.getFirstName());
@@ -123,7 +133,7 @@ public class UserServiceImpl implements UserService {
         user.setPhoneNumber(request.getPhoneNumber());
         user.setEmail(request.getEmail());
 
-        // Update roles
+         ///Update roles
         Set<Role> roles = request.getRoleNames().stream()
                 .map(roleName -> roleRepository.findByName(roleName)
                         .orElseThrow(() -> new RoleNotFoundException("Error: Role is not found.")))
@@ -131,7 +141,7 @@ public class UserServiceImpl implements UserService {
         user.setRoles(roles);
         log.info("Roles updated: {}", roles);
 
-        // Update organization
+         //Update organization
         Organization organization = organizationRepository.findByName(request.getOrganizationName())
                 .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
         user.setOrganization(organization);
@@ -181,6 +191,7 @@ public class UserServiceImpl implements UserService {
     public ApiResponse getAllUsers() {
 
         List<User> users = userRepository.findAll();
+        log.info("Users found: {}", users);
 
         if (users.isEmpty()){
             throw  new UserNotFoundException("No users found");
@@ -188,6 +199,8 @@ public class UserServiceImpl implements UserService {
         List<UserResponse> userResponses = users.stream()
                 .map(ApiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
+
+        log.info("Users response: {}", userResponses);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -210,8 +223,8 @@ public class UserServiceImpl implements UserService {
                 )
         );
         var claims = new HashMap<String, Object>();
-        var user =((User)auth.getPrincipal());
-        claims.put("fullName", user.getFullName());
+        UserDetails user = (UserDetails) auth.getPrincipal();
+//        claims.put("fullName", user.getFullName());
         var jwtToken = jwtService.generateToken(claims, user);
 
         return AuthenticationResponse.builder()
