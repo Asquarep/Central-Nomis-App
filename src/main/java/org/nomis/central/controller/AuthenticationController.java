@@ -1,5 +1,6 @@
 package org.nomis.central.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
@@ -8,6 +9,7 @@ import org.nomis.central.dto.AuthenticationResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +21,7 @@ public class AuthenticationController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request){
+    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }
 
@@ -30,7 +32,7 @@ public class AuthenticationController {
     }
 
     @GetMapping("/activate-account")
-    public void confirm(@RequestParam String token){
+    public void activateAccount(@RequestParam String token){
         userService.activateAccount(token);
 
     }

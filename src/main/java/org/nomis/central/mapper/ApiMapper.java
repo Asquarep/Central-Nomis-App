@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 @Setter
 public class ApiMapper {
 
-    public static OrganizationResponse mapToResponse(Organization organization) {
+    public static OrganizationResponse mapOrganizationToResponse(Organization organization) {
         OrganizationResponse response = new OrganizationResponse();
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
@@ -66,6 +66,12 @@ public class ApiMapper {
 
 
 
+    public static String mapSimplePermissionToResponse(Permission permission) {
+        return permission.getName();
+
+    }
+
+
     public static UserResponse mapUserToResponse(User user) {
         UserResponse response = new UserResponse();
         response.setFirstName(user.getFirstName());
@@ -76,23 +82,21 @@ public class ApiMapper {
         response.setUserUuid(user.getUserUuid());
 
         // Map roles using inline lambda expression
-        List<RoleResponse> roleResponses = user.getRoles().stream()
-                .map(role -> {
-                    RoleResponse roleResponse = new RoleResponse();
-                    roleResponse.setName(role.getName());
-                    roleResponse.setDescription(role.getDescription());
-                    roleResponse.setRoleUuid(role.getRoleUuid());
-                    roleResponse.setPermissions(role.getPermissions().stream()
-                            .map(ApiMapper::mapPermissionToResponse)
-                            .collect(Collectors.toSet()));
-                    return roleResponse;
-                })
+        List<String> roleResponses = user.getRoles().stream()
+                .map(Role::getName)
                 .collect(Collectors.toList());
-
         response.setRoles(roleResponses);
 
+        // Map permissions
+        List<String> permissionResponses = user.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .distinct()
+                .map(ApiMapper::mapSimplePermissionToResponse)
+                .collect(Collectors.toList());
+        response.setPermissions(permissionResponses);
+
         // Map organization directly within the UserResponse mapper
-        response.setOrganization(mapToResponse(user.getOrganization()));
+        response.setOrganization(mapOrganizationToResponse(user.getOrganization()));
 
         return response;
     }

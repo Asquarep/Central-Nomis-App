@@ -4,12 +4,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 import java.util.Set;
 
 @Getter
 @Setter
 @Entity
+@ToString
 @Table(name = "permission")
 public class Permission extends Audit {
     @SequenceGenerator(
@@ -23,7 +25,7 @@ public class Permission extends Audit {
     private Long id;
     @Column(name = "permission_name")
     private String name;
-    @Column(unique = true)
+    @Column(unique = true, name = "permission_uuid")
     private String permissionUuid;
     @Column(name = "permission_description")
     private String description;

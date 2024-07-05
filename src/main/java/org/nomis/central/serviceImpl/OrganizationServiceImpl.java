@@ -15,12 +15,11 @@ import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.nomis.central.mapper.ApiMapper.mapToResponse;
+import static org.nomis.central.mapper.ApiMapper.mapOrganizationToResponse;
 
 @Service
 @Slf4j
@@ -67,7 +66,7 @@ public class OrganizationServiceImpl implements OrganizationService {
             subOrganization.setName(subOrganizationName.getName());
             subOrganization.setDescription(subOrganizationName.getDescription());
             subOrganization.setType(subOrganizationName.getType());
-            //subOrganization.setOrganization(subOrganization.getOrganization());
+
 
             subOrganizations.add(subOrganization);
 
@@ -79,7 +78,7 @@ public class OrganizationServiceImpl implements OrganizationService {
            organizationRepository.save(organization);
            subOrganizationRepository.saveAll(subOrganizations);
 
-        OrganizationResponse organizationResponse = mapToResponse(organization);
+        OrganizationResponse organizationResponse = mapOrganizationToResponse(organization);
 
         return ApiResponse.builder()
                      .statusCode(String.valueOf(HttpStatus.CREATED.value()))

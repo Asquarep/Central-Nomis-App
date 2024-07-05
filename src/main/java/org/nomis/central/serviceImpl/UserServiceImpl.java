@@ -1,14 +1,18 @@
 package org.nomis.central.serviceImpl;
 
+import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.*;
+import org.nomis.central.emailSerivice.EMAILTemplateName;
+import org.nomis.central.emailSerivice.EmailServiceImpl;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.Role;
 import org.nomis.central.entity.Token;
 import org.nomis.central.entity.User;
 import org.nomis.central.exception.*;
+import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.TokenRepository;
@@ -16,6 +20,7 @@ import org.nomis.central.repository.UserRepository;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.service.UserService;
 
+import org.nomis.central.utils.TokenGenerator;
 import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,6 +31,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -44,11 +50,12 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TokenRepository tokenRepository;
-    //private final EmailService emailService;
+    private final EmailServiceImpl emailService;
+    private final TokenGenerator tokenGenerator;
 
 
     @Override
-    public ApiResponse register(RegistrationRequest request) {
+    public ApiResponse register(RegistrationRequest request) throws MessagingException {
 
         var userOptional = userRepository.findByEmail(request.getEmail());
         log.info("User found: {}", userOptional);
@@ -71,7 +78,7 @@ public class UserServiceImpl implements UserService {
         String userUuid = UUIDGenerator.generateRandomUUID();
 
         var user = User.builder()
-                .username(request.getUsername())
+
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -92,6 +99,7 @@ public class UserServiceImpl implements UserService {
         log.info("User response: {}", userResponse);
 
         // TODO sendValidationEmail(user);
+        //sendValidationEmail(saveUser);
 
 
         return ApiResponse.builder()
@@ -101,7 +109,99 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+
     @Override
+    public ApiResponse updateUser(Long userId, RegistrationRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userId));
+        log.info("User found: {}", user);
+
+        // Update user details
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setEmail(request.getEmail());
+
+        // Update roles
+        Set<Role> roles = request.getRoleNames().stream()
+                .map(roleName -> roleRepository.findByName(roleName)
+                        .orElseThrow(() -> new RoleNotFoundException("Error: Role is not found.")))
+                .collect(Collectors.toSet());
+        user.setRoles(roles);
+        log.info("Roles updated: {}", roles);
+
+        // Update organization
+        Organization organization = organizationRepository.findByName(request.getOrganizationName())
+                .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
+        user.setOrganization(organization);
+        log.info("Organization updated: {}", organization);
+
+        // Save the updated user
+        User updatedUser = userRepository.save(user);
+        log.info("User updated: {}", updatedUser);
+
+        // Map the updated user to UserResponse
+        UserResponse userResponse = mapUserToResponse(updatedUser);
+        log.info("User response: {}", userResponse);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
+                .message("User updated successfully")
+                .data(userResponse)
+                .build();
+    }
+
+
+
+
+
+    @Override
+    public ApiResponse findByUserUuId(String userUuId) {
+
+        User user = userRepository.findByUserUuid(userUuId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        log.info("User found: {}", user);
+
+        UserResponse userResponse = mapUserToResponse(user);
+        log.info("User response: {}", userResponse);
+
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("User found")
+                .data(userResponse)
+                .build();
+
+    }
+
+
+
+    @Override
+    public ApiResponse getAllUsers() {
+
+        List<User> users = userRepository.findAll();
+
+        if (users.isEmpty()){
+            throw  new UserNotFoundException("No users found");
+        }
+        List<UserResponse> userResponses = users.stream()
+                .map(ApiMapper::mapUserToResponse)
+                .collect(Collectors.toList());
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Users retrieved successfully")
+                .data(userResponses)
+                .build();
+    }
+
+
+
+
+
+
+@Override
     public AuthenticationResponse authenticate(UserRequest request) {
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -119,14 +219,17 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+
+
+
     @Override
     @Transactional
     public void activateAccount(String token) {
 
         Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
-                new tokenNotFoundException("Invalid Token"));
+                new TokenNotFoundException("Invalid Token"));
         // if token is expired
-        if(LocalDateTime.now().isAfter(savedToken.getExpiryAt())){
+        if(LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
            // sendValidationEmail(savedToken.getUser());
             throw  new TokenHasExpiredException("token has expired. A new token has been sent to the same email address");
         }
@@ -137,34 +240,25 @@ public class UserServiceImpl implements UserService {
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
 
-
-
-    }
-
-    @Override
-    public ApiResponse findByUserUuId(String userUuId) {
-        User user = userRepository.findByUserUuid(userUuId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-        UserResponse userResponse = mapUserToResponse(user);
-
-
-        return ApiResponse.builder()
-                .statusCode(String.valueOf(HttpStatus.OK.value()))
-                .message("User found")
-                .data(userResponse)
-                .build();
-
     }
 
 
+    private void sendValidationEmail(User user) throws MessagingException {
+        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
+        //send email
+        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
+
+        emailService.sendEmail(
+                user.getEmail(),
+                user.getFullName(),
+                EMAILTemplateName.ACTIVATE_ACCOUNT,
+                activationUrl,
+                (String) newToken,
+                "Account_Activation"
+        );
 
 
-
-//    private void sendValidationEmail(User user) {
-//        var newToken = tokenGenerator.generateAndSendActivationToken(user);
-//        //send email
-//    }
+    }
 
 
 
