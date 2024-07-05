@@ -47,6 +47,7 @@ import Households from '../views/dashboard/beneficiaries/household';
 import CaregiverInfo from '../views/dashboard/beneficiaries/caregiverinfo';
 import Enrollment from '../views/dashboard/beneficiaries/enrollment';
 import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
+import RolesAdd from '../views/dashboard/app/RolesAdd';
 
 
 export const DefaultRouter = [
@@ -162,6 +163,10 @@ export const DefaultRouter = [
             {
                 path: 'system-configuration/createUser',
                 element: <UserAdd />
+            },
+            {
+                path: 'system-configuration/createUserGroup',
+                element: <RolesAdd />
             },
             {
                 path: 'beneficiaries/households',

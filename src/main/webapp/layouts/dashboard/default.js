@@ -165,7 +165,7 @@ const Default = memo((props) => {
           <Header />
           <SubHeader />
         </div>
-        <div className="py-0 conatiner-fluid content-inner mt-n3">
+        <div className="py-0 conatiner-fluid content-inner mt-0">
           {/* <DefaultRouter /> */}
           <Outlet />
         </div>

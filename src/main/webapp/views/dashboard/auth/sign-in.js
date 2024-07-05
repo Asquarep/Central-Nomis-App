@@ -1,12 +1,38 @@
-import React from "react";
+import React, { useState } from "react";
 import { Row, Col, Image, Form, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import Card from "../../../components/Card";
 
 import coat from "../../../assets/images/coat3.png";
+import { token, url } from "../../../api";
+import useCustomNavigate from "../../../utilities/useCustomNavigate";
+import axios from "axios";
 
 const SignIn = () => {
   let navigate = useNavigate();
+  const [userData, setUserData] = useState();
+  const customNavigate = useCustomNavigate()
+    const doNavigate = (link) => {
+        customNavigate(link)
+    }
+
+
+  const handleSubmit = () => {
+    console.log(userData);
+    axios.post(`${url}auth/authenticate`, userData, 
+        { headers: { "Authorization": `Bearer ${token}` } 
+    }).then((response) => {
+        console.log("response", response);
+        localStorage.setItem("jwt", response.data.token)
+        doNavigate("../system-configuration/UserGroups")
+    })
+    doNavigate("../system-configuration/UserGroups")
+}
+
+const handleChange = (e) => {
+  console.log("is changing");
+  setUserData({ ...userData, [e.target.name]: e.target.value })
+}
   return (
     <>
       <section className="login-content">
@@ -27,11 +53,13 @@ const SignIn = () => {
                               Email
                             </Form.Label>
                             <Form.Control
+                              name="email"
                               type="email"
                               className=""
                               id="email"
                               aria-describedby="email"
                               placeholder=" "
+                              onChange={handleChange}
                             />
                           </Form.Group>
                         </Col>
@@ -41,25 +69,17 @@ const SignIn = () => {
                               Password
                             </Form.Label>
                             <Form.Control
+                              name="password"
                               type="password"
                               className=""
                               id="password"
                               aria-describedby="password"
                               placeholder=" "
+                              onChange={handleChange}
                             />
                           </Form.Group>
                         </Col>
                       </Row>
-                      {/* <div className="d-grid gap-2">
-                        <Button
-                          variant="secondary"
-                          style={{ backgroundColor: "#0C795E" }}
-                          size="lg"
-                          onClick={() => navigate("/dashboard")}
-                        >
-                          Enter
-                        </Button>
-                      </div> */}
                       <div className="d-grid gap-2">
                         <Button
                           variant="secondary"

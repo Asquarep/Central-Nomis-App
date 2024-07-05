@@ -29,6 +29,7 @@ import { useSelector } from 'react-redux';
 
 // Import selectors & action from setting store
 import * as SettingSelector from '../../../../store/setting/selectors'
+import SearchBar from '../../../../utilities/SearchBar'
 
 const Header = memo((props) => {
     const navbarHide = useSelector(SettingSelector.navbar_show); // array
@@ -97,6 +98,7 @@ const Header = memo((props) => {
                 as="ul"
                 className="mb-2 ms-auto navbar-list mb-lg-0 align-items-center"
               >
+                <SearchBar />
                 <Dropdown as="li" className="nav-item">
                   {/* <Dropdown.Toggle as={CustomToggle}   variant="search-toggle nav-link">
                                     <img src={flag1} className="img-fluid rounded-circle" alt="user" style={{height: "30px", minWidth: "30px", width: "30px",}}/>
