@@ -1,10 +1,6 @@
 package org.nomis.central.controller;
 
-
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.ApiResponse;
@@ -16,7 +12,6 @@ import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.Optional;
 
 import static org.nomis.central.mapper.ApiMapper.mapUserToResponse;
@@ -35,10 +30,9 @@ public class UserController {
         return ResponseEntity.ok(userService.findByUserUuId(userUuId));
     }
 
-    @PutMapping("/updateUser")
-    public ResponseEntity<ApiResponse> updateUser(@Valid @RequestBody  RegistrationRequest request){
-        log.info("entering the update controller");
-        return ResponseEntity.ok(userService.updateUser(request));
+    @PutMapping("/updateUser/{userUuid}")
+    public ResponseEntity<ApiResponse> updateUser(@Valid @RequestBody @PathVariable("userUuid") String userUuid, RegistrationRequest request){
+        return ResponseEntity.ok(userService.updateUser(userUuid,request));
     }
 
 
@@ -55,7 +49,7 @@ public class UserController {
 
     @GetMapping( "/account")
     public UserResponse getAccount(){
-        log.info("Log 1");
+        log.info("entering  the ");
         Optional<User> optionalUser = userService.getUserWithRoles();
         log.info("log 2");
         if(optionalUser.isEmpty()){

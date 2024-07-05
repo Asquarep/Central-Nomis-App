@@ -119,9 +119,11 @@ public class UserServiceImpl implements UserService {
 
 
    @Override
-    public ApiResponse updateUser(RegistrationRequest request) {
-        User user = userRepository.findByUserUuid(request.getUserUuid())
-                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + request.getUserUuid()));
+    public ApiResponse updateUser(String userUuid,RegistrationRequest request) {
+
+        User user = userRepository.findByUserUuid(userUuid)
+                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userUuid ));
+
         log.info("User found: {}", user);
        System.out.println("User found: " + user);
 
