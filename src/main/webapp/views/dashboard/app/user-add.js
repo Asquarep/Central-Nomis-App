@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {Row,Col,Form, InputGroup} from 'react-bootstrap'
 import Card from '../../../components/Card'
 import { Button } from '@mui/material'
@@ -6,31 +6,50 @@ import { FaEye } from "react-icons/fa"
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import axios from 'axios'
 import { token, url } from '../../../api'
+import { apiHelper } from '../../../apiHelpers/apiHelper'
 
 
 const UserAdd =() =>{
 
    const [userData, setUserData] = useState();
+   const [organisations, setOrganisations] = useState([]);
 
    const handleChange = (e) => {
       console.log("is changing");
       setUserData({...userData, [e.target.name]: e.target.value})
    }
-   const customNavigate = useCustomNavigate()
+   const customNavigate = useCustomNavigate();
 
    const doNavigate = (link) => {
     customNavigate(link)
    }
 
-   const handleSubmit = () => {
-      console.log(userData);
-      axios.post(`${url}auth/register`, userData, 
-          { headers: { "Authorization": `Bearer ${token}` } 
-      }).then((response) => {
-          console.log("response", response);
-          doNavigate("../system-configuration/UserGroups")
+   const getOrgs = () => {
+      apiHelper.getResource(`${url}organizations`).then((response) => {
+         console.log("response", response);
       })
-      doNavigate("../system-configuration/UserGroups")
+      // axios.get(`${url}organizations`
+      // ).then((response) => {
+      //    setOrganisations(response.data.data)
+      // })
+   }
+
+   useEffect(()=> {
+      getOrgs()
+   },[])
+
+   const handleSubmit = () => {
+      
+      console.log(userData);
+      axios.post(`${url}auth/register`, userData
+
+      ).then((response) => {
+          console.log("response", response);
+          doNavigate("../system-configuration/userList")
+      }).catch((error) => {
+         console.log(error);
+       })
+      doNavigate("../system-configuration/userList")
   }
    const goBack = () => {
       doNavigate("../system-configuration/userList")
@@ -82,13 +101,15 @@ const UserAdd =() =>{
                                     <Form.Label htmlFor="email">Email:</Form.Label>
                                     <Form.Control name='email' onChange={handleChange} type="email"  id="email" placeholder="Email"/>
                                  </Form.Group>
-                                 <Form.Group className="col-md-6 form-group">
+                                 <div className="col-md-12 d-flex justify-content-start">
+
+                                 <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="password">Password</Form.Label>
                                  <InputGroup>
                                     <Form.Control name='password' onChange={handleChange} type="password"  id="password" placeholder="Password"/>
                                  </InputGroup>
                                  </Form.Group>
-                                 <Form.Group className="col-md-6 form-group">
+                                 <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="confirmPassword">Confirm Password</Form.Label>
                                     <InputGroup>
                                     {/* <Form.Control type={`${passwordFieldShow}`} id="confirmPassword" placeholder="Password"/> */}
@@ -97,7 +118,8 @@ const UserAdd =() =>{
                                     <FaEye style={{cursor: 'pointer'}}onClick={()=> toggleShowPassword()}/>} */}
                                     </InputGroup>
                                  </Form.Group>
-                                 <Form.Group className="col-sm-9 form-group">
+                                 </div>
+                                 <Form.Group className="col-sm-7 form-group">
                                     <Form.Label>User Group</Form.Label>
                                     <select name='userGroup' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
                                        <option value={''}>Select USer Group</option>
@@ -108,10 +130,10 @@ const UserAdd =() =>{
                                        <option value={'Super Admin'}>Super Admin</option>
                                     </select>
                                  </Form.Group>
-                                 <Form.Group className="col-sm-9 form-group">
+                                 <Form.Group className="col-sm-7 form-group">
                                     <Form.Label>Organisation</Form.Label>
-                                    <select name='organisation' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                       <option value={''}>Select Organization</option>
+                                    <select name='organization' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
+                                       <option value={''}>Select Organisation</option>
                                        <option value={'DEC'}>DEC</option>
                                        <option value={'USAID'}>USAID</option>
                                        <option value={'Data.Fi'}>Data.Fi</option>

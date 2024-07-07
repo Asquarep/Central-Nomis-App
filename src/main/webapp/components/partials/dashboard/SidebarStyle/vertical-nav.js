@@ -408,13 +408,16 @@ const VerticalNav = memo((props) => {
               </ul>
             </Accordion.Collapse>
           </Accordion.Item>
-          <li className="nav-item">
-            <Link
-              className={`${
-                location.pathname === "/dashboard/admin/admin" ? "active" : ""
-              } nav-link`}
-              to="#"
-              style={{ backgroundColor: "#0C795E", color: "#fff" }}
+          <Accordion.Item
+            as="li"
+            className={`${activeMenu === "0" ? "active" : ""}`}
+            eventKey="sidebar-data"
+            bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+            onClick={() => setActive("auth")}
+          >
+            <CustomToggle
+              eventKey="sidebar-data"
+              onClick={(activeKey) => setActiveMenu(activeKey)}
             >
               <i className="icon">
               <GoDatabase />
@@ -422,8 +425,56 @@ const VerticalNav = memo((props) => {
               <span className="item-name" style={{ color: "#fff" }}>
                 Data Management
               </span>
-            </Link>
-          </li>
+              <i className="right-icon" style={{ color: "#fff" }}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </i>
+            </CustomToggle>
+            <Accordion.Collapse eventKey="sidebar-data">
+              <ul className="sub-nav">
+                <li className="nav-item">
+                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
+                    } nav-link`}
+                    style={{ 
+                      backgroundColor: "#0c795e", 
+                      // backgroundColor: "#000000", 
+                      color: "#fff", cursor:"pointer" }}
+                      onClick={() => doNavigate('/data/uploadstatus')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Uplaod Status Tracker
+                    </span>
+                  </div>
+                </li>
+                <li className="nav-item">
+                  <Link
+                    className={`${
+                      location.pathname === "/auth/sign-up" ? "active" : ""
+                    } nav-link`}
+                    to="#"
+                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                    onClick={() => doNavigate('/data/uploaddata')}
+                  >
+                    <span className="item-name" style={{ color: "#fff" }}>
+                      Upload Data 
+                    </span>
+                  </Link>
+                </li>
+              </ul>
+            </Accordion.Collapse>
+          </Accordion.Item>
           
           <li className="nav-item">
             <Link

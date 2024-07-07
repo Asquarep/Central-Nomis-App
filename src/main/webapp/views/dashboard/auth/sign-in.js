@@ -1,38 +1,41 @@
 import React, { useState } from "react";
 import { Row, Col, Image, Form, Button } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
 import Card from "../../../components/Card";
 
 import coat from "../../../assets/images/coat3.png";
-import { token, url } from "../../../api";
 import useCustomNavigate from "../../../utilities/useCustomNavigate";
-import axios from "axios";
+import { authentication } from "../../../apiHelpers/authentication";
 
 const SignIn = () => {
-  let navigate = useNavigate();
   const [userData, setUserData] = useState();
   const customNavigate = useCustomNavigate()
-    const doNavigate = (link) => {
-        customNavigate(link)
-    }
+  const doNavigate = (link) => {
+    customNavigate(link)
+  }
 
 
   const handleSubmit = () => {
-    console.log(userData);
-    axios.post(`${url}auth/authenticate`, userData, 
-        { headers: { "Authorization": `Bearer ${token}` } 
-    }).then((response) => {
-        console.log("response", response);
-        localStorage.setItem("jwt", response.data.token)
-        doNavigate("../system-configuration/UserGroups")
-    })
-    doNavigate("../system-configuration/UserGroups")
-}
+    // apiHelper.postUnauthenticatedResource(`${url}auth/authenticate`, userData
+    // ).then((response) => {
+    //     console.log("response", response);
+    //     // localStorage.setItem("jwt", response.data.token)
+    //     doNavigate("/verify-page")
+    //   }).catch((error) => {
+    //     console.log(error);
+    //   })
+    // doNavigate("/verify-page")
+    const loginResponse = authentication.login(userData, true)
+    console.log("loginResponse", loginResponse);
+    if (!loginResponse) {
+      doNavigate("/verify-page");
+  } else {
+      doNavigate("/dashboard");
+  }
+  }
 
-const handleChange = (e) => {
-  console.log("is changing");
-  setUserData({ ...userData, [e.target.name]: e.target.value })
-}
+  const handleChange = (e) => {
+    setUserData({ ...userData, [e.target.name]: e.target.value })
+  }
   return (
     <>
       <section className="login-content">
@@ -85,7 +88,7 @@ const handleChange = (e) => {
                           variant="secondary"
                           style={{ backgroundColor: "#0C795E" }}
                           size="lg"
-                          onClick={() => navigate("/verify-page")}
+                          onClick={handleSubmit}
                         >
                           Enter
                         </Button>

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/roles")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class RoleController {
 
     private final RoleServiceImpl roleService;

@@ -29,7 +29,9 @@ const RolesAdd = () => {
         }).then((response) => {
             console.log("response", response);
             doNavigate("../system-configuration/UserGroups")
-        })
+        }).catch((error) => {
+            console.log(error);
+          })
         doNavigate("../system-configuration/UserGroups")
     }
     const goBack = () => {

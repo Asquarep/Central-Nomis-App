@@ -35,6 +35,7 @@ import Logo from "../../components/logo";
 
 const HeaderStyle1 = memo(() => {
   // const[show, setShow] = useState(true)
+  const loggedInUser = localStorage.getItem("currentUser_details")
 
   return (
     <Fragment>
