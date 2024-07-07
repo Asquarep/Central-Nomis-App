@@ -124,7 +124,7 @@ const Organization = () => {
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
                customRightButtonText={'New Organization'}
                tableHeader={'Organizations'}
-               customRightButtonCallBackFunction={(e)=>doNavigate('organizations/new-organization')}
+               customRightButtonCallBackFunction={(e)=>doNavigate('/new-organization')}
             />
          </Box>
       </>

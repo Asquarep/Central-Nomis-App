@@ -206,7 +206,7 @@ export const DefaultRouter = [
                 element: <Organization />
             },
             {
-                path: 'organizations/new-organization',
+                path: 'new-organization',
                 element: <NewOrganization />
             },
         ]

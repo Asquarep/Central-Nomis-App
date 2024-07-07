@@ -287,7 +287,7 @@ const Index = memo((props) => {
         type: "donut",
         width: 400,
       },
-      labels: ["0-4 years", "5-9 years", "10-14 years", "15-20 years"],
+      labels: ["< 1 year", "1-4 years", "5-9 years", "10-14 years", "15-17 years", "18-20 years"],
       plotOptions: {
         pie: {
           offsetY: 0,
@@ -470,7 +470,7 @@ const Index = memo((props) => {
   ];
 
   const chartData2 = {
-    series: [44, 55],
+    series: [55, 40],
     options: {
       chart: {
         type: "donut",
@@ -589,7 +589,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={10} end={90} duration={2} />
+                            <CountUp start={10} end={970} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -625,7 +625,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={20} end={400} duration={2} />
+                            <CountUp start={20} end={550} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -661,7 +661,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={100} end={1090} duration={2} />
+                            <CountUp start={100} end={420} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -727,12 +727,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Year
+                      Current Year
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -819,12 +819,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Week
+                      Current Week
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -901,7 +901,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
-                    Vulnerable Children reporting status
+                    Vulnerable Children Reporting Status
                     </h4>
                     <p
                       className="card-title mt-1"
@@ -960,7 +960,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
-                     Vulnerable Children Eligibility status
+                     Vulnerable Children Eligibility Status
                     </h4>
                     <p
                       className="card-title mt-1"
