@@ -1,105 +1,110 @@
-import React, {useState, useContext,memo,Fragment} from 'react'
-import { Link, useLocation, useNavigate} from 'react-router-dom'
-import {Accordion, useAccordionButton, AccordionContext} from 'react-bootstrap'
+import React, { useState, useContext, memo, Fragment } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import {
+  Accordion,
+  useAccordionButton,
+  AccordionContext,
+} from "react-bootstrap";
 import { GoDatabase } from "react-icons/go";
 import { HiOutlineChartBar } from "react-icons/hi";
 import { BsPeople } from "react-icons/bs";
 import { GiSettingsKnobs } from "react-icons/gi";
 import { MdExpandMore, MdOutlineExpandLess } from "react-icons/md";
-import { Collapse} from '@mui/material';
-import useCustomNavigate from '../../../../utilities/useCustomNavigate';
-
+import { Collapse } from "@mui/material";
+import useCustomNavigate from "../../../../utilities/useCustomNavigate";
 
 function CustomToggle({ children, eventKey, onClick }) {
+  const { activeEventKey } = useContext(AccordionContext);
 
-    const { activeEventKey } = useContext(AccordionContext);
+  const decoratedOnClick = useAccordionButton(eventKey, (active) =>
+    onClick({ state: !active, eventKey: eventKey })
+  );
 
-    const decoratedOnClick = useAccordionButton(eventKey, (active) => onClick({state: !active, eventKey: eventKey}));
+  const isCurrentEventKey = activeEventKey === eventKey;
 
-    const isCurrentEventKey = activeEventKey === eventKey;
-  
-    return (
-      <Link
-        to="#"
-        aria-expanded={isCurrentEventKey ? "true" : "false"}
-        className="nav-link"
-        role="button"
-        onClick={(e) => {
-          decoratedOnClick(isCurrentEventKey);
-        }}
-        style={{ backgroundColor: "#0C795E", color: "#fff" }}
-      >
-        {children}
-      </Link>
-    );
-  }
+  return (
+    <Link
+      to="#"
+      aria-expanded={isCurrentEventKey ? "true" : "false"}
+      className="nav-link"
+      role="button"
+      onClick={(e) => {
+        decoratedOnClick(isCurrentEventKey);
+      }}
+      style={{ backgroundColor: "#0C795E", color: "#fff" }}
+    >
+      {children}
+    </Link>
+  );
+}
 
 const VerticalNav = memo((props) => {
-    const [activeMenu, setActiveMenu] = useState(false)
-    const [active, setActive] = useState('')
-    const [userMgtOpen, setUserMgtOpen] = useState(false);
-    const toggleUserMgtOpen = () => {
-      setUserMgtOpen(!userMgtOpen);
-    }
-    const customNavigate = useCustomNavigate()
+  const [activeMenu, setActiveMenu] = useState(false);
+  const [active, setActive] = useState("");
+  const [userMgtOpen, setUserMgtOpen] = useState(false);
+  const toggleUserMgtOpen = () => {
+    setUserMgtOpen(!userMgtOpen);
+  };
+  const customNavigate = useCustomNavigate();
 
-    const doNavigate = (link, state) => {
-      // NavigateHelper.useCustomNavigate(link, state)
-      // console.log("navigator", navigator)
-      customNavigate(link)
-      
-    }
+  const doNavigate = (link, state) => {
+    // NavigateHelper.useCustomNavigate(link, state)
+    // console.log("navigator", navigator)
+    customNavigate(link);
+  };
 
-    //location
-    let location = useLocation();
-    const navigate = useNavigate();
-    return (
-      <Fragment>
-        <Accordion
-          as="ul"
-          className="navbar-nav iq-main-menu"
+  //location
+  let location = useLocation();
+  const navigate = useNavigate();
+  return (
+    <Fragment>
+      <Accordion
+        as="ul"
+        className="navbar-nav iq-main-menu"
+        style={{ color: "#fff" }}
+      >
+        <li
+          className={`${
+            location.pathname === "/dashboard" ? "active" : ""
+          } nav-item `}
           style={{ color: "#fff" }}
         >
-          <li
+          <a
             className={`${
               location.pathname === "/dashboard" ? "active" : ""
-            } nav-item `}
-            style={{ color: "#fff" }}
+            } nav-link `}
+            aria-current="page"
+            // href="/dashboard"
+            onClick={() => {
+              navigate("/dashboard");
+            }}
+            style={{ backgroundColor: "#0C795E", color: "#fff" }}
           >
-            <a
-              className={`${
-                location.pathname === "/dashboard" ? "active" : ""
-              } nav-link `}
-              aria-current="page"
-              // href="/dashboard"
-              onClick={() => {navigate("/dashboard")}}
-              style={{ backgroundColor: "#0C795E", color: "#fff" }}
-            >
-              <i className="icon">
-                <svg
-                  width="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    opacity="0.4"
-                    d="M16.0756 2H19.4616C20.8639 2 22.0001 3.14585 22.0001 4.55996V7.97452C22.0001 9.38864 20.8639 10.5345 19.4616 10.5345H16.0756C14.6734 10.5345 13.5371 9.38864 13.5371 7.97452V4.55996C13.5371 3.14585 14.6734 2 16.0756 2Z"
-                    fill="currentColor"
-                  ></path>
-                  <path
-                    fillRule="evenodd"
-                    clipRule="evenodd"
-                    d="M4.53852 2H7.92449C9.32676 2 10.463 3.14585 10.463 4.55996V7.97452C10.463 9.38864 9.32676 10.5345 7.92449 10.5345H4.53852C3.13626 10.5345 2 9.38864 2 7.97452V4.55996C2 3.14585 3.13626 2 4.53852 2ZM4.53852 13.4655H7.92449C9.32676 13.4655 10.463 14.6114 10.463 16.0255V19.44C10.463 20.8532 9.32676 22 7.92449 22H4.53852C3.13626 22 2 20.8532 2 19.44V16.0255C2 14.6114 3.13626 13.4655 4.53852 13.4655ZM19.4615 13.4655H16.0755C14.6732 13.4655 13.537 14.6114 13.537 16.0255V19.44C13.537 20.8532 14.6732 22 16.0755 22H19.4615C20.8637 22 22 20.8532 22 19.44V16.0255C22 14.6114 20.8637 13.4655 19.4615 13.4655Z"
-                    fill="currentColor"
-                  ></path>
-                </svg>
-              </i>
-              <span className="item-name">Dashboard</span>
-            </a>
-          </li>
+            <i className="icon">
+              <svg
+                width="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  opacity="0.4"
+                  d="M16.0756 2H19.4616C20.8639 2 22.0001 3.14585 22.0001 4.55996V7.97452C22.0001 9.38864 20.8639 10.5345 19.4616 10.5345H16.0756C14.6734 10.5345 13.5371 9.38864 13.5371 7.97452V4.55996C13.5371 3.14585 14.6734 2 16.0756 2Z"
+                  fill="currentColor"
+                ></path>
+                <path
+                  fillRule="evenodd"
+                  clipRule="evenodd"
+                  d="M4.53852 2H7.92449C9.32676 2 10.463 3.14585 10.463 4.55996V7.97452C10.463 9.38864 9.32676 10.5345 7.92449 10.5345H4.53852C3.13626 10.5345 2 9.38864 2 7.97452V4.55996C2 3.14585 3.13626 2 4.53852 2ZM4.53852 13.4655H7.92449C9.32676 13.4655 10.463 14.6114 10.463 16.0255V19.44C10.463 20.8532 9.32676 22 7.92449 22H4.53852C3.13626 22 2 20.8532 2 19.44V16.0255C2 14.6114 3.13626 13.4655 4.53852 13.4655ZM19.4615 13.4655H16.0755C14.6732 13.4655 13.537 14.6114 13.537 16.0255V19.44C13.537 20.8532 14.6732 22 16.0755 22H19.4615C20.8637 22 22 20.8532 22 19.44V16.0255C22 14.6114 20.8637 13.4655 19.4615 13.4655Z"
+                  fill="currentColor"
+                ></path>
+              </svg>
+            </i>
+            <span className="item-name">Dashboard</span>
+          </a>
+        </li>
 
-          {/* <Accordion.Item
+        {/* <Accordion.Item
             as="li"
             eventKey="sidebar-form"
             bsPrefix={`nav-item ${active === "form" ? "active" : ""} `}
@@ -265,7 +270,7 @@ const VerticalNav = memo((props) => {
             </Accordion.Collapse>
           </Accordion.Item> */}
 
-          {/* <li className="nav-item">
+        {/* <li className="nav-item">
             <Link
               className={`${location.pathname === "" ? "active" : ""} nav-link`}
               to="#"
@@ -297,7 +302,7 @@ const VerticalNav = memo((props) => {
             </Link>
           </li> */}
 
-          {/* <li className="nav-item">
+        {/* <li className="nav-item">
             <Link
               className={`${
                 location.pathname === "/dashboard/admin/admin" ? "active" : ""
@@ -313,198 +318,209 @@ const VerticalNav = memo((props) => {
               </span>
             </Link>
           </li> */}
-          <Accordion.Item
-            as="li"
-            className={`${activeMenu === "0" ? "active" : ""}`}
+        <Accordion.Item
+          as="li"
+          className={`${activeMenu === "0" ? "active" : ""}`}
+          eventKey="sidebar-beneficiary"
+          bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+          onClick={() => setActive("auth")}
+        >
+          <CustomToggle
             eventKey="sidebar-beneficiary"
-            bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
-            onClick={() => setActive("auth")}
+            onClick={(activeKey) => setActiveMenu(activeKey)}
           >
-            <CustomToggle
-              eventKey="sidebar-beneficiary"
-              onClick={(activeKey) => setActiveMenu(activeKey)}
-            >
-              <i className="icon">
-              <BsPeople/>
-              </i>
-              <span className="item-name" style={{ color: "#fff" }}>
-                Beneficiary Management
-              </span>
-              <i className="right-icon" style={{ color: "#fff" }}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+            <i className="icon">
+              <BsPeople />
+            </i>
+            <span className="item-name" style={{ color: "#fff" }}>
+              Beneficiary Management
+            </span>
+            <i className="right-icon" style={{ color: "#fff" }}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </i>
+          </CustomToggle>
+          <Accordion.Collapse eventKey="sidebar-beneficiary">
+            <ul className="sub-nav">
+              <li className="nav-item">
+                <div
+                  className={`${
+                    location.pathname === "/auth/sign-in" ? "active" : ""
+                  } nav-link`}
+                  style={{
+                    backgroundColor: "#0c795e",
+                    // backgroundColor: "#000000",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                  onClick={() => doNavigate("/beneficiaries/households")}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </i>
-            </CustomToggle>
-            <Accordion.Collapse eventKey="sidebar-beneficiary">
-              <ul className="sub-nav">
-                <li className="nav-item">
-                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
-                    } nav-link`}
-                    style={{ 
-                      backgroundColor: "#0c795e", 
-                      // backgroundColor: "#000000", 
-                      color: "#fff", cursor:"pointer" }}
-                      onClick={() => doNavigate('/beneficiaries/households')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Households
-                    </span>
-                  </div>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/sign-up" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                    onClick={() => doNavigate('/beneficiaries/beneficiary')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Beneficiaries 
-                    </span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/lock-screen" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                    onClick={() => doNavigate('/beneficiaries/caregiverinfo')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Caregiver Info
-                    </span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/recoverpw" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                    onClick={() => doNavigate('/beneficiaries/enrollment')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Enrollments
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            </Accordion.Collapse>
-          </Accordion.Item>
-          <Accordion.Item
-            as="li"
-            className={`${activeMenu === "0" ? "active" : ""}`}
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Households
+                  </span>
+                </div>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/sign-up" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate("/beneficiaries/beneficiary")}
+                >
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Beneficiaries
+                  </span>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/lock-screen" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate("/beneficiaries/caregiverinfo")}
+                >
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Caregiver Info
+                  </span>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/recoverpw" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate("/beneficiaries/enrollment")}
+                >
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Enrollments
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </Accordion.Collapse>
+        </Accordion.Item>
+        <Accordion.Item
+          as="li"
+          className={`${activeMenu === "0" ? "active" : ""}`}
+          eventKey="sidebar-data"
+          bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+          onClick={() => setActive("auth")}
+        >
+          <CustomToggle
             eventKey="sidebar-data"
-            bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
-            onClick={() => setActive("auth")}
+            onClick={(activeKey) => setActiveMenu(activeKey)}
           >
-            <CustomToggle
-              eventKey="sidebar-data"
-              onClick={(activeKey) => setActiveMenu(activeKey)}
-            >
-              <i className="icon">
+            <i className="icon">
               <GoDatabase />
-              </i>
-              <span className="item-name" style={{ color: "#fff" }}>
-                Data Management
-              </span>
-              <i className="right-icon" style={{ color: "#fff" }}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
+            </i>
+            <span className="item-name" style={{ color: "#fff" }}>
+              Data Management
+            </span>
+            <i className="right-icon" style={{ color: "#fff" }}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </i>
+          </CustomToggle>
+          <Accordion.Collapse eventKey="sidebar-data">
+            <ul className="sub-nav">
+              <li className="nav-item">
+                <div
+                  className={`${
+                    location.pathname === "/auth/sign-in" ? "active" : ""
+                  } nav-link`}
+                  style={{
+                    backgroundColor: "#0c795e",
+                    // backgroundColor: "#000000",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                  onClick={() => doNavigate("/data/uploadstatus")}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </i>
-            </CustomToggle>
-            <Accordion.Collapse eventKey="sidebar-data">
-              <ul className="sub-nav">
-                <li className="nav-item">
-                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
-                    } nav-link`}
-                    style={{ 
-                      backgroundColor: "#0c795e", 
-                      // backgroundColor: "#000000", 
-                      color: "#fff", cursor:"pointer" }}
-                      onClick={() => doNavigate('/data/uploadstatus')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Uplaod Status Tracker
-                    </span>
-                  </div>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/sign-up" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                    onClick={() => doNavigate('/data/uploaddata')}
-                  >
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Upload Data 
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            </Accordion.Collapse>
-          </Accordion.Item>
-          
-          <li className="nav-item">
-            <Link
-              className={`${
-                location.pathname === "/dashboard/admin/admin" ? "active" : ""
-              } nav-link`}
-              to="#"
-              style={{ backgroundColor: "#0C795E", color: "#fff" }}
-            >
-              <i className="icon">
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Uplaod Status Tracker
+                  </span>
+                </div>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/sign-up" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate("/data/uploaddata")}
+                >
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Upload Data
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </Accordion.Collapse>
+        </Accordion.Item>
+        <Accordion.Item
+          as="li"
+          className={`${activeMenu === "0" ? "active" : ""}`}
+          eventKey="sidebar-report"
+          bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+          // onClick={() => setActive("auth")}
+          onClick={() => doNavigate("/reports/report")}
+        >
+          <CustomToggle
+            eventKey="sidebar-report"
+            onClick={(activeKey) => setActiveMenu(activeKey)}
+          >
+            <i className="icon">
               <HiOutlineChartBar />
               </i>
-              <span className="item-name" style={{ color: "#fff" }}>
-                Reports & Analytics
-              </span>
-            </Link>
-          </li>
-          <Accordion.Item
-            as="li"
-            className={`${activeMenu === "0" ? "active" : ""}`}
+            <span className="item-name" style={{ color: "#fff" }}>
+              Reports & Analytics
+            </span>
+          </CustomToggle>
+        </Accordion.Item>
+        <Accordion.Item
+          as="li"
+          className={`${activeMenu === "0" ? "active" : ""}`}
+          eventKey="sidebar-auth"
+          bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
+          onClick={() => setActive("auth")}
+        >
+          <CustomToggle
             eventKey="sidebar-auth"
-            bsPrefix={`nav-item ${active === "auth" ? "active" : ""} `}
-            onClick={() => setActive("auth")}
+            onClick={(activeKey) => setActiveMenu(activeKey)}
           >
-            <CustomToggle
-              eventKey="sidebar-auth"
-              onClick={(activeKey) => setActiveMenu(activeKey)}
-            >
-              <i className="icon" style={{ color: "#fff" }}>
-                {/* <svg
+            <i className="icon" style={{ color: "#fff" }}>
+              {/* <svg
                   width="20"
                   viewBox="0 0 24 24"
                   fill="none"
@@ -520,32 +536,32 @@ const VerticalNav = memo((props) => {
                     fill="currentColor"
                   ></path>
                 </svg> */}
-                <GiSettingsKnobs style={{transform: 'rotate(90deg)'}} />
-              </i>
-              <span className="item-name" style={{ color: "#fff" }}>
-                System Configurations
-              </span>
-              <i className="right-icon" style={{ color: "#fff" }}>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </i>
-            </CustomToggle>
-            <Accordion.Collapse eventKey="sidebar-auth">
-              <ul className="sub-nav">
-                <li className="nav-item">
-                  {/* <Link
+              <GiSettingsKnobs style={{ transform: "rotate(90deg)" }} />
+            </i>
+            <span className="item-name" style={{ color: "#fff" }}>
+              System Configurations
+            </span>
+            <i className="right-icon" style={{ color: "#fff" }}>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </i>
+          </CustomToggle>
+          <Accordion.Collapse eventKey="sidebar-auth">
+            <ul className="sub-nav">
+              <li className="nav-item">
+                {/* <Link
                     className={`${
                       location.pathname === "/auth/sign-in" ? "active" : ""
                     } nav-link`}
@@ -553,157 +569,190 @@ const VerticalNav = memo((props) => {
                     style={{ backgroundColor: "#0C795E", color: "#fff" }}
                     onClick={toggleUserMgtOpen}
                   > */}
-                  <div className={`${location.pathname === "/auth/sign-in" ? "active" : ""
-                    } nav-link`}
-                    style={{ 
-                      backgroundColor: "#0c795e", 
-                      // backgroundColor: "#000000", 
-                      color: "#fff", cursor:"pointer" }}
-                      onClick={toggleUserMgtOpen}
-                  >
-                    <i className="icon">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <g>
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="8"
-                            fill="currentColor"
-                          ></circle>
-                        </g>
-                      </svg>
-                    </i>
-                    <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
-                      {" "}
-                      L{" "}
-                    </i>
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      User Management
-                    </span>
-                    {userMgtOpen ? <MdOutlineExpandLess /> : <MdExpandMore />}
+                <div
+                  className={`${
+                    location.pathname === "/auth/sign-in" ? "active" : ""
+                  } nav-link`}
+                  style={{
+                    backgroundColor: "#0c795e",
+                    // backgroundColor: "#000000",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                  onClick={toggleUserMgtOpen}
+                >
+                  <i className="icon">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="10"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <g>
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="currentColor"
+                        ></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
+                    {" "}
+                    L{" "}
+                  </i>
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    User Management
+                  </span>
+                  {userMgtOpen ? <MdOutlineExpandLess /> : <MdExpandMore />}
                   {/* </Link> */}
-                  </div>
-                    <Collapse style={{color: '#fff', marginLeft: "20px"}} in={userMgtOpen} timeout={'auto'} unmountOnExit>
-                        <ul>
-                          <li style={{cursor:'pointer'}} onClick={(e) => doNavigate('../system-configuration/userList', null)}>List Of Users</li>
-                          <li style={{cursor:'pointer'}} onClick={(e) => navigate('../system-configuration/createUser')}>Create User</li>
-                          <li style={{cursor:'pointer'}} onClick={(e) => navigate('../system-configuration/userGroups')}>User Groups</li>
-                        </ul>
-                    </Collapse>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/sign-up" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                  >
-                    <i className="icon" style={{ color: "#fff" }}>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <g>
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="8"
-                            fill="currentColor"
-                          ></circle>
-                        </g>
-                      </svg>
-                    </i>
-                    <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
-                      {" "}
-                      R{" "}
-                    </i>
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Organisations 
-                    </span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/lock-screen" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                  >
-                    <i className="icon" style={{ color: "#fff" }}>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <g>
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="8"
-                            fill="currentColor"
-                          ></circle>
-                        </g>
-                      </svg>
-                    </i>
-                    <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
-                      {" "}
-                      L{" "}
-                    </i>
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Settings
-                    </span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    className={`${
-                      location.pathname === "/auth/recoverpw" ? "active" : ""
-                    } nav-link`}
-                    to="#"
-                    style={{ backgroundColor: "#0C795E", color: "#fff" }}
-                  >
-                    <i className="icon" style={{ color: "#fff" }}>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="10"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                      >
-                        <g>
-                          <circle
-                            cx="12"
-                            cy="12"
-                            r="8"
-                            fill="currentColor"
-                          ></circle>
-                        </g>
-                      </svg>
-                    </i>
-                    <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
-                      {" "}
-                      R{" "}
-                    </i>
-                    <span className="item-name" style={{ color: "#fff" }}>
-                      Account Activity
-                    </span>
-                  </Link>
-                </li>
-              </ul>
-            </Accordion.Collapse>
-          </Accordion.Item>
-        </Accordion>
-      </Fragment>
-    );
-})
+                </div>
+                <Collapse
+                  style={{ color: "#fff", marginLeft: "20px" }}
+                  in={userMgtOpen}
+                  timeout={"auto"}
+                  unmountOnExit
+                >
+                  <ul>
+                    <li
+                      style={{ cursor: "pointer" }}
+                      onClick={(e) =>
+                        doNavigate("../system-configuration/userList", null)
+                      }
+                    >
+                      List Of Users
+                    </li>
+                    <li
+                      style={{ cursor: "pointer" }}
+                      onClick={(e) =>
+                        navigate("../system-configuration/createUser")
+                      }
+                    >
+                      Create User
+                    </li>
+                    <li
+                      style={{ cursor: "pointer" }}
+                      onClick={(e) =>
+                        navigate("../system-configuration/userGroups")
+                      }
+                    >
+                      User Groups
+                    </li>
+                  </ul>
+                </Collapse>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/sign-up" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={(e) =>
+                    navigate("/organizations/organization")
+                  }
+                >
+                  <i className="icon" style={{ color: "#fff" }}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="10"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <g>
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="currentColor"
+                        ></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
+                    {" "}
+                    R{" "}
+                  </i>
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Organisations
+                  </span>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/lock-screen" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                >
+                  <i className="icon" style={{ color: "#fff" }}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="10"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <g>
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="currentColor"
+                        ></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
+                    {" "}
+                    L{" "}
+                  </i>
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Settings
+                  </span>
+                </Link>
+              </li>
+              <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/recoverpw" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                >
+                  <i className="icon" style={{ color: "#fff" }}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="10"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <g>
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="currentColor"
+                        ></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
+                    {" "}
+                    R{" "}
+                  </i>
+                  <span className="item-name" style={{ color: "#fff" }}>
+                    Account Activity
+                  </span>
+                </Link>
+              </li>
+            </ul>
+          </Accordion.Collapse>
+        </Accordion.Item>
+      </Accordion>
+    </Fragment>
+  );
+});
 
-export default VerticalNav
+export default VerticalNav;

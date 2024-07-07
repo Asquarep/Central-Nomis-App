@@ -265,7 +265,7 @@ const Index = memo((props) => {
   };
 
   // second chart
-  const option = ["0-4 years", "5-9 years", "10-14 years", "15-20 years"];
+  const option = ["< 1 year", "1-4 years", "5-7 years", "8-15 years"];
 
   const ITEM_HEIGHT = 48;
 
@@ -420,7 +420,7 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["uploaded", "Synced", "Failed"],
+      categories: ["Uploaded", "Synced", "Failed"],
     },
     legend: {
       show: false,
@@ -455,7 +455,7 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["Active beneficaries", "Hiv Positive beneficairies", "Linked to treatment", "Eligible for viral load"],
+      categories: ["Active beneficaries", "HIV Positive beneficairies", "Linked to treatment", "Eligible for viral load"],
       width: 100
     },
     legend: {
@@ -727,7 +727,7 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Month
+                      This Year
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
                       <Dropdown.Item>This Week</Dropdown.Item>
@@ -743,7 +743,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{ fontSize: "17px", fontWeight: '700' }}>
-                      Age Group Demographic
+                      Age Group Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Showing Vulnerable Children by age and distribution
@@ -835,7 +835,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
-                      Gender Demographic
+                      Gender Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Summary of Vulnerable Children beneficiaries by gender
@@ -901,7 +901,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
-                    Vulnerable children reporting status
+                    Vulnerable Children reporting status
                     </h4>
                     <p
                       className="card-title mt-1"
@@ -1019,7 +1019,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
-                      Beneficiary Demographic
+                      Beneficiary Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Summary of Vulnerable Children beneficairy data
