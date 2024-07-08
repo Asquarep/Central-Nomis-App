@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 nomis-config.yml
+!**/src/main/resources/views/
 
 ### STS ###
 .apt_generated
@@ -33,3 +34,4 @@ build/
 ### VS Code ###
 .vscode/
 /node_modules/
+/out/
