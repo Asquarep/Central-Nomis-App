@@ -47,16 +47,7 @@ public final class SecurityUtils {
                 .map(authentication -> (String) authentication.getCredentials());
     }
 
-    /**
-     * Check if a user is authenticated.
-     *
-     * @return true if the user is authenticated, false otherwise.
 
-    public static boolean isAuthenticated() {
-    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    return authentication != null && getAuthorities(authentication).noneMatch(RolesConstants.ANONYMOUS::equals);
-    }
-     */
     /**
      * If the current user has a specific authority (security role).
      * <p>

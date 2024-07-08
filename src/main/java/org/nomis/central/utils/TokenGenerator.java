@@ -20,7 +20,7 @@ public class TokenGenerator {
         var token = Token.builder()
                 .token(generateToken)
                 .createdAt(LocalDateTime.now())
-                .expiryAt(LocalDateTime.now().plusMinutes(5))
+                .expiredAt(LocalDateTime.now().plusMinutes(5))
                 .user(user)
                 .build();
         tokenRepository.save(token);

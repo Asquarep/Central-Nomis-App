@@ -43,7 +43,11 @@ public class SecurityConfig {
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)
+//                .httpBasic(Customizer.withDefaults())
+
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+//        http.headers(AbstractHttpConfigurer::disable);
 
         return http.build();
 

@@ -1,6 +1,7 @@
 package org.nomis.central.exception;
 
 import jakarta.mail.MessagingException;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -65,6 +66,15 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity<ExceptionResponse>handleConstraintException(ConstraintViolationException ex){
+        return ResponseEntity
+                .status(BAD_REQUEST)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ExceptionResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex){
@@ -92,4 +102,116 @@ public class GlobalExceptionHandler {
                         .error(ex.getMessage())
                         .build());
     }
+
+
+    @ExceptionHandler(OrganizationNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handleOrganizationNotFoundException(OrganizationNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+    @ExceptionHandler(OrganizationAlreadyExistException.class)
+    public ResponseEntity<ExceptionResponse> handleOrganizationAlreadyExistException(OrganizationAlreadyExistException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(PermissionAlreadyExistException.class)
+    public ResponseEntity<ExceptionResponse> handlePermissionAlreadyExistException(PermissionAlreadyExistException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(PermissionNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handlePermissionNotFoundException(PermissionNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(RoleNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handleRoleNotFoundException(RoleNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(RoleAlreadyExistException.class)
+    public ResponseEntity<ExceptionResponse> handleRoleAlreadyExistException(RoleAlreadyExistException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handleUserNotFoundException(UserNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(UserAlreadyExistException.class)
+    public ResponseEntity<ExceptionResponse> handleUserAlreadyExistException(UserAlreadyExistException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+    @ExceptionHandler(TokenHasExpiredException.class)
+    public ResponseEntity<ExceptionResponse> handleTokenHasExpiredException(TokenHasExpiredException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(TokenNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handleTokenNotFoundException(TokenNotFoundException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+    @ExceptionHandler(MailNotSentException.class)
+    public ResponseEntity<ExceptionResponse> handleMailNotSentException(MailNotSentException ex){
+        return ResponseEntity
+                .status(NOT_FOUND)
+                .body(ExceptionResponse.builder()
+                        .error(ex.getMessage())
+                        .build());
+    }
+
+
+
+
 }

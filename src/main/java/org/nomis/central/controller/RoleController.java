@@ -42,4 +42,10 @@ public class RoleController {
         return ResponseEntity.ok(apiResponse);
     }
 
+    @DeleteMapping("/delete/{roleUuid}")
+    public ResponseEntity<ApiResponse> deleteRole(@PathVariable("roleUuid") String roleUuid) {
+        ApiResponse apiResponse = roleService.deleteRole(roleUuid);
+        return ResponseEntity.ok(apiResponse);
+    }
+
 }

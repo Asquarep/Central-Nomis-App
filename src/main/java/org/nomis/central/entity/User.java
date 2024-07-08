@@ -7,9 +7,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.security.Principal;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,10 +17,9 @@ import java.util.stream.Collectors;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString
 @Builder
 @Table(name = "nomis_central_user")
-public class User extends Audit implements UserDetails, Principal {
+public class User extends Audit implements UserDetails, Principal{
 
     @SequenceGenerator(name = "user_id_seq", sequenceName = "user_id_seq", allocationSize = 1)
     @GeneratedValue(generator = "user_id_seq", strategy = GenerationType.SEQUENCE)
@@ -38,8 +35,9 @@ public class User extends Audit implements UserDetails, Principal {
     private String phoneNumber;
     private boolean accountLocked;
     private boolean enabled;
+    @Column(unique = true)
     private String userUuid;
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_role",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -52,7 +50,6 @@ public class User extends Audit implements UserDetails, Principal {
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Token> tokens;
 
-
     @Override
     public String getName() {
         return email;
@@ -60,17 +57,12 @@ public class User extends Audit implements UserDetails, Principal {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        List<String> perms = new ArrayList<>();
-        for (Role role : roles) {
-            for (Permission permission : role.getPermissions()) {
-                perms.add(permission.getName());
-            }
-        }
-        return perms
+        return this.roles
                 .stream()
-                .map(p -> new SimpleGrantedAuthority(p.toUpperCase()))
+                .map(role -> new SimpleGrantedAuthority(role.getName()))
                 .collect(Collectors.toList());
     }
+
 
     @Override
     public String getPassword() {

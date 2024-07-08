@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.exception.MailNotSentException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -36,6 +37,7 @@ public class EmailServiceImpl {
     ) throws MessagingException {
 
         try {
+
             MimeMessage mineMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mineMessage,
                     MULTIPART_MODE_MIXED,
@@ -45,7 +47,7 @@ public class EmailServiceImpl {
             Map<String, Object> properties = new HashMap<>();
 
             String emailBody = "Hello, \n" +
-                    "TYou are signing up on NOMIS Central Repository. Please click on the link below to activate your account. \n" +
+                    "You are signing up on NOMIS Central Repository. Please click on the link below to activate your account. \n" +
                     confirmationUrl + "?token=" + activationCode + "\n" +
                     "Best regards, \n" +
                     "Nomis Team";
@@ -63,7 +65,7 @@ public class EmailServiceImpl {
             // Send the email using the converted template
             mailSender.send(mineMessage);
         }catch (Exception ex){
-            throw new MailSenderException(" mail Not sent");
+            throw new MailNotSentException(" mail Not sent");
         }
     }*/
 }
