@@ -33,8 +33,6 @@ server:
   servlet:
     context-path: /api/v1
 
-
-
 application:
    security:
      jwt:
