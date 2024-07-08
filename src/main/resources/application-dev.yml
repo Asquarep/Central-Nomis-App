@@ -1,10 +1,9 @@
 spring:
-
   mail:
-    host: smtp.gmail.com
-    port: 465
-    username: codemarathon2@gmail.com
-    password: pbujnsfaivmvctfj
+    host: xxxxxxxxxxxx
+    port: xxxxxxxxxx
+    username: xxxxxxxxxxxx
+    password: xxxxxxxxxxx
     properties:
       mail:
         smtp:
@@ -16,9 +15,9 @@ spring:
       name: nomis-central
   datasource:
       driver-class-name: org.postgresql.Driver
-      username: postgres
-      password: postgres
-      url: jdbc:postgresql://localhost:5432/nomis_test_db
+      username: xxxxxxxx
+      password: xxxxxxxxxx
+      url: jdbc:postgresql://localhost:5432/xxxxxxxx
   jpa:
     hibernate:
       ddl-auto: create-drop
@@ -28,12 +27,10 @@ spring:
           format_sql: true
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
-
-server:
-  servlet:
-    context-path: /api/v1
-
-
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
 
 application:
    security:

@@ -24,6 +24,11 @@ public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
 
+    private static final String[] PERMIT_LIST = {"/v2/api-docs", "/configuration/ui", "/swagger-resources",
+            "/configuration/security", "/swagger-ui.html", "/webjars/**", "/swagger-ui/index.html",
+            "/api/v1/authenticate", "/api/swagger-ui.html" //Permit temporarily for server
+    };
+
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -31,15 +36,10 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
-                        request.requestMatchers(
-                                "/auth/**",
-                                "/roles/**",
-                                "/permissions/**",
-                                "/organizations/**"
+                        request.requestMatchers(PERMIT_LIST
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
-
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)

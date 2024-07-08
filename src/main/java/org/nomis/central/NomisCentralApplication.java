@@ -5,24 +5,22 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.scheduling.annotation.EnableAsync;
 
+import java.io.File;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Collections;
 
 @SpringBootApplication
 @EnableJpaAuditing
 @EnableAsync
 public class NomisCentralApplication {
+    public static String userDir = System.getProperty ("user.dir");
 
     public static void main(String[] args) {
-        SpringApplication.run(NomisCentralApplication.class, args);
-
-
-//        SecureRandom secureRandom = new SecureRandom(); //creates a secure random number generator
-//        byte[] key = new byte[64]; //creates a byte array with the specified number of bytes
-//        secureRandom.nextBytes(key); //generates random bytes and places them into the byte array
-//        String encodedKey = Base64.getEncoder().encodeToString(key); //encodes the byte array into a string
-//
-//        System.out.println(encodedKey);
+        SpringApplication springApplication = new SpringApplication(new Class[]{NomisCentralApplication.class});
+        //Externalizing db config and order resources
+        springApplication.setDefaultProperties(Collections.singletonMap("spring.config.additional-location", userDir + File.separator + "nomis-config.yml"));
+        springApplication.run(args);
     }
 
 }
