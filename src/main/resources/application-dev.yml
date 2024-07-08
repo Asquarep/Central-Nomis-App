@@ -3,8 +3,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 465
-    username: codemarathon2@gmail.com
-    password: pbujnsfaivmvctfj
+    username: tsetnomiscentral@gmail.com
+    password: tjebqxqmyffxxlfg
     properties:
       mail:
         smtp:

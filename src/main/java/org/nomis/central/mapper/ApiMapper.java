@@ -91,6 +91,8 @@ public class ApiMapper {
         response.setEmail(user.getEmail());
         response.setPhoneNumber(user.getPhoneNumber());
         response.setUserUuid(user.getUserUuid());
+        response.setEnabled(user.isEnabled());
+
 
         // Map roles using inline lambda expression
         List<String> roleResponses = user.getRoles().stream()
