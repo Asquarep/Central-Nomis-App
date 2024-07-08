@@ -27,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -34,7 +35,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -99,7 +99,7 @@ public class UserServiceImpl implements UserService {
         log.info("User saved: {}", saveUser);
 
         UserResponse userResponse = mapUserToResponse(saveUser);
-        //log.info("User response: {}", userResponse);
+
 
         // TODO sendValidationEmail(user);
         //sendValidationEmail(saveUser);
@@ -112,21 +112,23 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+    @Override
+    public UserResponse getCurrentUserDetails() {
+        String currentUsername = SecurityUtils.getCurrentUserLogin()
+                .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
+        log.info("Current user login: {}", currentUsername);
 
-    public Optional<User> getUserWithRoles() {
-        return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
+        User user = userRepository.findByEmailWithRoles(currentUsername)
+                .orElseThrow(() -> new UserNotFoundException("User not found for email: " + currentUsername));
+
+        return mapUserToResponse(user);
     }
 
 
-   @Override
-    public ApiResponse updateUser(String userUuid,RegistrationRequest request) {
-
-        User user = userRepository.findByUserUuid(userUuid)
-                .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + userUuid ));
-
-        log.info("User found: {}", user);
-       System.out.println("User found: " + user);
-
+    @Override
+    public ApiResponse updateUser(RegistrationRequest request) {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new UserNotFoundException("User not found with email: " + request.getEmail()));
 
         // Update user details
         user.setFirstName(request.getFirstName());
@@ -135,36 +137,30 @@ public class UserServiceImpl implements UserService {
         user.setPhoneNumber(request.getPhoneNumber());
         user.setEmail(request.getEmail());
 
-         ///Update roles
+        // Update roles and organization based on the provided names
+        // This assumes existence of methods to find roles and organization by their names
         Set<Role> roles = request.getRoleNames().stream()
                 .map(roleName -> roleRepository.findByName(roleName)
-                        .orElseThrow(() -> new RoleNotFoundException("Error: Role is not found.")))
+                        .orElseThrow(() -> new RoleNotFoundException("Role not found: " + roleName)))
                 .collect(Collectors.toSet());
         user.setRoles(roles);
-        log.info("Roles updated: {}", roles);
 
-         //Update organization
         Organization organization = organizationRepository.findByName(request.getOrganizationName())
-                .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
+                .orElseThrow(() -> new OrganizationNotFoundException("Organization not found: " + request.getOrganizationName()));
         user.setOrganization(organization);
-        log.info("Organization updated: {}", organization);
 
-        // Save the updated user
-        User updatedUser = userRepository.save(user);
-        log.info("User updated: {}", updatedUser);
+        User save = userRepository.save(user);
+        log.info("User updated: {}", save);
 
-        // Map the updated user to UserResponse
-        UserResponse userResponse = mapUserToResponse(updatedUser);
-        log.info("User response: {}", userResponse);
+        UserResponse userResponse = mapUserToResponse(user);
 
+        // Assuming ApiResponse is a class used to structure the response
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
                 .message("User updated successfully")
                 .data(userResponse)
                 .build();
     }
-
-
 
 
 

@@ -4,6 +4,7 @@ import org.nomis.central.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,11 +15,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByEmail(String email);
 
-    @EntityGraph(attributePaths = "role")
-    @Query(value = "SELECT u FROM User u WHERE u.userName = ?1 ", nativeQuery = true)
-    Optional<User> findOneWithRoleByUserName(String userName);
+
+    @Query("SELECT u FROM User u JOIN FETCH u.roles WHERE u.email = :email")
+    Optional<User> findByEmailWithRoles(@Param("email") String email);
 
     Optional<User> findByUserUuid(String userUuId);
-//    @Override
-//    List<User> findAllUsers();
+
 }

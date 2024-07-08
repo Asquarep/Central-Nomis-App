@@ -38,6 +38,3 @@ application:
      jwt:
        secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
        expiration: 86400000
-#logging:
-#  level:
-#    ROOT: DEBUG

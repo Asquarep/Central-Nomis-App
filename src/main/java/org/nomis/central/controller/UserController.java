@@ -6,15 +6,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.dto.UserResponse;
-import org.nomis.central.entity.User;
 import org.nomis.central.exception.UserNotFoundException;
 import org.nomis.central.service.UserService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Optional;
-
-import static org.nomis.central.mapper.ApiMapper.mapUserToResponse;
 
 @RestController
 @Slf4j
@@ -30,9 +27,11 @@ public class UserController {
         return ResponseEntity.ok(userService.findByUserUuId(userUuId));
     }
 
-    @PutMapping("/updateUser/{userUuid}")
-    public ResponseEntity<ApiResponse> updateUser(@Valid @RequestBody @PathVariable("userUuid") String userUuid, RegistrationRequest request){
-        return ResponseEntity.ok(userService.updateUser(userUuid,request));
+
+    @PutMapping("/updateUser")
+    public ResponseEntity<ApiResponse> updateUser(@RequestBody @Valid RegistrationRequest request) {
+        ApiResponse apiResponse = userService.updateUser(request);
+        return ResponseEntity.ok(apiResponse);
     }
 
 
@@ -47,19 +46,18 @@ public class UserController {
     }
 
 
-    @GetMapping( "/account")
-    public UserResponse getAccount(){
-        log.info("entering  the ");
-        Optional<User> optionalUser = userService.getUserWithRoles();
-        log.info("log 2");
-        if(optionalUser.isEmpty()){
-
-            throw new UserNotFoundException("user not found");
-
-        } else{
-            return mapUserToResponse(optionalUser.get());
-
-
+    @GetMapping("/account")
+    public ResponseEntity<UserResponse> getAccount() {
+        log.info("Entering the account controller...");
+        try {
+            UserResponse userResponse = userService.getCurrentUserDetails();
+            return ResponseEntity.ok(userResponse);
+        } catch (UserNotFoundException e) {
+            log.error("User not found", e);
+            return ResponseEntity.notFound().build();
+        } catch (Exception e) {
+            log.error("An error occurred", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 

@@ -9,7 +9,6 @@ import org.nomis.central.dto.AuthenticationResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
