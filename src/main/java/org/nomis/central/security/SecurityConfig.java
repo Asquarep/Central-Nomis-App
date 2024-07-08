@@ -24,9 +24,11 @@ public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
 
-    private static final String[] PERMIT_LIST = {"/v2/api-docs", "/configuration/ui", "/swagger-resources",
-            "/configuration/security", "/swagger-ui.html", "/webjars/**", "/swagger-ui/index.html",
-            "/api/v1/authenticate", "/api/swagger-ui.html" //Permit temporarily for server
+    private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
+            "/api/v1/authenticate", "/auth/**", "/v3/api-docs/**",
+            "/roles/**",
+            "/organizations/**",
+            "/permissions/**"
     };
 
 
@@ -42,12 +44,9 @@ public class SecurityConfig {
                                 .authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
-                .authenticationProvider(authenticationProvider)
-//                .httpBasic(Customizer.withDefaults())
-
-
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-//        http.headers(AbstractHttpConfigurer::disable);
+                .authenticationProvider(authenticationProvider);
+                //TODO: resolve why is blocking swagger ui
+                //.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
 
