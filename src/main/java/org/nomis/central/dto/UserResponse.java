@@ -16,6 +16,7 @@ public class UserResponse {
     private String username;
     private String email;
     private String phoneNumber;
+    private boolean enabled;
     private String userUuid;
     private List<String> roles;
     private List<String> permissions;
