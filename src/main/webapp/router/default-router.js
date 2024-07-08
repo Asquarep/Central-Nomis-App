@@ -50,6 +50,9 @@ import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
 import UploadStatus from '../views/dashboard/data/uploadstatus';
 import UploadData from '../views/dashboard/data/uploaddata';
 import UserGroups from '../views/dashboard/app/user-group';
+import Report from '../views/dashboard/reports/report';
+import Organization from '../views/dashboard/organizations/organization';
+import NewOrganization from '../views/dashboard/organizations/new-organization';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
 
 
@@ -198,6 +201,18 @@ export const DefaultRouter = [
             {
                 path: 'system-configuration/userGroups',
                 element: <UserGroups />
+            },
+            {
+                path: 'reports/report',
+                element: <Report />
+            },
+            {
+                path: 'organizations/organization',
+                element: <Organization />
+            },
+            {
+                path: 'new-organization',
+                element: <NewOrganization />
             },
         ]
     }

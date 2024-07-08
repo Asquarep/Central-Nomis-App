@@ -265,7 +265,7 @@ const Index = memo((props) => {
   };
 
   // second chart
-  const option = ["0-4 years", "5-9 years", "10-14 years", "15-20 years"];
+  const option = ["< 1 year", "1-4 years", "5-7 years", "8-15 years"];
 
   const ITEM_HEIGHT = 48;
 
@@ -287,7 +287,7 @@ const Index = memo((props) => {
         type: "donut",
         width: 400,
       },
-      labels: ["0-4 years", "5-9 years", "10-14 years", "15-20 years"],
+      labels: ["< 1 year", "1-4 years", "5-9 years", "10-14 years", "15-17 years", "18-20 years"],
       plotOptions: {
         pie: {
           offsetY: 0,
@@ -420,7 +420,7 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["uploaded", "Synced", "Failed"],
+      categories: ["Uploaded", "Synced", "Failed"],
     },
     legend: {
       show: false,
@@ -455,7 +455,7 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["Active beneficaries", "Hiv Positive beneficairies", "Linked to treatment", "Eligible for viral load"],
+      categories: ["Active beneficaries", "HIV Positive beneficairies", "Linked to treatment", "Eligible for viral load"],
       width: 100
     },
     legend: {
@@ -470,7 +470,7 @@ const Index = memo((props) => {
   ];
 
   const chartData2 = {
-    series: [44, 55],
+    series: [55, 40],
     options: {
       chart: {
         type: "donut",
@@ -553,7 +553,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={30} end={240} duration={2} />
+                            <CountUp start={30} end={3000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -589,7 +589,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={10} end={90} duration={2} />
+                            <CountUp start={3000} end={12000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -625,7 +625,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={20} end={400} duration={2} />
+                            <CountUp start={344} end={7000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -661,7 +661,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={100} end={1090} duration={2} />
+                            <CountUp start={427} end={5000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -697,7 +697,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={10} end={65} duration={2} />
+                            <CountUp start={1230} end={10800} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -727,12 +727,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Month
+                      Current Year
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -743,7 +743,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{ fontSize: "17px", fontWeight: '700' }}>
-                      Age Group Demographic
+                      Age Group Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Showing Vulnerable Children by age and distribution
@@ -819,12 +819,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Week
+                      Current Week
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -835,7 +835,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
-                      Gender Demographic
+                      Gender Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Summary of Vulnerable Children beneficiaries by gender
@@ -901,7 +901,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
-                    Vulnerable children reporting status
+                    Vulnerable Children Reporting Status
                     </h4>
                     <p
                       className="card-title mt-1"
@@ -960,7 +960,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
-                     Vulnerable Children Eligibility status
+                     Vulnerable Children Eligibility Status
                     </h4>
                     <p
                       className="card-title mt-1"
@@ -1019,7 +1019,7 @@ const Index = memo((props) => {
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
                     <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
-                      Beneficiary Demographic
+                      Beneficiary Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
                       Summary of Vulnerable Children beneficairy data
