@@ -1,4 +1,4 @@
-import React, {useEffect,Fragment,memo} from 'react'
+import React, {useEffect,Fragment,memo, useState} from 'react'
 import { Navbar,Container,Nav,Dropdown} from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import CustomToggle from '../../../dropdowns'
@@ -30,10 +30,31 @@ import { useSelector } from 'react-redux';
 // Import selectors & action from setting store
 import * as SettingSelector from '../../../../store/setting/selectors'
 import SearchBar from '../../../../utilities/SearchBar'
+import { authentication } from '../../../../apiHelpers/authentication'
 
 const Header = memo((props) => {
     const navbarHide = useSelector(SettingSelector.navbar_show); // array
+    const currentUser = JSON.parse(localStorage.getItem('currentUser_details'))
+    const [loggedInUser, setLoggedInUser] = useState(null)
     const headerNavbar = useSelector(SettingSelector.header_navbar)
+
+    useEffect( ()=> {
+      //  authentication.getCurrentUserDetails()
+      // .then((response) => {
+      //   setLoggedInUser(response)
+      // })
+      // .catch((error) => {
+        
+      // })
+      if (currentUser !== null && currentUser !== undefined) {
+        setLoggedInUser(currentUser)
+      }
+    },[currentUser])
+
+    const logout = () => {
+      authentication.logout()
+      
+    }
     useEffect(() => {
         // navbarstylemode
         if (headerNavbar === 'navs-sticky' || headerNavbar === 'nav-glass') {
@@ -419,7 +440,7 @@ const Header = memo((props) => {
                       className="theme-color-pink-img img-fluid avatar avatar-50 avatar-rounded"
                     />
                     <div className="caption ms-3 d-none d-md-block ">
-                      <h6 className="mb-0 caption-title">John Doe</h6>
+                      <h6 className="mb-0 caption-title">{loggedInUser ? `${loggedInUser.firstName} ${loggedInUser.firstName}` : 'John Doe'}</h6>
                       <p className="mb-0 caption-sub-title">SI</p>
                     </div>
                   </Dropdown.Toggle>
@@ -432,7 +453,10 @@ const Header = memo((props) => {
                       Privacy Setting
                     </Dropdown.Item> */}
                     <Dropdown.Divider />
-                    <Dropdown.Item href="/auth/sign-in">Logout</Dropdown.Item>
+                    <Dropdown.Item 
+                    // href="/auth/sign-in"
+                    onClick={()=> logout()}
+                    >Logout</Dropdown.Item>
                   </Dropdown.Menu>
                 </Dropdown>
               </Nav>

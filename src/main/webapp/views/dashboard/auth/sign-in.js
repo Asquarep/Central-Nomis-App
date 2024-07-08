@@ -15,17 +15,7 @@ const SignIn = () => {
 
 
   const handleSubmit = () => {
-    // apiHelper.postUnauthenticatedResource(`${url}auth/authenticate`, userData
-    // ).then((response) => {
-    //     console.log("response", response);
-    //     // localStorage.setItem("jwt", response.data.token)
-    //     doNavigate("/verify-page")
-    //   }).catch((error) => {
-    //     console.log(error);
-    //   })
-    // doNavigate("/verify-page")
     const loginResponse = authentication.login(userData, true)
-    console.log("loginResponse", loginResponse);
     if (!loginResponse) {
       doNavigate("/verify-page");
   } else {

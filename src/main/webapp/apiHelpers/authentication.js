@@ -12,6 +12,7 @@ export const authentication = {
     logout,
     getCurrentUserRole,
     getCurrentUser,
+    getCurrentUserDetails,
     userHasRole,
     fetchMe
 };
@@ -20,7 +21,10 @@ export const authentication = {
 const getRequestOptions = (type) => {
     return  {
         method: type,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+         },
         // body: requestBody
     };
 }
@@ -32,19 +36,30 @@ async function login(body, remember) {
     .postUnauthenticatedResource(`${url}auth/authenticate`, body)
     .then(async (response) => {
         localStorage.setItem('jwt', response.token);
-        user = await fetchMe();
-        console.log("user", user);
+        await axios.get(`${url}users/account`, { 
+            'Content-Type': 'application/json',
+            headers: { Authorization: `Bearer ${response.token}` }
+         }).then(async (res) => {
+            user = res.data
+            localStorage.setItem('currentUser_Permission', JSON.stringify(res.data.permissions));
+            localStorage.setItem('currentUser_details', JSON.stringify(res.data));
+         }).catch((error) => {
+            console.log(error);
+         })
+        // user = await fetchMe();
         return user.enabled;
+    }).catch((error) => {
+        console.log(error);
     });
     
-    return user.enabled;
+    return user?.enabled;
 }
 
 function logout(history) {
 
             localStorage.clear();
             // you can also like localStorage.removeItem('Token');
-            // window.location.href = "/login";
+            window.location.href = "/auth/sign-in";
             // console.log(history)
             // history.push('/login');
              // remove user from local storage to log user out
@@ -77,18 +92,23 @@ function getCurrentUser(){
 }
 
 async function fetchMe(){
+    // const requestOptions = getRequestOptions("GET")
+    const user = 
 
     apiHelper
-        .getResource(`${url}account`)
+        .getResource(`${url}users/account`, {})
         .then((response) => {
-            localStorage.setItem('currentUser_Permission', response.data.permissions);
-            localStorage.setItem('currentUser_details', response.data);
+            console.log(response);
+            localStorage.setItem('currentUser_Permission', JSON.stringify(response.permissions));
+            localStorage.setItem('currentUser_details', JSON.stringify(response));
             return response.data;
         })
         .catch((error) => {
             // console.log("was error");
             return null;
         });
+
+        return user;
 }
 async function getCurrentUserDetails(){
     const currentUser = JSON.parse(localStorage.getItem("currentUser_details"))
@@ -96,7 +116,9 @@ async function getCurrentUserDetails(){
     if (currentUser !== null || currentUser !== undefined) {
         return currentUser
     } else {
-        return fetchMe()
+    const user = await fetchMe()
+    console.log(user);
+        return user
     }
 }
 
