@@ -23,7 +23,7 @@ import static org.springframework.mail.javamail.MimeMessageHelper.MULTIPART_MODE
 @RequiredArgsConstructor
 public class EmailServiceImpl {
 
-    private final JavaMailSender mailSender;
+    /*private final JavaMailSender mailSender;
 
     @Async
     public void sendEmail(
@@ -67,5 +67,5 @@ public class EmailServiceImpl {
         }catch (Exception ex){
             throw new MailNotSentException(" mail Not sent");
         }
-    }
+    }*/
 }

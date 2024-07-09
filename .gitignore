@@ -3,6 +3,7 @@ target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+nomis-config.yml
 !**/src/main/resources/views/
 
 ### STS ###

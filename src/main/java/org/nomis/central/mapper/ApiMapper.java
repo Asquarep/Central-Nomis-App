@@ -3,6 +3,7 @@ package org.nomis.central.mapper;
 import lombok.*;
 import org.nomis.central.dto.*;
 import org.nomis.central.entity.*;
+import org.springframework.beans.BeanUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,10 +31,11 @@ public class ApiMapper {
         List<SubOrganizationResponse> subOrganizationResponses = new ArrayList<>();
         for (SubOrganization subOrg : organization.getSubOrganizations()) {
             SubOrganizationResponse subOrgResponse = new SubOrganizationResponse();
-            subOrgResponse.setName(subOrg.getName());
+            BeanUtils.copyProperties(subOrg, subOrgResponse);
+            /*subOrgResponse.setName(subOrg.getName());
             subOrgResponse.setDescription(subOrg.getDescription());
             subOrgResponse.setSubOrganizationUuid(subOrg.getSubOrganizationUuid());
-            subOrgResponse.setType(subOrg.getType());
+            subOrgResponse.setType(subOrg.getType());*/
             subOrganizationResponses.add(subOrgResponse);
         }
         return subOrganizationResponses;

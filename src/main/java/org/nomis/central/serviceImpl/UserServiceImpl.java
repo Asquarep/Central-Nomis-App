@@ -254,22 +254,20 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void sendValidationEmail(User user) throws MessagingException {
-        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
-        //send email
-        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
-
-        emailService.sendEmail(
-                user.getEmail(),
-                user.getFullName(),
-                EMAILTemplateName.ACTIVATE_ACCOUNT,
-                activationUrl,
-                (String) newToken,
-                "Account_Activation"
-        );
-
-
-    }
+//    private void sendValidationEmail(User user) throws MessagingException {
+//        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
+//        //send email
+//        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
+//
+//        emailService.sendEmail(
+//                user.getEmail(),
+//                user.getFullName(),
+//                EMAILTemplateName.ACTIVATE_ACCOUNT,
+//                activationUrl,
+//                (String) newToken,
+//                "Account_Activation"
+//        );
+//        }
 
 
 

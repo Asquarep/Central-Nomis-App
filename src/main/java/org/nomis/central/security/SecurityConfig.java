@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -25,6 +24,13 @@ public class SecurityConfig {
 
     private final AuthenticationProvider authenticationProvider;
 
+    private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
+            "/api/v1/authenticate", "/auth/**", "/v3/api-docs/**",
+            "/roles/**",
+            "/organizations/**",
+            "/permissions/**"
+    };
+
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -32,26 +38,15 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
-                        request.requestMatchers(
-                                        "/auth/**",
-                                "/auth/authenticate",
-                                "/users/**",
-                                "/organizations/**",
-                                "/roles/**",
-                                "/permissions/**"
+                        request.requestMatchers(PERMIT_LIST
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
-                                //.permitAll()
-
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
-                .authenticationProvider(authenticationProvider)
-//                .httpBasic(Customizer.withDefaults())
-
-
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-//        http.headers(AbstractHttpConfigurer::disable);
+                .authenticationProvider(authenticationProvider);
+                //TODO: resolve why is blocking swagger ui
+                //.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
 

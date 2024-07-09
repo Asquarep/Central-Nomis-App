@@ -1,0 +1,51 @@
+spring:
+    mail:
+        host: smtp.gmail.com
+        port: 465
+        username: xxxxxxxx
+        password: xxxxxxxx
+        properties:
+            mail:
+                smtp:
+                    auth: true
+                    ssl:
+                        enable: true
+    datasource:
+        driver-class-name: org.postgresql.Driver
+        username: xxxxxxxx
+        password: xxxxxxxx
+        url: jdbc:postgresql://localhost:5432/xxxxxxxx
+        hibernate:
+            ddl-auto: none
+            event.merge.entry_copy_observer: allow
+        hikari:
+            auto-commit: true
+            data-source-properties:
+                cachePrepStmts: true
+                prepStmtCacheSize: 250
+                prepStmtCacheSqlLimit: 2048
+                useServerPrepStmts: true
+            maximum-pool-size: 20
+            minimum-idle: 5
+    jpa:
+        database: POSTGRESQL
+        show-sql: false
+        open-in-view: false
+        properties:
+            hibernate.enable_lazy_load_no_trans: true
+    logging:
+        request-response:
+            enabled: true
+        path: application-debug
+        file: application-debug/nomis-central.log
+springdoc:
+    swagger-ui:
+        path: /swagger-ui.html
+        operationsSorter: method
+application:
+    security:
+        jwt:
+            secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
+            expiration: 86400000
+server:
+    port: 8080

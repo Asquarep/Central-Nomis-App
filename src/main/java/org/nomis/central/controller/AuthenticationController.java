@@ -18,9 +18,10 @@ import org.springframework.web.bind.annotation.*;
 public class AuthenticationController {
 
     private final UserService userService;
+    private static final String BASE_VERSION = "/v1";
 
 
-    @PostMapping("/register")
+    @PostMapping(BASE_VERSION + "/register")
     public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }
