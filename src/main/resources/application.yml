@@ -5,8 +5,8 @@ spring:
     name: nomis-central
   datasource:
     driver-class-name: org.postgresql.Driver
-    username: postgres
-    password: emeka
+    username: xxxxxxxxx
+    password: xxxxx
     url: jdbc:postgresql://localhost:5432/nomiscentral
     hibernate:
         ddl-auto: update
