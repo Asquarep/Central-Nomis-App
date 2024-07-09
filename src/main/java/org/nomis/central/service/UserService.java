@@ -20,7 +20,7 @@ public interface UserService {
     ApiResponse findByUserUuId(String userUuId);
 
 
-    ApiResponse updateUser(RegistrationRequest request);
+    ApiResponse updateUser(String userUuId, RegistrationRequest request);
 
     ApiResponse getAllUsers();
 

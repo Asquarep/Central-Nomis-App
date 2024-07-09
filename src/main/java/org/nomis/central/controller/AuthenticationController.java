@@ -12,26 +12,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
-
     private final UserService userService;
+    private static final String BASE_VERSION = "/api/v1/";
 
 
-    @PostMapping("/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
-        return ResponseEntity.ok(userService.register(Request));
-    }
-
-
-    @PostMapping("/authenticate")
+    @PostMapping(BASE_VERSION + "/authenticate")
     public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid UserRequest request){
         return  ResponseEntity.ok(userService.authenticate(request));
     }
 
-    @GetMapping("/activate-account/{token}")
-    public void activateAccount(@PathVariable("token") String token) throws MessagingException {
+    @GetMapping(BASE_VERSION + "/activate-account")
+    public void activateAccount(@RequestParam String token){
         userService.activateAccount(token);
 
     }

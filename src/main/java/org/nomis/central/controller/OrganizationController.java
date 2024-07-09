@@ -12,13 +12,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/organizations")
 @RequiredArgsConstructor
 public class OrganizationController {
 
     private final OrganizationServiceImpl organizationService;
 
-    @PostMapping("/create")
+    //Versioning through URI Path
+    private static final String BASE_VERSION = "/api/v1/organizations";
+
+    @PostMapping(BASE_VERSION)
     public ResponseEntity<ApiResponse> createOrganization(@RequestBody @Valid OrganizationRequest request) {
         return ResponseEntity.ok(organizationService.createOrganization(request));
     }

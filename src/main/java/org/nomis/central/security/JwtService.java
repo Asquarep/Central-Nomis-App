@@ -1,28 +1,42 @@
 package org.nomis.central.security;
 
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.nomis.central.entity.Permission;
+import org.nomis.central.entity.Role;
+import org.nomis.central.repository.RoleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
+@Slf4j
 public class JwtService {
 
     @Value("${application.security.jwt.expiration}")
     private long jwtExpiration;
     @Value("${application.security.jwt.secret-key}")
     private String secretKey;
+
+
+    private static final String AUTHORITIES_KEY = "auth";
+
+    @Autowired
+    private RoleRepository roleRepository;
 
     public String extractUsername(String token) {
         return extractClaim(token,Claims::getSubject);
@@ -75,6 +89,24 @@ public class JwtService {
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
 
+    public boolean validateToken(String authToken) {
+        try {
+            Jwts.parserBuilder().setSigningKey(this.getSigningKey()).build().parseClaimsJws(authToken);
+            return true;
+        } catch (MalformedJwtException e) {
+            log.error("Invalid JWT token: {}", e.getMessage());
+        } catch (ExpiredJwtException e) {
+            log.error("JWT token is expired: {}", e.getMessage());
+        } catch (UnsupportedJwtException e) {
+            log.error("JWT token is unsupported: {}", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            log.error("JWT claims string is empty: {}", e.getMessage());
+        }
+        return false;
+    }
+
+
+
     private boolean isTokenExpired(String token) {
         return extractExpiration(token)
                 .before(new Date());
@@ -89,5 +121,35 @@ public class JwtService {
 
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    public Authentication getAuthentication(String token) {
+        Claims claims = Jwts.parserBuilder().setSigningKey(this.getSigningKey()).build().parseClaimsJws(token).getBody();
+
+        Collection<? extends GrantedAuthority> authorities = Arrays
+                .stream(this.getPermissionsFromClaims(claims).split(","))
+                .map(SimpleGrantedAuthority::new)
+                .collect(Collectors.toList());
+        User principal = new User(claims.getSubject(), "", authorities);
+
+        return new UsernamePasswordAuthenticationToken(principal, token, authorities);
+    }
+
+    private String getPermissionsFromClaims(Claims claims){
+        //Get all user roles
+        List<Role> roles = roleRepository.findAllInRolesNames(Arrays.stream(claims.get(AUTHORITIES_KEY).toString().split(","))
+                .collect(Collectors.toSet()));
+        String permits="";
+        //Get all user permissions
+        for (Role role : roles) {
+            if(!StringUtils.isEmpty(permits)) {
+                permits = permits +",";
+            }
+            permits = permits + role.getPermissions().stream().map(Permission::getName).collect(Collectors.joining(","));
+        }
+        //check if no permission then it must be an ordinary user so assign the role as user authority
+        if(StringUtils.isEmpty(permits))permits = claims.get(AUTHORITIES_KEY).toString();
+
+        return permits;
     }
 }

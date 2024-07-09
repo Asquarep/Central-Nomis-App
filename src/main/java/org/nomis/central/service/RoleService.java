@@ -6,7 +6,7 @@ import org.nomis.central.dto.RoleRequest;
 public interface RoleService {
 
     ApiResponse createRole(RoleRequest roleRequest);
-    ApiResponse updateRole(RoleRequest roleRequest);
+    ApiResponse updateRole(String userUuid, RoleRequest roleRequest);
     ApiResponse getRoleByUuid(String roleUuid);
     ApiResponse getAllRoles();
     ApiResponse deleteRole(String roleName);

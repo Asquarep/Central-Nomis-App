@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -19,10 +20,15 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 @RequiredArgsConstructor
 @EnableMethodSecurity(securedEnabled = true)
 public class SecurityConfig {
-
+    private final AuthenticationProvider authenticationProvider;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    private final AuthenticationProvider authenticationProvider;
+    private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
+             "/v3/api-docs/**", "/index.html", "/", "/static/**",
+            "/roles/**", "/api/v1/authenticate", "/auth/**", "/api/v1/authenticate",
+            "/organizations/**",
+            "/permissions/**"
+    };
 
 
     @Bean
@@ -31,21 +37,14 @@ public class SecurityConfig {
                 .cors(withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request ->
-                        request.requestMatchers(
-                                "/api/v1/auth/**",
-                                "/api/v1/auth/authenticate",
-                                "/api/v1/roles/**",
-                                "/api/v1/organizations/**",
-                                "/api/v1/permissions/**"
+                        request.requestMatchers(PERMIT_LIST
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
-
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
 
         return http.build();
 

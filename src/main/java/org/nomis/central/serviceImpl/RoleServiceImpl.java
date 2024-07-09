@@ -8,8 +8,9 @@ import org.nomis.central.dto.RoleResponse;
 import org.nomis.central.entity.Permission;
 import org.nomis.central.entity.Role;
 import org.nomis.central.entity.User;
-import org.nomis.central.exception.EntityAlreadyExistException;
-import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.exception.PermissionNotFoundException;
+import org.nomis.central.exception.RoleAlreadyExistException;
+import org.nomis.central.exception.RoleNotFoundException;
 import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
@@ -42,7 +43,7 @@ public class RoleServiceImpl implements RoleService {
 
 
         if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
-            throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
+            throw new RoleAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
 
         Set<Permission> permissions = new HashSet<>();
@@ -51,7 +52,7 @@ public class RoleServiceImpl implements RoleService {
 
         for (String permissionName : roleRequest.getPermissionNames()) {
             Permission permission = (Permission) permissionRepository.findByName(permissionName)
-                    .orElseThrow(() -> new EntityNotFoundException("Permission with name " + permissionName + " not found"));
+                    .orElseThrow(() -> new PermissionNotFoundException("Permission with name " + permissionName + " not found"));
             permissions.add(permission);
         }
 
@@ -84,10 +85,11 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse updateRole(RoleRequest roleRequest) {
+    public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
+        Role role = roleRepository.findByRoleUuid(roleRequest.getName())
+                .orElseThrow(() -> new RoleNotFoundException("Role with name " + roleRequest.getName() + " not found"));
 
-        Role role = roleRepository.findByName(roleRequest.getName())
-                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
+
         log.info("Role Found: {}", role);
 
         Set<Permission> permissions = new HashSet<>();
@@ -95,7 +97,7 @@ public class RoleServiceImpl implements RoleService {
 
         for (String permissionName : roleRequest.getPermissionNames()) {
             Permission permission = (Permission) permissionRepository.findByName(permissionName)
-                    .orElseThrow(() -> new EntityNotFoundException("Permission with name " + permissionName + " not found"));
+                    .orElseThrow(() -> new PermissionNotFoundException("Permission with name " + permissionName + " not found"));
             permissions.add(permission);
         }
 
@@ -125,7 +127,7 @@ public class RoleServiceImpl implements RoleService {
 
         // Find the role by its name
         Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleName + " not found"));
+                .orElseThrow(() -> new RoleNotFoundException("Role with name " + roleName + " not found"));
 
         // Remove role from any users that have it
         for (User user : role.getUser()) {
@@ -156,7 +158,7 @@ public class RoleServiceImpl implements RoleService {
     public ApiResponse getRoleByUuid(String roleUuid) {
 
         Role role = roleRepository.findByRoleUuid(roleUuid)
-                .orElseThrow(() -> new EntityNotFoundException("Role with uuid " + roleUuid + " not found"));
+                .orElseThrow(() -> new RoleNotFoundException("Role with uuid " + roleUuid + " not found"));
 
         RoleResponse roleResponse = mapRoleToResponse(role);
 
@@ -176,7 +178,7 @@ public class RoleServiceImpl implements RoleService {
         log.info("Roles Found: {}", roles);
 
         if (roles.isEmpty()){
-            throw new EntityNotFoundException("Role NoT found");
+            throw new RoleNotFoundException("Role NoT found");
         }
 
         List<RoleResponse> roleResponses = roles.stream()
