@@ -85,10 +85,11 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse updateRole(RoleRequest roleRequest) {
-
-        Role role = roleRepository.findByName(roleRequest.getName())
+    public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
+        Role role = roleRepository.findByRoleUuid(roleRequest.getName())
                 .orElseThrow(() -> new RoleNotFoundException("Role with name " + roleRequest.getName() + " not found"));
+
+
         log.info("Role Found: {}", role);
 
         Set<Permission> permissions = new HashSet<>();
