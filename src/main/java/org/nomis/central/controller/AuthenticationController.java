@@ -1,12 +1,9 @@
 package org.nomis.central.controller;
 
-import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.UserRequest;
 import org.nomis.central.dto.AuthenticationResponse;
-import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthenticationController {
     private final UserService userService;
-    private static final String BASE_VERSION = "/api/v1/";
+    private static final String BASE_VERSION = "/api/v1";
 
 
     @PostMapping(BASE_VERSION + "/authenticate")
