@@ -23,6 +23,8 @@ import avatars5 from '../../../../assets/images/avatars/avtar_4.png'
 import avatars6 from '../../../../assets/images/avatars/avtar_5.png'
 // logo
 import Logo from '../../components/logo'
+import logo50 from "../../../../assets/images/logo50.png";
+
 
 // Redux Selector / Action
 import { useSelector } from 'react-redux';
@@ -80,8 +82,9 @@ const Header = memo((props) => {
         >
           <Container fluid className="navbar-inner">
             <Link to="/dashboard" className="navbar-brand">
-              <Logo color={true} />
-              <h4 className="logo-title">NOMIS new</h4>
+              {/* <Logo color={true} /> */}
+              <img src={logo50} style={{height:'40px', width: "40px"}}></img>
+              <h4 className="logo-title">NOMIS Central</h4>
             </Link>
             <div
               className="sidebar-toggle"
