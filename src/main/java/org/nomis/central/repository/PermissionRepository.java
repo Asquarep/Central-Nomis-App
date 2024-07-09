@@ -9,4 +9,6 @@ public interface PermissionRepository extends JpaRepository<Permission,Long>{
 
 
     Optional<Object> findByName(String permissionName);
+
+    Optional<Permission> findByPermissionUuid(String permissionName);
 }

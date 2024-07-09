@@ -1,27 +1,37 @@
 spring:
-    application:
-        name: nomis-central
-    datasource:
-        driver-class-name: org.postgresql.Driver
-        username: postgres
-        password: postgres
-        url: jdbc:postgresql://localhost:5432/nomis_central_dev
-    jpa:
-      hibernate:
-        ddl-auto: create-drop
-      show-sql: false
-      properties:
+  mail:
+    host: xxxxxxxxxxxx
+    port: 465
+    username: xxxxxxxxxxxx
+    password: xxxxxxxxxxx
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+
+  application:
+      name: nomis-central
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: xxxxxx
+    password: xxxxxxxx
+    url: jdbc:postgresql://localhost:5432/xxxxxxx
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
         hibernate:
           format_sql: true
-      database: postgresql
-      database-platform: org.hibernate.dialect.PostgreSQLDialect
-
-server:
-  servlet:
-    context-path: /api/v1
-
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
 application:
    security:
      jwt:
        secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
        expiration: 86400000
+#logging:
+#  level:
+#    root: debug

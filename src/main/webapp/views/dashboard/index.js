@@ -553,7 +553,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={30} end={240} duration={2} />
+                            <CountUp start={30} end={3000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -589,7 +589,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={10} end={970} duration={2} />
+                            <CountUp start={3000} end={12000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -625,7 +625,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={20} end={550} duration={2} />
+                            <CountUp start={344} end={7000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -661,7 +661,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={100} end={420} duration={2} />
+                            <CountUp start={427} end={5000} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>
@@ -697,7 +697,7 @@ const Index = memo((props) => {
                             style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={10} end={65} duration={2} />
+                            <CountUp start={1230} end={10800} duration={2} />
                           </h5>
                         </div>
                         <p className="" style={{ fontSize: "13px" }}>

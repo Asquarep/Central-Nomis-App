@@ -1,31 +1,40 @@
 package org.nomis.central.serviceImpl;
 
+import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.*;
+import org.nomis.central.emailSerivice.EMAILTemplateName;
+import org.nomis.central.emailSerivice.EmailServiceImpl;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.Role;
 import org.nomis.central.entity.Token;
 import org.nomis.central.entity.User;
 import org.nomis.central.exception.*;
+import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.TokenRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.security.JwtService;
+import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
 
+import org.nomis.central.utils.TokenGenerator;
 import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -44,11 +53,12 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TokenRepository tokenRepository;
-    //private final EmailService emailService;
+    private final EmailServiceImpl emailService;
+    private final TokenGenerator tokenGenerator;
 
 
     @Override
-    public ApiResponse register(RegistrationRequest request) {
+    public ApiResponse register(RegistrationRequest request) throws MessagingException {
 
         var userOptional = userRepository.findByEmail(request.getEmail());
         log.info("User found: {}", userOptional);
@@ -71,7 +81,7 @@ public class UserServiceImpl implements UserService {
         String userUuid = UUIDGenerator.generateRandomUUID();
 
         var user = User.builder()
-                .username(request.getUsername())
+
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -89,9 +99,10 @@ public class UserServiceImpl implements UserService {
         log.info("User saved: {}", saveUser);
 
         UserResponse userResponse = mapUserToResponse(saveUser);
-        log.info("User response: {}", userResponse);
+
 
         // TODO sendValidationEmail(user);
+        //sendValidationEmail(saveUser);
 
 
         return ApiResponse.builder()
@@ -102,51 +113,66 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public AuthenticationResponse authenticate(UserRequest request) {
-        var auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
-                )
-        );
-        var claims = new HashMap<String, Object>();
-        var user =((User)auth.getPrincipal());
-        claims.put("fullName", user.getFullName());
-        var jwtToken = jwtService.generateToken(claims, user);
+    public UserResponse getCurrentUserDetails() {
+        String currentUsername = SecurityUtils.getCurrentUserLogin()
+                .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
+        log.info("Current user login: {}", currentUsername);
 
-        return AuthenticationResponse.builder()
-                .token(jwtToken)
+        User user = userRepository.findByEmailWithRoles(currentUsername)
+                .orElseThrow(() -> new UserNotFoundException("User not found for email: " + currentUsername));
+
+        return mapUserToResponse(user);
+    }
+
+
+    @Override
+    public ApiResponse updateUser(String userUuId, RegistrationRequest request) {
+        User user = userRepository.findByUserUuid(userUuId)
+                .orElseThrow(() -> new UserNotFoundException("User not found with email: " + request.getEmail()));
+
+        // Update user details
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setEmail(request.getEmail());
+
+        // Update roles and organization based on the provided names
+        // This assumes existence of methods to find roles and organization by their names
+        Set<Role> roles = request.getRoleNames().stream()
+                .map(roleName -> roleRepository.findByName(roleName)
+                        .orElseThrow(() -> new RoleNotFoundException("Role not found: " + roleName)))
+                .collect(Collectors.toSet());
+        user.setRoles(roles);
+
+        Organization organization = organizationRepository.findByName(request.getOrganizationName())
+                .orElseThrow(() -> new OrganizationNotFoundException("Organization not found: " + request.getOrganizationName()));
+        user.setOrganization(organization);
+
+        User save = userRepository.save(user);
+        log.info("User updated: {}", save);
+
+        UserResponse userResponse = mapUserToResponse(user);
+
+        // Assuming ApiResponse is a class used to structure the response
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
+                .message("User updated successfully")
+                .data(userResponse)
                 .build();
     }
 
-    @Override
-    @Transactional
-    public void activateAccount(String token) {
 
-        Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
-                new tokenNotFoundException("Invalid Token"));
-        // if token is expired
-        if(LocalDateTime.now().isAfter(savedToken.getExpiryAt())){
-           // sendValidationEmail(savedToken.getUser());
-            throw  new TokenHasExpiredException("token has expired. A new token has been sent to the same email address");
-        }
-        var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
-                ()-> new UserNotFoundException("user Not found"));
-        user.setEnabled(true);
-        userRepository.save(user);
-        savedToken.setValidatedAt(LocalDateTime.now());
-        tokenRepository.save(savedToken);
-
-
-
-    }
 
     @Override
     public ApiResponse findByUserUuId(String userUuId) {
+
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
+        log.info("User found: {}", user);
 
         UserResponse userResponse = mapUserToResponse(user);
+        log.info("User response: {}", userResponse);
 
 
         return ApiResponse.builder()
@@ -159,12 +185,89 @@ public class UserServiceImpl implements UserService {
 
 
 
+    @Override
+    public ApiResponse getAllUsers() {
+
+        List<User> users = userRepository.findAll();
+        log.info("Users found: {}", users);
+
+        if (users.isEmpty()){
+            throw  new UserNotFoundException("No users found");
+        }
+        List<UserResponse> userResponses = users.stream()
+                .map(ApiMapper::mapUserToResponse)
+                .collect(Collectors.toList());
+
+        log.info("Users response: {}", userResponses);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Users retrieved successfully")
+                .data(userResponses)
+                .build();
+    }
 
 
-//    private void sendValidationEmail(User user) {
-//        var newToken = tokenGenerator.generateAndSendActivationToken(user);
+
+
+
+
+@Override
+    public AuthenticationResponse authenticate(UserRequest request) {
+        var auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                )
+        );
+        var claims = new HashMap<String, Object>();
+        UserDetails user = (UserDetails) auth.getPrincipal();
+//        claims.put("fullName", user.getFullName());
+        var jwtToken = jwtService.generateToken(claims, user);
+
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .build();
+    }
+
+
+
+
+    @Override
+    @Transactional
+    public void activateAccount(String token) {
+
+        Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
+                new TokenNotFoundException("Invalid Token"));
+        // if token is expired
+        if(LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
+           // sendValidationEmail(savedToken.getUser());
+            throw  new TokenHasExpiredException("token has expired. A new token has been sent to the same email address");
+        }
+        var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
+                ()-> new UserNotFoundException("user Not found"));
+        user.setEnabled(true);
+        userRepository.save(user);
+        savedToken.setValidatedAt(LocalDateTime.now());
+        tokenRepository.save(savedToken);
+
+    }
+
+
+//    private void sendValidationEmail(User user) throws MessagingException {
+//        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
 //        //send email
-//    }
+//        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
+//
+//        emailService.sendEmail(
+//                user.getEmail(),
+//                user.getFullName(),
+//                EMAILTemplateName.ACTIVATE_ACCOUNT,
+//                activationUrl,
+//                (String) newToken,
+//                "Account_Activation"
+//        );
+//        }
 
 
 

@@ -1,13 +1,3 @@
-server:
-  servlet:
-    context-path: /api/v1/
-  port: 8080
-
-
-springdoc:
-  swagger-ui:
-    path: /swagger-ui.html
-    operationsSorter: method
 spring:
   profiles:
     active: dev
@@ -15,9 +5,9 @@ spring:
     name: nomis-central
   datasource:
     driver-class-name: org.postgresql.Driver
-    username: postgres
-    password: postgres
-    url: jdbc:postgresql://localhost:5432/
+    username: xxxxxxxxx
+    password: xxxxx
+    url: jdbc:postgresql://localhost:5432/nomiscentral
     hibernate:
         ddl-auto: update
         event.merge.entry_copy_observer: allow

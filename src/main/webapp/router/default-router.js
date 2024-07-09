@@ -55,6 +55,7 @@ import Organization from '../views/dashboard/organizations/organization';
 import NewOrganization from '../views/dashboard/organizations/new-organization';
 import Account from '../views/dashboard/accounts/account';
 import Setting from '../views/dashboard/settings/setting';
+import RolesAdd from '../views/dashboard/app/RolesAdd';
 
 
 export const DefaultRouter = [
@@ -170,6 +171,10 @@ export const DefaultRouter = [
             {
                 path: 'system-configuration/createUser',
                 element: <UserAdd />
+            },
+            {
+                path: 'system-configuration/createUserGroup',
+                element: <RolesAdd />
             },
             {
                 path: 'beneficiaries/households',

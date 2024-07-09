@@ -8,6 +8,7 @@ import org.nomis.central.dto.OrganizationResponse;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.SubOrganization;
 import org.nomis.central.exception.OrganizationAlreadyExistException;
+import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.SubOrganizationRepository;
 import org.nomis.central.service.OrganizationService;
@@ -15,12 +16,12 @@ import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-import static org.nomis.central.mapper.ApiMapper.mapToResponse;
+import static org.nomis.central.mapper.ApiMapper.mapOrganizationToResponse;
 
 @Service
 @Slf4j
@@ -67,7 +68,7 @@ public class OrganizationServiceImpl implements OrganizationService {
             subOrganization.setName(subOrganizationName.getName());
             subOrganization.setDescription(subOrganizationName.getDescription());
             subOrganization.setType(subOrganizationName.getType());
-            //subOrganization.setOrganization(subOrganization.getOrganization());
+
 
             subOrganizations.add(subOrganization);
 
@@ -79,7 +80,7 @@ public class OrganizationServiceImpl implements OrganizationService {
            organizationRepository.save(organization);
            subOrganizationRepository.saveAll(subOrganizations);
 
-        OrganizationResponse organizationResponse = mapToResponse(organization);
+        OrganizationResponse organizationResponse = mapOrganizationToResponse(organization);
 
         return ApiResponse.builder()
                      .statusCode(String.valueOf(HttpStatus.CREATED.value()))
@@ -88,6 +89,15 @@ public class OrganizationServiceImpl implements OrganizationService {
                      .build();
 
 
+    }
+
+    public ApiResponse getAllOrganizations(){
+        List<OrganizationResponse> list = organizationRepository.findAll().stream().map(ApiMapper::mapOrganizationToResponse)
+                .collect(Collectors.toList());
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Fetched Successfully")
+                .data(list).build();
     }
 
 

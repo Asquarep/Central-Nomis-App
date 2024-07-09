@@ -1,14 +1,12 @@
 package org.nomis.central.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.List;
 
 @Getter
 @Setter
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserResponse {
@@ -18,7 +16,10 @@ public class UserResponse {
     private String username;
     private String email;
     private String phoneNumber;
+    private boolean enabled;
     private String userUuid;
-    private List<RoleResponse> roles;
-    private OrganizationResponse organization;
+    private List<String> roles;
+    private List<String> permissions;
+    private SimplifiedOrganizationResponse organization;;
+
 }

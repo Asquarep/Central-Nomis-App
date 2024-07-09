@@ -3,6 +3,7 @@ package org.nomis.central.mapper;
 import lombok.*;
 import org.nomis.central.dto.*;
 import org.nomis.central.entity.*;
+import org.springframework.beans.BeanUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.stream.Collectors;
 @Setter
 public class ApiMapper {
 
-    public static OrganizationResponse mapToResponse(Organization organization) {
+    public static OrganizationResponse mapOrganizationToResponse(Organization organization) {
         OrganizationResponse response = new OrganizationResponse();
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
@@ -30,10 +31,11 @@ public class ApiMapper {
         List<SubOrganizationResponse> subOrganizationResponses = new ArrayList<>();
         for (SubOrganization subOrg : organization.getSubOrganizations()) {
             SubOrganizationResponse subOrgResponse = new SubOrganizationResponse();
-            subOrgResponse.setName(subOrg.getName());
+            BeanUtils.copyProperties(subOrg, subOrgResponse);
+            /*subOrgResponse.setName(subOrg.getName());
             subOrgResponse.setDescription(subOrg.getDescription());
             subOrgResponse.setSubOrganizationUuid(subOrg.getSubOrganizationUuid());
-            subOrgResponse.setType(subOrg.getType());
+            subOrgResponse.setType(subOrg.getType());*/
             subOrganizationResponses.add(subOrgResponse);
         }
         return subOrganizationResponses;
@@ -66,7 +68,24 @@ public class ApiMapper {
 
 
 
+    public static String mapSimplePermissionToResponse(Permission permission) {
+        return permission.getName();
+
+    }
+
+
+    public static SimplifiedOrganizationResponse mapOrganizationToSimplifiedResponse(Organization organization) {
+        SimplifiedOrganizationResponse response = new SimplifiedOrganizationResponse();
+        response.setName(organization.getName());
+        response.setDescription(organization.getDescription());
+        response.setType(organization.getType());
+        response.setOrganizationUuid(organization.getOrganizationUuid());
+        return response;
+    }
+
+
     public static UserResponse mapUserToResponse(User user) {
+
         UserResponse response = new UserResponse();
         response.setFirstName(user.getFirstName());
         response.setLastName(user.getLastName());
@@ -74,25 +93,25 @@ public class ApiMapper {
         response.setEmail(user.getEmail());
         response.setPhoneNumber(user.getPhoneNumber());
         response.setUserUuid(user.getUserUuid());
+        response.setEnabled(user.isEnabled());
+
 
         // Map roles using inline lambda expression
-        List<RoleResponse> roleResponses = user.getRoles().stream()
-                .map(role -> {
-                    RoleResponse roleResponse = new RoleResponse();
-                    roleResponse.setName(role.getName());
-                    roleResponse.setDescription(role.getDescription());
-                    roleResponse.setRoleUuid(role.getRoleUuid());
-                    roleResponse.setPermissions(role.getPermissions().stream()
-                            .map(ApiMapper::mapPermissionToResponse)
-                            .collect(Collectors.toSet()));
-                    return roleResponse;
-                })
+        List<String> roleResponses = user.getRoles().stream()
+                .map(Role::getName)
                 .collect(Collectors.toList());
-
         response.setRoles(roleResponses);
 
+        // Map permissions
+        List<String> permissionResponses = user.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .distinct()
+                .map(ApiMapper::mapSimplePermissionToResponse)
+                .collect(Collectors.toList());
+        response.setPermissions(permissionResponses);
+
         // Map organization directly within the UserResponse mapper
-        response.setOrganization(mapToResponse(user.getOrganization()));
+        response.setOrganization(mapOrganizationToSimplifiedResponse(user.getOrganization()));
 
         return response;
     }

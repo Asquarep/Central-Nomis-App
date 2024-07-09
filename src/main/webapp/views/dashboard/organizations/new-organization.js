@@ -50,7 +50,7 @@ const NewOrganization = () => {
             </div>
           </Card.Header>
           <Card.Body>
-            <Form>
+            <Form style={{ color: 'black' }}>
               <Form.Group className="form-group" style={{ width: "50%" }}>
                 <Form.Label htmlFor="furl">Name of Organization</Form.Label>
                 <Form.Control
