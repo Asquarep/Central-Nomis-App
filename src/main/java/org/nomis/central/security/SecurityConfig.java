@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -44,7 +45,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource)) //Cross-origin resource sharing (CORS)
-                .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository())) //Cross-Site Request Forgery (CSRF)
+                //.csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository())) //Cross-Site Request Forgery (CSRF)
+                .csrf(csrf-> csrf.disable())
                 .authorizeHttpRequests(request ->
                         request.requestMatchers(PERMIT_LIST
                         ).permitAll()
@@ -53,7 +55,8 @@ public class SecurityConfig {
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .headers(header-> header.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable));
 
         return http.build();
 
