@@ -7,6 +7,8 @@ import org.nomis.central.dto.OrganizationRequest;
 import org.nomis.central.dto.OrganizationResponse;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.SubOrganization;
+import org.nomis.central.exception.OrganizationAlreadyExistException;
+import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.SubOrganizationRepository;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static org.nomis.central.mapper.ApiMapper.mapOrganizationToResponse;
 
@@ -87,6 +90,15 @@ public class OrganizationServiceImpl implements OrganizationService {
                      .build();
 
 
+    }
+
+    public ApiResponse getAllOrganizations(){
+        List<OrganizationResponse> list = organizationRepository.findAll().stream().map(ApiMapper::mapOrganizationToResponse)
+                .collect(Collectors.toList());
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Fetched Successfully")
+                .data(list).build();
     }
 
 

@@ -1,4 +1,4 @@
-import React, {useEffect,Fragment,memo} from 'react'
+import React, {useEffect,Fragment,memo, useState} from 'react'
 import { Navbar,Container,Nav,Dropdown} from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import CustomToggle from '../../../dropdowns'
@@ -23,16 +23,40 @@ import avatars5 from '../../../../assets/images/avatars/avtar_4.png'
 import avatars6 from '../../../../assets/images/avatars/avtar_5.png'
 // logo
 import Logo from '../../components/logo'
+import logo50 from "../../../../assets/images/logo50.png";
+
 
 // Redux Selector / Action
 import { useSelector } from 'react-redux';
 
 // Import selectors & action from setting store
 import * as SettingSelector from '../../../../store/setting/selectors'
+import SearchBar from '../../../../utilities/SearchBar'
+import { authentication } from '../../../../apiHelpers/authentication'
 
 const Header = memo((props) => {
     const navbarHide = useSelector(SettingSelector.navbar_show); // array
+    const currentUser = JSON.parse(localStorage.getItem('currentUser_details'))
+    const [loggedInUser, setLoggedInUser] = useState(null)
     const headerNavbar = useSelector(SettingSelector.header_navbar)
+
+    useEffect( ()=> {
+      //  authentication.getCurrentUserDetails()
+      // .then((response) => {
+      //   setLoggedInUser(response)
+      // })
+      // .catch((error) => {
+        
+      // })
+      if (currentUser !== null && currentUser !== undefined) {
+        setLoggedInUser(currentUser)
+      }
+    },[currentUser])
+
+    const logout = () => {
+      authentication.logout()
+      
+    }
     useEffect(() => {
         // navbarstylemode
         if (headerNavbar === 'navs-sticky' || headerNavbar === 'nav-glass') {
@@ -58,8 +82,9 @@ const Header = memo((props) => {
         >
           <Container fluid className="navbar-inner">
             <Link to="/dashboard" className="navbar-brand">
-              <Logo color={true} />
-              <h4 className="logo-title">NOMIS new</h4>
+              {/* <Logo color={true} /> */}
+              <img src={logo50} style={{height:'40px', width: "40px"}}></img>
+              <h4 className="logo-title">NOMIS Central</h4>
             </Link>
             <div
               className="sidebar-toggle"
@@ -97,6 +122,7 @@ const Header = memo((props) => {
                 as="ul"
                 className="mb-2 ms-auto navbar-list mb-lg-0 align-items-center"
               >
+                <SearchBar />
                 <Dropdown as="li" className="nav-item">
                   {/* <Dropdown.Toggle as={CustomToggle}   variant="search-toggle nav-link">
                                     <img src={flag1} className="img-fluid rounded-circle" alt="user" style={{height: "30px", minWidth: "30px", width: "30px",}}/>
@@ -417,7 +443,7 @@ const Header = memo((props) => {
                       className="theme-color-pink-img img-fluid avatar avatar-50 avatar-rounded"
                     />
                     <div className="caption ms-3 d-none d-md-block ">
-                      <h6 className="mb-0 caption-title">John Doe</h6>
+                      <h6 className="mb-0 caption-title">{loggedInUser ? `${loggedInUser.firstName} ${loggedInUser.firstName}` : 'John Doe'}</h6>
                       <p className="mb-0 caption-sub-title">SI</p>
                     </div>
                   </Dropdown.Toggle>
@@ -430,7 +456,10 @@ const Header = memo((props) => {
                       Privacy Setting
                     </Dropdown.Item> */}
                     <Dropdown.Divider />
-                    <Dropdown.Item href="/auth/sign-in">Logout</Dropdown.Item>
+                    <Dropdown.Item 
+                    // href="/auth/sign-in"
+                    onClick={()=> logout()}
+                    >Logout</Dropdown.Item>
                   </Dropdown.Menu>
                 </Dropdown>
               </Nav>

@@ -202,11 +202,11 @@ const Index = memo((props) => {
       },
     },
     title: {
-      text: "VC Enrollment",
+      text: "Vulnerable Children Enrollment",
       align: "left",
     },
     subtitle: {
-      text: "Showing the VC enrollment data over a given time period",
+      text: "Showing the Vulnerable Children enrollment data over a given time period",
       align: "left",
     },
     xAxis: {
@@ -251,21 +251,21 @@ const Index = memo((props) => {
     series: [
       {
         name: "VC'S Enrolled",
-        data: [550, 700, 19, 10, 300, 100, 480, 68, 260, 704, 96, 108],
+        data: [250, 200, 119, 100, 200, 100, 280, 128, 260, 204, 96, 108],
       },
       {
         name: "VC HIV Positive",
-        data: [200, 8, 50, 120, 60, 80, 30, 50, 69, 25, 87, 39],
+        data: [200, 140, 150, 120, 160, 180, 130, 150, 150, 125, 187, 109],
       },
       {
         name: "VC Linked to treatment",
-        data: [20, 100, 120, 30, 20, 49, 30, 56, 29, 27, 79, 90],
+        data: [100, 100, 120, 130, 120, 149, 130, 156, 120, 100, 179, 190],
       },
     ],
   };
 
   // second chart
-  const option = ["0-4 years", "5-9 years", "10-14 years", "15-20 years"];
+  const option = ["< 1 year", "1-4 years", "5-7 years", "8-15 years"];
 
   const ITEM_HEIGHT = 48;
 
@@ -287,7 +287,7 @@ const Index = memo((props) => {
         type: "donut",
         width: 400,
       },
-      labels: ["0-4 years", "5-9 years", "10-14 years", "15-20 years"],
+      labels: ["< 1 year", "1-4 years", "5-9 years", "10-14 years", "15-17 years", "18-20 years"],
       plotOptions: {
         pie: {
           offsetY: 0,
@@ -312,17 +312,6 @@ const Index = memo((props) => {
     },
   };
 
-  // const data = {
-  //   labels: ["Red", "Blue", "Yellow"],
-  //   datasets: [
-  //     {
-  //       data: [300, 50, 100],
-  //       backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56"],
-  //       hoverBackgroundColor: ["#FF6384", "#36A2EB", "#FFCE56"],
-  //     },
-  //   ],
-  // };
-
   //All chart2
   const option2 = {
     chart: {
@@ -346,7 +335,7 @@ const Index = memo((props) => {
     yAxis: {
       min: 0,
       max: 100,
-      tickInterval: 20,
+      tickInterval: 25,
       labels: {
         format: "{value}%",
       },
@@ -354,9 +343,9 @@ const Index = memo((props) => {
         text: null,
       },
     },
-    tooltip: {
-      valueSuffix: " (1000 MT)",
-    },
+    // tooltip: {
+    //   valueSuffix: " (1000 MT)",
+    // },
     plotOptions: {
       column: {
         pointPadding: 0.2,
@@ -412,7 +401,7 @@ const Index = memo((props) => {
   const option3 = {
     chart: {
       type: "bar",
-      height: 350,
+      height: 100,
       toolbar: {
         show: false,
       },
@@ -431,7 +420,10 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["uploaded", "Synced", "Erroneous"],
+      categories: ["Uploaded", "Synced", "Failed"],
+    },
+    legend: {
+      show: false,
     },
   };
 
@@ -463,15 +455,51 @@ const Index = memo((props) => {
       enabled: false,
     },
     xaxis: {
-      categories: ["uploaded", "Synced", "Erroneous"],
+      categories: ["Active beneficaries", "HIV Positive beneficairies", "Linked to treatment", "Eligible for viral load"],
+      width: 100
+    },
+    legend: {
+      show: false,
     },
   };
 
   const series4 = [
     {
-      data: [20, 40, 100],
+      data: [20, 40, 100, 50],
     },
   ];
+
+  const chartData2 = {
+    series: [55, 40],
+    options: {
+      chart: {
+        type: "donut",
+        width: 400,
+      },
+      labels: ["Active", "Inactive"],
+      plotOptions: {
+        pie: {
+          offsetY: 0,
+        },
+      },
+      dataLabels: {
+        enabled: true,
+        formatter: function (val, opts) {
+          return Math.round(val) + "%";
+        },
+        style: {
+          fontSize: "14px",
+          fontFamily: "Helvetica, Arial, sans-serif",
+          fontWeight: "bold",
+        },
+      },
+      legend: {
+        show: true,
+        position: "bottom",
+        horizontalAlign: "center",
+      },
+    },
+  };
 
   return (
     <Fragment>
@@ -480,16 +508,26 @@ const Index = memo((props) => {
           <Row className="row-cols-1 full">
             <div
               className="overflow-hidden d-slider1"
-              style={{width:'100%', backgroundColor: ''}}
+              style={{ width: "100%", backgroundColor: "" }}
               data-aos="fade-up"
               data-aos-delay="800"
             >
-              <div className="p-0 m-0 mb-2 d-flex flex-wrap justify-content-between"
-              // style={{width:'100%', backgroundColor: '', display:"flex", }}
+              <div
+                className="p-0 m-0 mb-2 d-flex flex-wrap justify-content-between"
+                // style={{width:'100%', backgroundColor: '', display:"flex", }}
               >
-                <div className="d-flex" style={{ flexWrap:'wrap', display:"flex", justifyContent: 'space-between', width:'100%', backgroundColor: ''}}>
+                <div
+                  className="d-flex"
+                  style={{
+                    flexWrap: "wrap",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    width: "100%",
+                    backgroundColor: "",
+                  }}
+                >
                   <SwiperSlide
-                    className="card card-slide"
+                    className="card "
                     style={{
                       width: "200px",
                       height: "auto",
@@ -503,22 +541,23 @@ const Index = memo((props) => {
                         display: "flex",
                         flexDirection: "column",
                         margin: 0,
+                        // justifyContent: 'space-between'
                       }}
                     >
                       <div
                         className="progress-detail"
                         style={{ textAlign: "left" }}
                       >
-                        <div className="">
+                        <div className="mb-4">
                           <GroupsIcon
-                            style={{ fontSize: 30, alignSelf: "flex-start" }}
+                            style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
                           />
                           <h5 className="counter">
-                            <CountUp start={20} end={40} duration={2} />
+                            <CountUp start={30} end={3000} duration={2} />
                           </h5>
                         </div>
-                        <p className="" style={{ fontSize: "10px" }}>
-                          Total IP
+                        <p className="" style={{ fontSize: "13px" }}>
+                          Total no. of Households
                         </p>
                       </div>
                     </div>
@@ -541,18 +580,20 @@ const Index = memo((props) => {
                         margin: 0,
                       }}
                     >
-                      <GroupsIcon
-                        style={{ fontSize: 30, alignSelf: "flex-start" }}
-                      />
-                      <div
+                       <div
                         className="progress-detail"
                         style={{ textAlign: "left" }}
                       >
-                        <h5 className="counter">
-                          <CountUp start={20} end={40} duration={2} />
-                        </h5>
-                        <p className="" style={{ fontSize: "10px" }}>
-                          Total IP
+                        <div className="mb-4">
+                          <GroupsIcon
+                            style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
+                          />
+                          <h5 className="counter">
+                            <CountUp start={3000} end={12000} duration={2} />
+                          </h5>
+                        </div>
+                        <p className="" style={{ fontSize: "13px" }}>
+                          Total no. of beneficiaries enrolled
                         </p>
                       </div>
                     </div>
@@ -575,18 +616,20 @@ const Index = memo((props) => {
                         margin: 0,
                       }}
                     >
-                      <GroupsIcon
-                        style={{ fontSize: 30, alignSelf: "flex-start" }}
-                      />
-                      <div
+                       <div
                         className="progress-detail"
                         style={{ textAlign: "left" }}
                       >
-                        <h5 className="counter">
-                          <CountUp start={20} end={40} duration={2} />
-                        </h5>
-                        <p className="" style={{ fontSize: "10px" }}>
-                          Total IP
+                        <div className="mb-4">
+                          <GroupsIcon
+                            style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
+                          />
+                          <h5 className="counter">
+                            <CountUp start={344} end={7000} duration={2} />
+                          </h5>
+                        </div>
+                        <p className="" style={{ fontSize: "13px" }}>
+                          Total no. of OVC's enrolled
                         </p>
                       </div>
                     </div>
@@ -609,18 +652,20 @@ const Index = memo((props) => {
                         margin: 0,
                       }}
                     >
-                      <GroupsIcon
-                        style={{ fontSize: 30, alignSelf: "flex-start" }}
-                      />
-                      <div
+                       <div
                         className="progress-detail"
                         style={{ textAlign: "left" }}
                       >
-                        <h5 className="counter">
-                          <CountUp start={20} end={40} duration={2} />
-                        </h5>
-                        <p className="" style={{ fontSize: "10px" }}>
-                          Total IP
+                        <div className="mb-4">
+                          <GroupsIcon
+                            style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
+                          />
+                          <h5 className="counter">
+                            <CountUp start={427} end={5000} duration={2} />
+                          </h5>
+                        </div>
+                        <p className="" style={{ fontSize: "13px" }}>
+                          Total no. of caregivers enrolled
                         </p>
                       </div>
                     </div>
@@ -643,18 +688,20 @@ const Index = memo((props) => {
                         margin: 0,
                       }}
                     >
-                      <GroupsIcon
-                        style={{ fontSize: 30, alignSelf: "flex-start" }}
-                      />
-                      <div
+                       <div
                         className="progress-detail"
                         style={{ textAlign: "left" }}
                       >
-                        <h5 className="counter">
-                          <CountUp start={20} end={40} duration={2} />
-                        </h5>
-                        <p className="" style={{ fontSize: "10px" }}>
-                          Total IP
+                        <div className="mb-4">
+                          <GroupsIcon
+                            style={{ fontSize: 30, alignSelf: "flex-start", color: 'green' }}
+                          />
+                          <h5 className="counter">
+                            <CountUp start={1230} end={10800} duration={2} />
+                          </h5>
+                        </div>
+                        <p className="" style={{ fontSize: "13px" }}>
+                          Beneficiaries served
                         </p>
                       </div>
                     </div>
@@ -680,12 +727,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Week
+                      Current Year
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -695,11 +742,11 @@ const Index = memo((props) => {
               <div className="card" data-aos="fade-up" data-aos-delay="900">
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
-                    <h4 className="card-title" style={{ fontSize: "16px" }}>
-                      Agegroup Demographics
+                    <h4 className="card-title" style={{ fontSize: "17px", fontWeight: '700' }}>
+                      Age Group Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
-                      Showing VC's by age and distribution
+                      Showing Vulnerable Children by age and distribution
                     </p>
                   </div>
                   <div>
@@ -721,7 +768,7 @@ const Index = memo((props) => {
                       anchorEl={anchorEl}
                       open={open}
                       onClose={handleClose}
-                      PaperProps={{
+                      SlotProps={{
                         style: {
                           maxWidth: "10ch",
                         },
@@ -739,7 +786,7 @@ const Index = memo((props) => {
                     </Menu>
                   </div>
                 </div>
-                <div style={{ height: "335px" }}>
+                <div style={{ height: "322px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
                       options={chartData.options}
@@ -772,12 +819,12 @@ const Index = memo((props) => {
                       type="button"
                       id="dropdownMenuButtonSM"
                     >
-                      This Week
+                      Current Week
                     </Dropdown.Toggle>
                     <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
+                      <Dropdown.Item>Current Week</Dropdown.Item>
+                      <Dropdown.Item>Current Month</Dropdown.Item>
+                      <Dropdown.Item>Current Year</Dropdown.Item>
                     </Dropdown.Menu>
                   </Dropdown>
                 </div>
@@ -787,11 +834,11 @@ const Index = memo((props) => {
               <div className="card" data-aos="fade-up" data-aos-delay="900">
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
-                    <h4 className="card-title" style={{ fontSize: "16px" }}>
-                      Agegroup Demographics
+                    <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
+                      Gender Demography
                     </h4>
                     <p className="card-title" style={{ fontSize: "12px" }}>
-                      Showing VC's by age and distribution
+                      Summary of Vulnerable Children beneficiaries by gender
                     </p>
                   </div>
                   <div>
@@ -813,7 +860,7 @@ const Index = memo((props) => {
                       anchorEl={anchorEl}
                       open={open}
                       onClose={handleClose}
-                      PaperProps={{
+                      SlotProps={{
                         style: {
                           maxWidth: "10ch",
                         },
@@ -831,7 +878,7 @@ const Index = memo((props) => {
                     </Menu>
                   </div>
                 </div>
-                <div style={{ height: "335px" }}>
+                <div style={{ height: "322px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
                       options={chartData1.options}
@@ -850,76 +897,17 @@ const Index = memo((props) => {
         <Col md="12" lg="12">
           <Row>
             <Col md="12" xl="4">
-              <div style={{ position: "relative" }}>
-                <ApexCharts
-                  options={option3}
-                  series={series3}
-                  type="bar"
-                  height={350}
-                />
-
-                <div
-                  id="dropdownContainer"
-                  style={{ position: "absolute", top: "20px", right: "20px" }}
-                >
-                  <Dropdown>
-                    <Dropdown.Toggle
-                      as={Button}
-                      variant="text-gray"
-                      type="button"
-                      id="dropdownMenuButtonSM"
-                    >
-                      This Week
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </div>
-              </div>
-            </Col>
-            <Col md="12" xl="4">
-              <div style={{ position: "relative" }}>
-                <ApexCharts
-                  options={option4}
-                  series={series4}
-                  type="bar"
-                  height={350}
-                />
-
-                <div
-                  id="dropdownContainer"
-                  style={{ position: "absolute", top: "20px", right: "20px" }}
-                >
-                  <Dropdown>
-                    <Dropdown.Toggle
-                      as={Button}
-                      variant="text-gray"
-                      type="button"
-                      id="dropdownMenuButtonSM"
-                    >
-                      This Week
-                    </Dropdown.Toggle>
-                    <Dropdown.Menu>
-                      <Dropdown.Item>This Week</Dropdown.Item>
-                      <Dropdown.Item>This Month</Dropdown.Item>
-                      <Dropdown.Item>This Year</Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </div>
-              </div>
-            </Col>
-            <Col md="12" xl="4">
-              <div className="card" data-aos="fade-up" data-aos-delay="900">
+              <div className="card" style={{ position: "relative" }}>
                 <div className="flex card-header d-flex justify-content-between">
                   <div className="header-title">
-                    <h4 className="card-title" style={{ fontSize: "16px" }}>
-                      Agegroup Demographics
+                    <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
+                    Vulnerable Children Reporting Status
                     </h4>
-                    <p className="card-title" style={{ fontSize: "12px" }}>
-                      Showing VC's by age and distribution
+                    <p
+                      className="card-title mt-1"
+                      style={{ fontSize: "12px" }}
+                    >
+                      Vulnerable Children data reporting status by given time period
                     </p>
                   </div>
                   <div>
@@ -941,7 +929,122 @@ const Index = memo((props) => {
                       anchorEl={anchorEl}
                       open={open}
                       onClose={handleClose}
-                      PaperProps={{
+                      SlotProps={{
+                        style: {
+                          maxWidth: "10ch",
+                        },
+                      }}
+                    >
+                      {option.map((option) => (
+                        <MenuItem
+                          key={option}
+                          selected={option === "Pyxis"}
+                          onClick={handleClose}
+                        >
+                          {option}
+                        </MenuItem>
+                      ))}
+                    </Menu>
+                  </div>
+                </div>
+                <ApexCharts
+                  options={option3}
+                  series={series3}
+                  type="bar"
+                  height={290}
+                />
+              </div>
+            </Col>
+            <Col md="12" xl="4">
+              <div className="card" style={{ position: "relative" }}>
+                <div className="flex card-header d-flex justify-content-between">
+                  <div className="header-title">
+                    <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700' }}>
+                     Vulnerable Children Eligibility Status
+                    </h4>
+                    <p
+                      className="card-title mt-1"
+                      style={{ fontSize: "12px" }}
+                    >
+                      Showing Vulnerable Children eligibilty status by given time period 
+                    </p>
+                  </div>
+                  <div>
+                    <IconButton
+                      aria-label="more"
+                      id="long-button"
+                      aria-controls={open ? "long-menu" : undefined}
+                      aria-expanded={open ? "true" : undefined}
+                      aria-haspopup="true"
+                      onClick={handleClick}
+                    >
+                      <MoreVertIcon />
+                    </IconButton>
+                    <Menu
+                      id="long-menu"
+                      MenuListProps={{
+                        "aria-labelledby": "long-button",
+                      }}
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      SlotProps={{
+                        style: {
+                          maxWidth: "10ch",
+                        },
+                      }}
+                    >
+                      {option.map((option) => (
+                        <MenuItem
+                          key={option}
+                          selected={option === "Pyxis"}
+                          onClick={handleClose}
+                        >
+                          {option}
+                        </MenuItem>
+                      ))}
+                    </Menu>
+                  </div>
+                </div>
+                <ApexCharts
+                  options={option4}
+                  series={series4}
+                  type="bar"
+                  height={290}
+                />
+              </div>
+            </Col>
+            <Col md="12" xl="4">
+              <div className="card" data-aos="fade-up" data-aos-delay="900">
+                <div className="flex card-header d-flex justify-content-between">
+                  <div className="header-title">
+                    <h4 className="card-title" style={{  fontSize: "17px", fontWeight: '700'}}>
+                      Beneficiary Demography
+                    </h4>
+                    <p className="card-title" style={{ fontSize: "12px" }}>
+                      Summary of Vulnerable Children beneficairy data
+                    </p>
+                  </div>
+                  <div>
+                    <IconButton
+                      aria-label="more"
+                      id="long-button"
+                      aria-controls={open ? "long-menu" : undefined}
+                      aria-expanded={open ? "true" : undefined}
+                      aria-haspopup="true"
+                      onClick={handleClick}
+                    >
+                      <MoreVertIcon />
+                    </IconButton>
+                    <Menu
+                      id="long-menu"
+                      MenuListProps={{
+                        "aria-labelledby": "long-button",
+                      }}
+                      anchorEl={anchorEl}
+                      open={open}
+                      onClose={handleClose}
+                      SlotProps={{
                         style: {
                           maxWidth: "10ch",
                         },
@@ -962,8 +1065,8 @@ const Index = memo((props) => {
                 <div style={{ height: "335px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
-                      options={chartData1.options}
-                      series={chartData1.series}
+                      options={chartData2.options}
+                      series={chartData2.series}
                       type="donut"
                       // width="340"
                       style={{ width: 400 }}

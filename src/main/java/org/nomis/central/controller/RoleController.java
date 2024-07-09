@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class RoleController {
     private final RoleServiceImpl roleService;
     //Versioning through URI Path

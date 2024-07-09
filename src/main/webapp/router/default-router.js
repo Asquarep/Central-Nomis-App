@@ -47,6 +47,13 @@ import Households from '../views/dashboard/beneficiaries/household';
 import CaregiverInfo from '../views/dashboard/beneficiaries/caregiverinfo';
 import Enrollment from '../views/dashboard/beneficiaries/enrollment';
 import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
+import UploadStatus from '../views/dashboard/data/uploadstatus';
+import UploadData from '../views/dashboard/data/uploaddata';
+import UserGroups from '../views/dashboard/app/user-group';
+import Report from '../views/dashboard/reports/report';
+import Organization from '../views/dashboard/organizations/organization';
+import NewOrganization from '../views/dashboard/organizations/new-organization';
+import RolesAdd from '../views/dashboard/app/RolesAdd';
 
 
 export const DefaultRouter = [
@@ -164,6 +171,10 @@ export const DefaultRouter = [
                 element: <UserAdd />
             },
             {
+                path: 'system-configuration/createUserGroup',
+                element: <RolesAdd />
+            },
+            {
                 path: 'beneficiaries/households',
                 element: <Households />
             },
@@ -178,7 +189,31 @@ export const DefaultRouter = [
             {
                 path: 'beneficiaries/enrollment',
                 element: <Enrollment />
-            }
+            },
+            {
+                path: 'data/uploadstatus',
+                element: <UploadStatus />
+            },
+            {
+                path: 'data/uploaddata',
+                element: <UploadData />
+            },
+            {
+                path: 'system-configuration/userGroups',
+                element: <UserGroups />
+            },
+            {
+                path: 'reports/report',
+                element: <Report />
+            },
+            {
+                path: 'organizations/organization',
+                element: <Organization />
+            },
+            {
+                path: 'new-organization',
+                element: <NewOrganization />
+            },
         ]
     }
 ]

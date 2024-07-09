@@ -33,7 +33,7 @@ public class JwtService {
     private String secretKey;
 
 
-    private static final String AUTHORITIES_KEY = "auth";
+    private static final String AUTHORITIES_KEY = "authorities";
 
     @Autowired
     private RoleRepository roleRepository;
@@ -71,7 +71,7 @@ public class JwtService {
         var authorities = userDetails.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .toList();
+                .collect(Collectors.toList());
 
         return Jwts.builder()
                 .setClaims(extraClaims)
