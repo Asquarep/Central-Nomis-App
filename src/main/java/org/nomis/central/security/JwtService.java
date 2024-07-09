@@ -33,7 +33,7 @@ public class JwtService {
     private String secretKey;
 
 
-    private static final String AUTHORITIES_KEY = "auth";
+    private static final String AUTHORITIES_KEY = "authorities";
 
     @Autowired
     private RoleRepository roleRepository;

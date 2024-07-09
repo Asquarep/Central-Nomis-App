@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Row, Col } from 'react-bootstrap'
 import Card from '../../../components/Card'
 
@@ -15,6 +15,8 @@ import MoreVertOutlinedIcon from '@mui/icons-material/MoreVertOutlined';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
+import { apiHelper } from '../../../apiHelpers/apiHelper'
+import { url } from '../../../api'
 
 
 const userlist = [
@@ -135,6 +137,22 @@ const UserList = () => {
       console.log(link);
       customNavigate(link);
    }
+
+   const [fetchedUserList, setFetchedUserList] = useState([])
+   useEffect(()=> {
+      FetchUserList()
+   },[])
+
+   const FetchUserList = () => {
+      apiHelper.getResource(`${url}users`)
+      .then((response) => {
+         setFetchedUserList(response)
+      })
+      .catch((err) => {
+         console.log(err);
+      })
+   }
+   console.log("fetchedUserList", fetchedUserList);
 
    const columns = useMemo(
       () => [

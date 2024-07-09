@@ -35,9 +35,10 @@ public class SecurityConfig {
 
     private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
              "/v3/api-docs/**", "/index.html", "/", "/static/**",
-            "/roles/**", "/api/v1/authenticate", "/auth/**", "/api/v1/authenticate",
-            "/organizations/**",
-            "/permissions/**"
+            "/api/v1/roles/**", "/api/v1/authenticate", "/auth/**", "/api/v1/authenticate",
+            "/api/v1/organizations/**",
+            "/api/v1/users/**",
+            "/api/v1/permissions/**"
     };
 
 

@@ -45,5 +45,8 @@ public class Audit{
     @ToString.Exclude
     private LocalDateTime dateModified = LocalDateTime.now();
 
+    @Column(name = "archived")
+    private int archived = 0;
+
 
 }
