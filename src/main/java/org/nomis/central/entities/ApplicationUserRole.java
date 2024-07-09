@@ -4,12 +4,13 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+
 @Entity
 @Data
 @EqualsAndHashCode
-@Table(name = "application_user_role", schema = "public", catalog = "nomis")
+@Table(name = "application_user_role", schema = "public")
 @IdClass(ApplicationUserRolePK.class)
-public class ApplicationUserRole {
+public class ApplicationUserRole{
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "user_id")

@@ -1,5 +1,6 @@
 package org.nomis.central.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.UserRequest;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AuthenticationController {
     private final UserService userService;
     private static final String BASE_VERSION = "/api/v1";
@@ -21,8 +21,8 @@ public class AuthenticationController {
         return  ResponseEntity.ok(userService.authenticate(request));
     }
 
-    @GetMapping(BASE_VERSION + "/activate-account")
-    public void activateAccount(@RequestParam String token){
+    @GetMapping(BASE_VERSION + "/activate-account/{token}")
+    public void activateAccount(@PathVariable("token") String token) throws MessagingException {
         userService.activateAccount(token);
 
     }

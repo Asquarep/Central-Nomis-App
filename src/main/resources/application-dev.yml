@@ -1,9 +1,10 @@
 spring:
+
   mail:
-    host: xxxxxxxxxxxx
+    host: smtp.gmail.com
     port: 465
-    username: xxxxxxxxxxxx
-    password: xxxxxxxxxxx
+    username: testnomiscentral@gmail.com
+    password: tjebqxqmyffxxlfg
     properties:
       mail:
         smtp:
@@ -14,10 +15,10 @@ spring:
   application:
       name: nomis-central
   datasource:
-    driver-class-name: org.postgresql.Driver
-    username: xxxxxx
-    password: xxxxxxxx
-    url: jdbc:postgresql://localhost:5432/xxxxxxx
+      driver-class-name: org.postgresql.Driver
+      username: postgres
+      password: postgres
+      url: jdbc:postgresql://localhost:5432/nomis_test
   jpa:
     hibernate:
       ddl-auto: update
@@ -27,11 +28,9 @@ spring:
           format_sql: true
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+
 application:
    security:
      jwt:
        secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
        expiration: 86400000
-logging:
-  level:
-    root: debug

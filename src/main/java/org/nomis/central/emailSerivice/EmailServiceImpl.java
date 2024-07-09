@@ -45,7 +45,7 @@ public class EmailServiceImpl {
                     "Best regards, \n" +
                     "Nomis Team", userName, activationCode);
 
-            helper.setFrom("codemarathon2@gmail.com");
+            helper.setFrom("testnomiscentral@gmail.com");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(emailBody);
@@ -57,37 +57,5 @@ public class EmailServiceImpl {
             throw new MailNotSentException("Mail not sent to " + to);
         }
     }
-//
-//        try {
-//
-//            MimeMessage mineMessage = mailSender.createMimeMessage();
-//            MimeMessageHelper helper = new MimeMessageHelper(mineMessage,
-//                    MULTIPART_MODE_MIXED,
-//                    UTF_8.name());
-//
-//
-//            Map<String, Object> properties = new HashMap<>();
-//
-//            String emailBody = "Hello, \n" +
-//                    "You are signing up on NOMIS Central Repository. Please click on the link below to activate your account. \n" +
-//                    confirmationUrl + "?token=" + activationCode + "\n" +
-//                    "Best regards, \n" +
-//                    "Nomis Team";
-//
-//            properties.put("userName", userName);
-//            properties.put("confirmationUrl", confirmationUrl);
-//            properties.put("activationCode", activationCode);
-//            properties.put("subject", subject);
-//            properties.put("emailBody", emailBody);
-//
-//            helper.setFrom("testnomiscentral@gmail.com");
-//            helper.setTo(to);
-//            helper.setSubject(subject);
-//
-//            // Send the email using the converted template
-//            mailSender.send(mineMessage);
-//        }catch (Exception ex){
-//            throw new MailNotSentException(" mail Not sent");
-//        }
- //   }
+
 }

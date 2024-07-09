@@ -3,6 +3,8 @@ package org.nomis.central.security;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nomis.central.entity.Permission;
@@ -25,6 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class JwtService {
 
     @Value("${application.security.jwt.expiration}")
@@ -35,8 +38,7 @@ public class JwtService {
 
     private static final String AUTHORITIES_KEY = "authorities";
 
-    @Autowired
-    private RoleRepository roleRepository;
+    private final RoleRepository roleRepository;
 
     public String extractUsername(String token) {
         return extractClaim(token,Claims::getSubject);

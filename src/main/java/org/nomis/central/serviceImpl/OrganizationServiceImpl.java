@@ -7,7 +7,6 @@ import org.nomis.central.dto.OrganizationRequest;
 import org.nomis.central.dto.OrganizationResponse;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.SubOrganization;
-import org.nomis.central.exception.OrganizationAlreadyExistException;
 import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.repository.OrganizationRepository;

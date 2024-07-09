@@ -5,11 +5,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.nomis.central.entity.Audit;
 
-import java.sql.Timestamp;
+
 
 @Entity
 @Data
-@EqualsAndHashCode
+@EqualsAndHashCode(callSuper = false)
 public class Cbo extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -24,16 +24,6 @@ public class Cbo extends Audit {
     @Basic
     @Column(name = "code")
     private String code;
-
-    @Basic
-    @Column(name = "modified_by")
-    private String modifiedBy;
-    @Basic
-    @Column(name = "date_modified")
-    private Timestamp dateModified;
-    @Basic
-    @Column(name = "archived")
-    private Integer archived;
     @Basic
     @Column(name = "uid")
     private Object uid;
