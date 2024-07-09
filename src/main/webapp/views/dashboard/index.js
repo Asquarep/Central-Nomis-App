@@ -287,7 +287,7 @@ const Index = memo((props) => {
         type: "donut",
         width: 400,
       },
-      labels: ["< 1 year", "1-4 years", "5-9 years", "10-14 years", "15-17 years", "18-20 years"],
+      labels: ["< 1 years", "1-4 years", "5-9 years", "10-14 years", "15-17 years", "18-20 years"],
       plotOptions: {
         pie: {
           offsetY: 0,

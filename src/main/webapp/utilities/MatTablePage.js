@@ -171,7 +171,7 @@ const MatTable = ({ columns = [], data = [],
                             startIcon={<FileDownloadIcon />}
                             sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
                         >
-                            Export Data
+                            Download 
                         </Button>
                     </Box>
 
