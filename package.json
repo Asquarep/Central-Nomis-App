@@ -5,7 +5,7 @@
   "homepage": ".",
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build && xcopy /s /y build src\\main\\resources\\static",
+    "build": "react-scripts --max_old_space_size=8192 build && xcopy /s /y build src\\main\\resources\\static",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
