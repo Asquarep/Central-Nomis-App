@@ -110,19 +110,19 @@ const Filter = () => {
           <FormControl fullWidth style={{ backgroundColor: "white" }}>
             <InputLabel style={{ fontSize: "14px" }}>State</InputLabel>
             <Select value={state} onChange={handleStateChange} label="State">
-              <MenuItem value="LGA1" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA1" style={{ fontSize: "14px" }}>
                 ABIA
               </MenuItem>
-              <MenuItem value="LGA2" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA2" style={{ fontSize: "14px" }}>
                 ADAMAWA
               </MenuItem>
-              <MenuItem value="LGA3" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA3" style={{ fontSize: "14px" }}>
                 AKWA IBOM
               </MenuItem>
-              <MenuItem value="LGA4" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA4" style={{ fontSize: "14px" }}>
                 ANAMBRA
               </MenuItem>
-              <MenuItem value="LGA5" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA5" style={{ fontSize: "14px" }}>
                 BAUCHI
               </MenuItem>
             </Select>
@@ -132,13 +132,13 @@ const Filter = () => {
           <FormControl fullWidth style={{ backgroundColor: "white" }}>
             <InputLabel style={{ fontSize: "14px" }}>LGA</InputLabel>
             <Select value={lga} onChange={handleLgaChange} label="LGA">
-              <MenuItem value="LGA1" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA1" style={{ fontSize: "14px" }}>
                 LGA 1
               </MenuItem>
-              <MenuItem value="LGA2" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA2" style={{ fontSize: "14px" }}>
                 LGA 2
               </MenuItem>
-              <MenuItem value="LGA3" style={{ fontSize: "13px" }}>
+              <MenuItem value="LGA3" style={{ fontSize: "14px" }}>
                 LGA 3
               </MenuItem>
             </Select>
@@ -148,13 +148,13 @@ const Filter = () => {
           <FormControl fullWidth style={{ backgroundColor: "white" }}>
             <InputLabel style={{ fontSize: "14px" }}>CBO</InputLabel>
             <Select value={cbo} onChange={handleCboChange} label="CBO">
-              <MenuItem value="CBO1" style={{ fontSize: "13px" }}>
+              <MenuItem value="CBO1" style={{ fontSize: "14px" }}>
                 CBO 1
               </MenuItem>
-              <MenuItem value="CBO2" style={{ fontSize: "13px" }}>
+              <MenuItem value="CBO2" style={{ fontSize: "14px" }}>
                 CBO 2
               </MenuItem>
-              <MenuItem value="CBO3" style={{ fontSize: "13px" }}>
+              <MenuItem value="CBO3" style={{ fontSize: "14px" }}>
                 CBO 3
               </MenuItem>
             </Select>
