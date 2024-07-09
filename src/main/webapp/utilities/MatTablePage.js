@@ -68,7 +68,8 @@ const MatTable = ({ columns = [], data = [],
     customRightButton = false,
     showBackButton = false,
     backButtonCallBackFunction = () => { },
-    tableHeader = 'Enter Table Header'
+    tableHeader = 'Enter Table Header',
+    extraComponents = (<></>)
 }) => {
 
     const csvConfig = mkConfig({
@@ -118,6 +119,7 @@ const MatTable = ({ columns = [], data = [],
                 <Box sx={{marginX:'20px', marginY:'10px'}} className="header-title">
                     <h4 className="card-title">{tableHeader}</h4>
                 </Box>
+                {extraComponents}
                 <Box
                     sx={{
                         display: 'flex',
