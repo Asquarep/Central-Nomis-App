@@ -45,6 +45,7 @@ import { useSelector } from "react-redux";
 // Import selectors & action from setting store
 import * as SettingSelector from "../../store/setting/selectors";
 import GroupsIcon from "@mui/icons-material/Groups";
+import Filter from "../../utilities/FilterBar.js";
 
 // install Swiper modules
 SwiperCore.use([Navigation]);
@@ -203,7 +204,7 @@ const Index = memo((props) => {
     },
     title: {
       text: "Vulnerable Children Enrollment",
-      align: "left",
+      align: "left",    
     },
     subtitle: {
       text: "Showing the Vulnerable Children enrollment data over a given time period",
@@ -516,6 +517,8 @@ const Index = memo((props) => {
                 className="p-0 m-0 mb-2 d-flex flex-wrap justify-content-between"
                 // style={{width:'100%', backgroundColor: '', display:"flex", }}
               >
+             
+                <Filter />            
                 <div
                   className="d-flex"
                   style={{
@@ -786,7 +789,7 @@ const Index = memo((props) => {
                     </Menu>
                   </div>
                 </div>
-                <div style={{ height: "322px" }}>
+                <div style={{ height: "320px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
                       options={chartData.options}
@@ -878,7 +881,7 @@ const Index = memo((props) => {
                     </Menu>
                   </div>
                 </div>
-                <div style={{ height: "322px" }}>
+                <div style={{ height: "320px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
                       options={chartData1.options}
@@ -1062,7 +1065,7 @@ const Index = memo((props) => {
                     </Menu>
                   </div>
                 </div>
-                <div style={{ height: "335px" }}>
+                <div style={{ height: "330px" }}>
                   <div className="flex-wrap d-flex align-items-center justify-content-between mt-4">
                     <Chart
                       options={chartData2.options}

@@ -120,6 +120,7 @@ const CaregiverInfo = () => {
             // customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}
             // customRightButtonText={"Add User"}
             tableHeader={"Caregivers Enrolled"}
+            extraComponents={false}
           />
         </Box>
       </div>
