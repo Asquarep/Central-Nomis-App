@@ -4,7 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 nomis-config.yml
-!**/src/main/resources/views/
+!**/src/main/resources/static/
 
 ### STS ###
 .apt_generated
