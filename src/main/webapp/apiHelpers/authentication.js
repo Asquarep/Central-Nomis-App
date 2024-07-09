@@ -33,7 +33,7 @@ async function login(body, remember) {
     // const requestOptions = getRequestOptions('POST')
     let user;
     await apiHelper
-    .postUnauthenticatedResource(`${url}auth/authenticate`, body)
+    .postUnauthenticatedResource(`${url}authenticate`, body)
     .then(async (response) => {
         localStorage.setItem('jwt', response.token);
         await axios.get(`${url}users/account`, { 

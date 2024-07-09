@@ -1,6 +1,6 @@
 
-// export const token = new URLSearchParams(localStorage.getItem('jwt'));
-export const token = localStorage.getItem('jwt');
+export const token = new URLSearchParams(localStorage.getItem('jwt'));
+// export const token = localStorage.getItem('jwt');
 export const url = "/api/v1/";
 // export const url = "http://localhost:8080/api/v1/";
 /*

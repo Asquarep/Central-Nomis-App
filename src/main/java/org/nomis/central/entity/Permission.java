@@ -11,7 +11,6 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-@ToString
 @Table(name = "permission")
 public class Permission extends Audit {
     @SequenceGenerator(

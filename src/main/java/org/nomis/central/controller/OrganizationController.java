@@ -28,7 +28,7 @@ public class OrganizationController {
         return ResponseEntity.ok(organizationService.createOrganization(request));
     }
 
-    @GetMapping
+    @GetMapping(BASE_VERSION)
     public ResponseEntity<ApiResponse> getOrganizations() {
         return ResponseEntity.ok(organizationService.getAllOrganizations());
     }

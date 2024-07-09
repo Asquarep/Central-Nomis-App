@@ -24,6 +24,17 @@ const getRequestOptions = (type) => {
 async function getResource (url, extraOptions) {
     const requestOptions = getRequestOptions('GET');
     try {
+        return axios.get(url, requestOptions).then((response) =>{
+            return response.data;
+        });
+    } catch (error) {
+        console.log(error);
+    }
+}
+
+async function getResourceWithExtraOptions (url, extraOptions) {
+    const requestOptions = getRequestOptions('GET');
+    try {
         return axios.get(url, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
         });

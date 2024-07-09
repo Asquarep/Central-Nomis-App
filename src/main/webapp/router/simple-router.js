@@ -38,6 +38,10 @@ import VerifyPage from '../views/dashboard/auth/verify-page'
 
 export const SimpleRouter = [
     {
+        path: '/',
+        element: <SignIn />
+    },
+    {
         path: 'auth/sign-in',
         element: <SignIn />
     },
