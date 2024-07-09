@@ -126,8 +126,8 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ApiResponse updateUser(RegistrationRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
+    public ApiResponse updateUser(String userUuId, RegistrationRequest request) {
+        User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with email: " + request.getEmail()));
 
         // Update user details
