@@ -14,10 +14,10 @@ spring:
   application:
       name: nomis-central
   datasource:
-      driver-class-name: org.postgresql.Driver
-      username: xxxxxxxx
-      password: xxxxxxxxxx
-      url: jdbc:postgresql://localhost:5432/xxxxxxxx
+    driver-class-name: org.postgresql.Driver
+    username: xxxxxx
+    password: xxxxxxxx
+    url: jdbc:postgresql://localhost:5432/xxxxxxx
   jpa:
     hibernate:
       ddl-auto: update
