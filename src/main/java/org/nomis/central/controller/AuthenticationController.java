@@ -18,7 +18,7 @@ public class AuthenticationController {
     private static final String BASE_VERSION = "/api/v1/";
 
 
-    @PostMapping("/authenticate")
+    @PostMapping(BASE_VERSION + "/authenticate")
     public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid UserRequest request){
         return  ResponseEntity.ok(userService.authenticate(request));
     }
