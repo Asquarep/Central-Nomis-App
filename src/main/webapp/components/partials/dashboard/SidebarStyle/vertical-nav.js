@@ -650,7 +650,7 @@ const VerticalNav = memo((props) => {
                   to="#"
                   style={{ backgroundColor: "#0C795E", color: "#fff" }}
                   onClick={(e) =>
-                    navigate("/organizations/organization")
+                    navigate("../system-configuration/organizations/organization")
                   }
                 >
                   <i className="icon" style={{ color: "#fff" }}>
@@ -675,7 +675,7 @@ const VerticalNav = memo((props) => {
                     R{" "}
                   </i>
                   <span className="item-name" style={{ color: "#fff" }}>
-                    Organisations
+                    Organizations
                   </span>
                 </Link>
               </li>
@@ -686,6 +686,7 @@ const VerticalNav = memo((props) => {
                   } nav-link`}
                   to="#"
                   style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate('../system-configuration/setting')}
                 >
                   <i className="icon" style={{ color: "#fff" }}>
                     <svg
@@ -720,6 +721,7 @@ const VerticalNav = memo((props) => {
                   } nav-link`}
                   to="#"
                   style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={() => doNavigate('../system-configuration/account')}
                 >
                   <i className="icon" style={{ color: "#fff" }}>
                     <svg
