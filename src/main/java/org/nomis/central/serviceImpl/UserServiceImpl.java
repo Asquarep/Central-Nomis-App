@@ -26,8 +26,6 @@ import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -64,19 +62,19 @@ public class UserServiceImpl implements UserService {
         log.info("User found: {}", userOptional);
 
         if(userOptional.isPresent()){
-            throw new UserAlreadyExistException("user already exist ");
+            throw new EntityAlreadyExistException("user already exist ");
         }
 
         // Find the roles by their names
         Set<Role> roles = request.getRoleNames().stream()
                 .map(roleName -> roleRepository.findByName(roleName)
-                        .orElseThrow(() -> new RoleNotFoundException("Error: Role is not found.")))
+                        .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
                 .collect(Collectors.toSet());
         log.info("Roles found: {}", roles);
 
         // Find the organization by its name
         Organization organization = organizationRepository.findByName(request.getOrganizationName())
-                .orElseThrow(() -> new OrganizationNotFoundException("Error: Organization is not found."));
+                .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
         String userUuid = UUIDGenerator.generateRandomUUID();
 
@@ -102,7 +100,7 @@ public class UserServiceImpl implements UserService {
 
 
         // TODO sendValidationEmail(user);
-        //sendValidationEmail(saveUser);
+        sendValidationEmail(saveUser);
 
 
         return ApiResponse.builder()
@@ -115,11 +113,11 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserResponse getCurrentUserDetails() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
-                .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
 
         User user = userRepository.findByEmailWithRoles(currentUsername)
-                .orElseThrow(() -> new UserNotFoundException("User not found for email: " + currentUsername));
+                .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
 
         return mapUserToResponse(user);
     }
@@ -128,7 +126,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApiResponse updateUser(RegistrationRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new UserNotFoundException("User not found with email: " + request.getEmail()));
+                .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
 
         // Update user details
         user.setFirstName(request.getFirstName());
@@ -141,12 +139,12 @@ public class UserServiceImpl implements UserService {
         // This assumes existence of methods to find roles and organization by their names
         Set<Role> roles = request.getRoleNames().stream()
                 .map(roleName -> roleRepository.findByName(roleName)
-                        .orElseThrow(() -> new RoleNotFoundException("Role not found: " + roleName)))
+                        .orElseThrow(() -> new EntityNotFoundException("Role not found: " + roleName)))
                 .collect(Collectors.toSet());
         user.setRoles(roles);
 
         Organization organization = organizationRepository.findByName(request.getOrganizationName())
-                .orElseThrow(() -> new OrganizationNotFoundException("Organization not found: " + request.getOrganizationName()));
+                .orElseThrow(() -> new EntityNotFoundException("Organization not found: " + request.getOrganizationName()));
         user.setOrganization(organization);
 
         User save = userRepository.save(user);
@@ -168,7 +166,7 @@ public class UserServiceImpl implements UserService {
     public ApiResponse findByUserUuId(String userUuId) {
 
         User user = userRepository.findByUserUuid(userUuId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
         log.info("User found: {}", user);
 
         UserResponse userResponse = mapUserToResponse(user);
@@ -192,7 +190,7 @@ public class UserServiceImpl implements UserService {
         log.info("Users found: {}", users);
 
         if (users.isEmpty()){
-            throw  new UserNotFoundException("No users found");
+            throw  new EntityNotFoundException("No users found");
         }
         List<UserResponse> userResponses = users.stream()
                 .map(ApiMapper::mapUserToResponse)
@@ -221,8 +219,8 @@ public class UserServiceImpl implements UserService {
                 )
         );
         var claims = new HashMap<String, Object>();
-        UserDetails user = (UserDetails) auth.getPrincipal();
-//        claims.put("fullName", user.getFullName());
+        var user = ((User) auth.getPrincipal());
+        claims.put("fullName", user.getFullName());
         var jwtToken = jwtService.generateToken(claims, user);
 
         return AuthenticationResponse.builder()
@@ -235,17 +233,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void activateAccount(String token) {
+    public void activateAccount(String token) throws MessagingException {
 
         Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
-                new TokenNotFoundException("Invalid Token"));
+                new EntityNotFoundException("Invalid Token"));
         // if token is expired
         if(LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
-           // sendValidationEmail(savedToken.getUser());
-            throw  new TokenHasExpiredException("token has expired. A new token has been sent to the same email address");
+           sendValidationEmail(savedToken.getUser());
+            throw  new EntityNotFoundException("token has expired. A new token has been sent to the same email address");
         }
         var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
-                ()-> new UserNotFoundException("user Not found"));
+                ()-> new EntityNotFoundException("user Not found"));
         user.setEnabled(true);
         userRepository.save(user);
         savedToken.setValidatedAt(LocalDateTime.now());
@@ -257,13 +255,11 @@ public class UserServiceImpl implements UserService {
     private void sendValidationEmail(User user) throws MessagingException {
         var newToken = tokenGenerator.generateAndSaveActivationToken(user);
         //send email
-        String activationUrl = "http://localhost:8080/api/v1/user/activate-account?token=" + newToken;
 
         emailService.sendEmail(
                 user.getEmail(),
                 user.getFullName(),
                 EMAILTemplateName.ACTIVATE_ACCOUNT,
-                activationUrl,
                 (String) newToken,
                 "Account_Activation"
         );

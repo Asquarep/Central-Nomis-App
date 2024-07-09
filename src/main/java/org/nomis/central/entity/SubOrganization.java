@@ -7,7 +7,6 @@ import lombok.*;
 @Getter
 @Setter
 @Entity
-@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "sub_organization")

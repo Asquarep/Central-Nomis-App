@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("auth")
+@RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
 
@@ -30,8 +30,8 @@ public class AuthenticationController {
         return  ResponseEntity.ok(userService.authenticate(request));
     }
 
-    @GetMapping("/activate-account")
-    public void activateAccount(@RequestParam String token){
+    @GetMapping("/activate-account/{token}")
+    public void activateAccount(@PathVariable("token") String token) throws MessagingException {
         userService.activateAccount(token);
 
     }

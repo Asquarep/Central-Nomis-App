@@ -25,7 +25,7 @@ public class JwtService {
     private String secretKey;
 
     public String extractUsername(String token) {
-        return extractClaim(token, io.jsonwebtoken.Claims::getSubject);
+        return extractClaim(token,Claims::getSubject);
     }
 
     public  <T> T extractClaim(String token, Function<Claims, T > claimResolver) {

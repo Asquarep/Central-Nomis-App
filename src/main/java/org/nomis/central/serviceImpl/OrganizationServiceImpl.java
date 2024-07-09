@@ -7,7 +7,7 @@ import org.nomis.central.dto.OrganizationRequest;
 import org.nomis.central.dto.OrganizationResponse;
 import org.nomis.central.entity.Organization;
 import org.nomis.central.entity.SubOrganization;
-import org.nomis.central.exception.OrganizationAlreadyExistException;
+import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.repository.OrganizationRepository;
 import org.nomis.central.repository.SubOrganizationRepository;
 import org.nomis.central.service.OrganizationService;
@@ -40,7 +40,7 @@ public class OrganizationServiceImpl implements OrganizationService {
 
         // Check if the organization already exists
         if (savedOrganization.isPresent()) {
-            throw new OrganizationAlreadyExistException("Organization already exists");
+            throw new EntityAlreadyExistException("Organization already exists");
         }
 
         String subOrganizationUuid = UUIDGenerator.generateRandomUUID();

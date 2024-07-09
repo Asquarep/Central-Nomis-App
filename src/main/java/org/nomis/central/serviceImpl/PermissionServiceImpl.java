@@ -7,9 +7,7 @@ import org.nomis.central.dto.PermissionRequest;
 import org.nomis.central.dto.PermissionResponse;
 import org.nomis.central.entity.Permission;
 import org.nomis.central.entity.User;
-import org.nomis.central.exception.PermissionAlreadyExistException;
-import org.nomis.central.exception.PermissionNotFoundException;
-import org.nomis.central.exception.UserNotFoundException;
+import org.nomis.central.exception.*;
 import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
@@ -36,7 +34,7 @@ public class PermissionServiceImpl implements PermissionService {
 
 
         if (permissionRepository.findByName(permissionRequest.getName()).isPresent()) {
-            throw new PermissionAlreadyExistException("Permission with name " + permissionRequest.getName() + " already exists");
+            throw new EntityAlreadyExistException("Permission with name " + permissionRequest.getName() + " already exists");
         }
 
         String permissionUuid = UUIDGenerator.generateRandomUUID();
@@ -63,7 +61,7 @@ public class PermissionServiceImpl implements PermissionService {
     public ApiResponse updatePermission(String permissionUuid, PermissionRequest permissionRequest) {
 
         Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
-                .orElseThrow(() -> new PermissionNotFoundException("Permission not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
         permission.setName(permissionRequest.getName());
@@ -87,7 +85,7 @@ public class PermissionServiceImpl implements PermissionService {
     public ApiResponse deletePermission(String permissionUuid) {
 
         Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
-                .orElseThrow(() -> new PermissionNotFoundException("Permission not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
         permissionRepository.delete(permission);
@@ -104,7 +102,7 @@ public class PermissionServiceImpl implements PermissionService {
         List<Permission> permissions = permissionRepository.findAll();
 
         if (permissions.isEmpty()){
-            throw  new PermissionNotFoundException("No permissions found");
+            throw  new EntityNotFoundException("No permissions found");
         }
         List<PermissionResponse> permissionResponses = permissions.stream()
                 .map(ApiMapper::mapPermissionToResponse)
@@ -123,7 +121,7 @@ public class PermissionServiceImpl implements PermissionService {
     public ApiResponse findByPermissionUuid(String permissionUuid) {
 
         Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
-                .orElseThrow(() -> new PermissionNotFoundException("Permission not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
         PermissionResponse permissionResponse = mapPermissionToResponse(permission);
