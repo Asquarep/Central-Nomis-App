@@ -4,7 +4,7 @@
     <changeSet failOnError="true" author="ilozue.chukwuemeka" id="202407090205">
         <!--<preConditions onFail="MARK_RAN">
             <not>
-                <tableExists tableName="base_form"/>
+                <tableExists tableName="test"/>
             </not>
         </preConditions>-->
         <sql>
@@ -50,10 +50,8 @@
             <column name="phone_number" type="VARCHAR(255)"/>
             <column name="current_cbo_project_id" type="BIGINT"/>
             <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
-            <column name="activation_key" type="VARCHAR"/>
-            <column name="date_reset" type="date"/>
-            <column name="reset_key" type="VARCHAR"/>
-            <column name="time_uploaded" type="time(6) WITH TIME ZONE"/>
+            <column name="account_locked" type="BOOLEAN"/>
+            <column name="enabled" type="BOOLEAN"/>
             <column name="archived" type="INTEGER"/>
             <column name="created_by" type="VARCHAR(255)"/>
             <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
@@ -247,6 +245,7 @@
             <column name="parent_organisation_unit_id" type="BIGINT"/>
             <column name="organisation_unit_level_id" type="BIGINT"/>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="archived" type="INTEGER"/>
         </createTable>
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-23">
@@ -300,7 +299,8 @@
             <column name="name" type="VARCHAR"/>
             <column name="created_by" type="VARCHAR"/>
             <column name="modified_by" type="VARCHAR"/>
-            <column name="code" type="VARCHAR"/>
+            <column name="description" type="VARCHAR"/>
+            <column name="archived" type="INTEGER"/>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
         </createTable>
     </changeSet>
@@ -546,5 +546,36 @@
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-97">
         <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="application_user_role" constraintName="user_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="application_user" validate="true"/>
+    </changeSet>
+
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="2024-07-10 09:18:42" >
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="application_user_organisation_unit"/>
+            </not>
+        </preConditions>
+        <sql>
+            CREATE TABLE application_user_organisation_unit
+            (
+                id bigserial NOT NULL,
+                user_id bigint NOT NULL,
+                organisation_unit_id bigint NOT NULL,
+                created_by character varying NOT NULL,
+                date_created timestamp without time zone NOT NULL,
+                modified_by character varying,
+                date_modified timestamp without time zone,
+                PRIMARY KEY (id),
+                CONSTRAINT application_user_id_fk FOREIGN KEY (user_id)
+                    REFERENCES application_user (id) MATCH SIMPLE
+                    ON UPDATE NO ACTION
+                    ON DELETE CASCADE
+                    NOT VALID,
+                CONSTRAINT organisation_unit_id_fk FOREIGN KEY (organisation_unit_id)
+                    REFERENCES organisation_unit (id) MATCH SIMPLE
+                    ON UPDATE NO ACTION
+                    ON DELETE CASCADE
+                    NOT VALID
+            );
+        </sql>
     </changeSet>
 </databaseChangeLog>

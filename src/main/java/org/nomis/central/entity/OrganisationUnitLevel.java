@@ -1,11 +1,9 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
-import java.sql.Timestamp;
 import java.util.Collection;
 
 @Entity
@@ -31,15 +29,19 @@ public class OrganisationUnitLevel extends Audit {
     @Column(name = "parent_organisation_unit_level_id")
     private Long parentOrganisationUnitLevelId;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
     @OneToMany(mappedBy = "organisationUnitLevelByOrganisationUnitLevelId")
     private Collection<OrganisationUnit> organisationUnitsById;
     @ManyToOne
-    @JoinColumn(name = "parent_organisation_unit_level_id", referencedColumnName = "id")
+    @JoinColumn(name = "parent_organisation_unit_level_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnitLevel organisationUnitLevelByParentOrganisationUnitLevelId;
     @OneToMany(mappedBy = "organisationUnitLevelByParentOrganisationUnitLevelId")
-    private Collection<OrganisationUnitLevel> organisationUnitLevelsById;
+    private Collection<OrganisationUnitLevel> organisationUnitLevels;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 
 }

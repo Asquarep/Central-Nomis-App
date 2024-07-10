@@ -1,4 +1,4 @@
-package org.nomis.central.serviceImpl;
+package org.nomis.central.service.serviceImpl;
 
 import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
@@ -7,13 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.*;
 import org.nomis.central.emailSerivice.EMAILTemplateName;
 import org.nomis.central.emailSerivice.EmailServiceImpl;
-import org.nomis.central.entity.Organization;
-import org.nomis.central.entity.Role;
-import org.nomis.central.entity.Token;
-import org.nomis.central.entity.User;
+import org.nomis.central.entity.*;
 import org.nomis.central.exception.*;
 import org.nomis.central.mapper.ApiMapper;
-import org.nomis.central.repository.OrganizationRepository;
+import org.nomis.central.repository.OrganisationUnitRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.TokenRepository;
 import org.nomis.central.repository.UserRepository;
@@ -22,7 +19,6 @@ import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
 
 import org.nomis.central.utils.TokenGenerator;
-import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -49,7 +45,7 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    private final OrganizationRepository organizationRepository;
+    private final OrganisationUnitRepository organisationUnitRepository;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TokenRepository tokenRepository;
@@ -75,10 +71,18 @@ public class UserServiceImpl implements UserService {
         log.info("Roles found: {}", roles);
 
         // Find the organization by its name
-        Organization organization = organizationRepository.findByName(request.getOrganizationName())
+        OrganisationUnit organization = organisationUnitRepository.findById(request.getOrganisationId())
                 .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
-        String userUuid = UUIDGenerator.generateRandomUUID();
+        //String userUuid = UUIDGenerator.generateRandomUUID();
+
+        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
+                .map(orgUnitId ->{
+                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
+                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+                    return appUserOrgUnit;
+                })
+                .collect(Collectors.toSet());
 
         var user = User.builder()
 
@@ -88,10 +92,11 @@ public class UserServiceImpl implements UserService {
                 .phoneNumber(request.getPhoneNumber())
                 .email(request.getEmail())
                 .accountLocked(false)
-                .userUuid(userUuid)
+                //.userUuid(userUuid)
                 .enabled(false)
                 .roles(roles)// Set the roles
-                .organization(organization) // Set the organization
+                .applicationUserOrganisationUnits(appUserOrgUnits)
+                //.organization(organization) // Set the organization
                 .build();
 
 
@@ -145,9 +150,11 @@ public class UserServiceImpl implements UserService {
                 .collect(Collectors.toSet());
         user.setRoles(roles);
 
-        Organization organization = organizationRepository.findByName(request.getOrganizationName())
+        organisationUnitRepository.findByName(request.getOrganizationName())
                 .orElseThrow(() -> new EntityNotFoundException("Organization not found: " + request.getOrganizationName()));
-        user.setOrganization(organization);
+
+        //TODO: set cbo
+        //user.setOrganization(organization);
 
         User save = userRepository.save(user);
         log.info("User updated: {}", save);
@@ -212,7 +219,7 @@ public class UserServiceImpl implements UserService {
 
 
 
-@Override
+    @Override
     public AuthenticationResponse authenticate(UserRequest request) {
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(

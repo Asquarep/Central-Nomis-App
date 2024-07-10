@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.OrganizationRequest;
-import org.nomis.central.serviceImpl.OrganizationServiceImpl;
+import org.nomis.central.service.serviceImpl.OrganizationServiceImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;

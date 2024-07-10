@@ -1,4 +1,4 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -19,13 +19,13 @@ public class RolePermission {
     @Column(name = "permission_id")
     private long permissionId;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
-    @ManyToOne
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
+    /*@ManyToOne
     @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
-    private Role roleByRoleId;
+    private Role roleByRoleId;*/
     @ManyToOne
-    @JoinColumn(name = "permission_id", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "permission_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Permission permissionByPermissionId;
 
 

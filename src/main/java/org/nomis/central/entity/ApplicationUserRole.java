@@ -1,9 +1,8 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
 @Entity
 @Data
@@ -20,13 +19,13 @@ public class ApplicationUserRole extends Audit {
     @Column(name = "role_id")
     private long roleId;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
     @ManyToOne
-    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
-    private ApplicationUser applicationUserByUserId;
+    @JoinColumn(name = "user_id", referencedColumnName = "id", insertable = false, updatable = false)
+    private User userByUserId;
     @ManyToOne
-    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "role_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Role roleByRoleId;
 
 }

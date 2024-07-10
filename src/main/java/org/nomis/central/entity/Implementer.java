@@ -1,18 +1,15 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
-import java.sql.Timestamp;
 import java.util.Collection;
 
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "cbo", schema = "public")
-public class Cbo extends Audit {
+public class Implementer extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -27,9 +24,19 @@ public class Cbo extends Audit {
     @Column(name = "code")
     private String code;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
-    @OneToMany(mappedBy = "cboByCboId")
-    private Collection<CboProject> cboProjectsById;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
+    @Basic
+    @Column(name = "mechanism")
+    private String mechanism;
+    @Basic
+    @Column(name = "mechanism_id")
+    private String mechanismId;
+    @OneToMany(mappedBy = "implementerByImplementerId")
+    private Collection<CboProject> cboProjects;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 }

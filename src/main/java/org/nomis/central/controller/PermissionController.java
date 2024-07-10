@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.PermissionRequest;
-import org.nomis.central.serviceImpl.PermissionServiceImpl;
+import org.nomis.central.service.serviceImpl.PermissionServiceImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

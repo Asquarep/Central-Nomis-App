@@ -1,4 +1,4 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -23,13 +23,17 @@ public class OrganisationUnitHierarchy {
     @Column(name = "organisation_unit_level_id")
     private Long organisationUnitLevelId;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
     @ManyToOne
-    @JoinColumn(name = "organisation_unit_id", referencedColumnName = "id")
+    @JoinColumn(name = "organisation_unit_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnit organisationUnitByOrganisationUnitId;
     @ManyToOne
-    @JoinColumn(name = "parent_organisation_unit_id", referencedColumnName = "id")
+    @JoinColumn(name = "parent_organisation_unit_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnit organisationUnitByParentOrganisationUnitId;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 }

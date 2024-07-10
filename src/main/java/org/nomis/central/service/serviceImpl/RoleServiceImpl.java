@@ -1,4 +1,4 @@
-package org.nomis.central.serviceImpl;
+package org.nomis.central.service.serviceImpl;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,18 +36,15 @@ public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
     private final UserRepository userRepository;
+    private Set<Permission> permissions;
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
-
-
         if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
             throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
 
-        Set<Permission> permissions = new HashSet<>();
         log.info("Role Request: {}", roleRequest);
-
 
         for (String permissionName : roleRequest.getPermissionNames()) {
             Permission permission = (Permission) permissionRepository.findByName(permissionName)
@@ -55,17 +52,17 @@ public class RoleServiceImpl implements RoleService {
             permissions.add(permission);
         }
 
-        String roleUuid = UUIDGenerator.generateRandomUUID();
+        //String roleUuid = UUIDGenerator.generateRandomUUID();
 
         Role role = new Role();
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
-        role.setRoleUuid(roleUuid);
+        //role.setRoleUuid(roleUuid);  handled by db
         role.setPermissions(permissions);
-        role.setCreatedBy("System");
-        role.setDateCreated(LocalDateTime.now());
-        role.setModifiedBy("System");
-        role.setDateModified(LocalDateTime.now());
+        //role.setCreatedBy("System");
+        //role.setDateCreated(LocalDateTime.now());
+        //role.setModifiedBy("System");
+        //role.setDateModified(LocalDateTime.now());
 
         Role savedRole = roleRepository.save(role);
         log.info("Role Saved: {}", savedRole);
@@ -80,18 +77,13 @@ public class RoleServiceImpl implements RoleService {
 
     }
 
-
-
-
     @Override
     public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
         Role role = roleRepository.findByRoleUuid(roleRequest.getName())
                 .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
 
-
         log.info("Role Found: {}", role);
 
-        Set<Permission> permissions = new HashSet<>();
         log.info("Role Request: {}", roleRequest);
 
         for (String permissionName : roleRequest.getPermissionNames()) {
@@ -103,8 +95,8 @@ public class RoleServiceImpl implements RoleService {
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
-        role.setModifiedBy("System");
-        role.setDateModified(LocalDateTime.now());
+        //role.setModifiedBy("System");
+        //role.setDateModified(LocalDateTime.now());
 
         Role updatedRole = roleRepository.save(role);
         log.info("Role Updated: {}", updatedRole);
@@ -153,7 +145,7 @@ public class RoleServiceImpl implements RoleService {
 
 
 
-        @Override
+    @Override
     public ApiResponse getRoleByUuid(String roleUuid) {
 
         Role role = roleRepository.findByRoleUuid(roleUuid)
@@ -169,7 +161,6 @@ public class RoleServiceImpl implements RoleService {
 
     }
 
-
     @Override
     public ApiResponse getAllRoles(){
 
@@ -177,7 +168,11 @@ public class RoleServiceImpl implements RoleService {
         log.info("Roles Found: {}", roles);
 
         if (roles.isEmpty()){
-            throw new EntityNotFoundException("Role NoT found");
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message("Roles Retrieved Successfully")
+                    .data(roles)
+                    .build();
         }
 
         List<RoleResponse> roleResponses = roles.stream()

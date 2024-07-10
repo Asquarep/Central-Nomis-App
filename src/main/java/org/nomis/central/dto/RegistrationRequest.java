@@ -4,7 +4,7 @@ package org.nomis.central.dto;
 
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.nomis.central.entity.Organization;
+import org.nomis.central.entity.OrganisationUnit;
 
 import java.util.List;
 
@@ -36,6 +36,8 @@ public class RegistrationRequest{
     @NotEmpty(message = "organization is required")
     @NotBlank(message = "organization is required")
     private String  organizationName;
+    private Long organisationId;
+    private List<Long> organisationIds;
     private String userUuid;
 
 
