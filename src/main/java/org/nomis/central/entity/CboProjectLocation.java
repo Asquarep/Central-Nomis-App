@@ -22,7 +22,7 @@ public class CboProjectLocation {
     private Long organisationUnitId;
     @Basic
     @Column(name = "archived")
-    private Integer archived;
+    private Integer archived=0;
     @Basic
     @Column(name = "uid", insertable = false, updatable = false)
     private String uid;

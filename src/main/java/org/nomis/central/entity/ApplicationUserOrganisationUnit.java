@@ -27,8 +27,4 @@ public class ApplicationUserOrganisationUnit extends Audit {
     @ManyToOne
     @JoinColumn(name = "organisation_unit_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnit OrganisationUnitId;
-
-    @Basic
-    @Column(name = "archived")
-    private int archived;
 }

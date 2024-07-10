@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 
 @RestController
 @Slf4j
@@ -28,13 +30,13 @@ public class UserController {
 
 
     @GetMapping(BASE_VERSION + "/{userUuid}")
-    public ResponseEntity<ApiResponse> getUserByUserUuId(@PathVariable("UserUuId") String userUuId){
-        return ResponseEntity.ok(userService.findByUserUuId(userUuId));
+    public ResponseEntity<ApiResponse> getUserByUserUuId(@PathVariable UUID userUuid){
+        return ResponseEntity.ok(userService.findByUserUuId(userUuid));
     }
 
 
-    @PutMapping(BASE_VERSION + "/{userUuid}")
-    public ResponseEntity<ApiResponse> updateUser(@PathVariable("UserUuId") String userUuId,
+    @PutMapping(BASE_VERSION)
+    public ResponseEntity<ApiResponse> updateUser(UUID userUuId,
                                                   @RequestBody @Valid RegistrationRequest request) {
         ApiResponse apiResponse = userService.updateUser(userUuId, request);
         return ResponseEntity.ok(apiResponse);

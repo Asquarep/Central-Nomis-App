@@ -33,7 +33,7 @@ public class Donor extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private int archived=0;
 
 
 }

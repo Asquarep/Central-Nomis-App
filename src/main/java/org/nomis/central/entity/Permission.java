@@ -36,6 +36,6 @@ public class Permission extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private int archived=0;
 
 }
