@@ -1,4 +1,4 @@
-package org.nomis.central.utility;
+package org.nomis.central.utils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,9 @@ public class ApplicationInitializedListener {
     @EventListener
     @Async
     public void onApplicationEvent(ServletWebServerInitializedEvent event) {
-        log.info("starting nomis central app.........");
+        log.info("********************************************************");
+        log.info("starting NOMIS central app.........");
+        log.info("********************************************************");
         int port = event.getApplicationContext().getWebServer().getPort();
 
         String url = "http://localhost:" + port;

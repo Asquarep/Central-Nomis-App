@@ -18,7 +18,7 @@ public class RoleController {
     private static final String BASE_VERSION = "/api/v1/roles";
 
     @PostMapping(BASE_VERSION)
-    public ResponseEntity<ApiResponse> createPermission(@RequestBody @Valid RoleRequest roleRequest) {
+    public ResponseEntity<ApiResponse> createRole(@RequestBody @Valid RoleRequest roleRequest) {
         ApiResponse apiResponse = roleService.createRole(roleRequest);
         return ResponseEntity.ok(apiResponse);
     }

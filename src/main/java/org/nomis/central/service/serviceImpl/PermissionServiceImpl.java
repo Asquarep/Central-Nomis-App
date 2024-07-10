@@ -6,28 +6,24 @@ import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.PermissionRequest;
 import org.nomis.central.dto.PermissionResponse;
 import org.nomis.central.entity.Permission;
-import org.nomis.central.entity.User;
 import org.nomis.central.exception.*;
 import org.nomis.central.mapper.ApiMapper;
+import org.nomis.central.mapper.PermissionMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
-import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static org.nomis.central.mapper.ApiMapper.mapPermissionToResponse;
-
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PermissionServiceImpl implements PermissionService {
-
     private final PermissionRepository permissionRepository;
+    private final PermissionMapper permissionMapper;
+
 
     @Override
     public ApiResponse createPermission(PermissionRequest permissionRequest) {
@@ -37,16 +33,13 @@ public class PermissionServiceImpl implements PermissionService {
             throw new EntityAlreadyExistException("Permission with name " + permissionRequest.getName() + " already exists");
         }
 
-        String permissionUuid = UUIDGenerator.generateRandomUUID();
-
-        Permission permission = new Permission();
-        permission.setName(permissionRequest.getName());
-        permission.setDescription(permissionRequest.getDescription());
-        permission.setPermissionUuid(permissionUuid);
+        Permission permission = permissionMapper.permissionRequestToPermission(permissionRequest);
+//        permission.setName(permissionRequest.getName());
+//        permission.setDescription(permissionRequest.getDescription());
 
         Permission savedPermission = permissionRepository.save(permission);
 
-        PermissionResponse permissionResponse = mapPermissionToResponse(savedPermission);
+        PermissionResponse permissionResponse = permissionMapper.permissionToPermissionResponse(savedPermission);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.CREATED.value()))
@@ -64,14 +57,12 @@ public class PermissionServiceImpl implements PermissionService {
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
-        permission.setName(permissionRequest.getName());
-        permission.setDescription(permissionRequest.getDescription());
-
+        permission = permissionMapper.permissionRequestToPermission(permissionRequest);
 
         Permission savedPermission = permissionRepository.save(permission);
         log.info("Permission Updated: {}", savedPermission);
 
-        PermissionResponse permissionResponse = mapPermissionToResponse(savedPermission);
+        PermissionResponse permissionResponse = permissionMapper.permissionToPermissionResponse(savedPermission);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -105,7 +96,7 @@ public class PermissionServiceImpl implements PermissionService {
             throw  new EntityNotFoundException("No permissions found");
         }
         List<PermissionResponse> permissionResponses = permissions.stream()
-                .map(ApiMapper::mapPermissionToResponse)
+                .map(permission -> permissionMapper.permissionToPermissionResponse(permission))
                 .collect(Collectors.toList());
 
         return ApiResponse.builder()
@@ -124,7 +115,7 @@ public class PermissionServiceImpl implements PermissionService {
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
-        PermissionResponse permissionResponse = mapPermissionToResponse(permission);
+        PermissionResponse permissionResponse = permissionMapper.permissionToPermissionResponse(permission);
         log.info("Permission response: {}", permissionResponse);
 
         return ApiResponse.builder()

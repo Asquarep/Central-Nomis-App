@@ -15,17 +15,12 @@ import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.service.RoleService;
-import org.nomis.central.utils.UUIDGenerator;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.nomis.central.mapper.ApiMapper.mapRoleToResponse;
 
 
 @Service
@@ -37,6 +32,7 @@ public class RoleServiceImpl implements RoleService {
     private final PermissionRepository permissionRepository;
     private final UserRepository userRepository;
     private Set<Permission> permissions;
+    private final ApiMapper apiMapper;
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
@@ -52,22 +48,16 @@ public class RoleServiceImpl implements RoleService {
             permissions.add(permission);
         }
 
-        //String roleUuid = UUIDGenerator.generateRandomUUID();
 
         Role role = new Role();
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
-        //role.setRoleUuid(roleUuid);  handled by db
         role.setPermissions(permissions);
-        //role.setCreatedBy("System");
-        //role.setDateCreated(LocalDateTime.now());
-        //role.setModifiedBy("System");
-        //role.setDateModified(LocalDateTime.now());
 
         Role savedRole = roleRepository.save(role);
         log.info("Role Saved: {}", savedRole);
 
-        RoleResponse roleResponse = mapRoleToResponse(savedRole);
+        RoleResponse roleResponse = apiMapper.mapRoleToResponse(savedRole);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.CREATED.value()))
@@ -95,13 +85,11 @@ public class RoleServiceImpl implements RoleService {
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
-        //role.setModifiedBy("System");
-        //role.setDateModified(LocalDateTime.now());
 
         Role updatedRole = roleRepository.save(role);
         log.info("Role Updated: {}", updatedRole);
 
-        RoleResponse roleResponse = mapRoleToResponse(updatedRole);
+        RoleResponse roleResponse = apiMapper.mapRoleToResponse(updatedRole);
         log.info("Role Updated: {}", roleResponse);
 
         return ApiResponse.builder()
@@ -151,7 +139,7 @@ public class RoleServiceImpl implements RoleService {
         Role role = roleRepository.findByRoleUuid(roleUuid)
                 .orElseThrow(() -> new EntityNotFoundException("Role with uuid " + roleUuid + " not found"));
 
-        RoleResponse roleResponse = mapRoleToResponse(role);
+        RoleResponse roleResponse = apiMapper.mapRoleToResponse(role);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -176,7 +164,7 @@ public class RoleServiceImpl implements RoleService {
         }
 
         List<RoleResponse> roleResponses = roles.stream()
-                .map(ApiMapper::mapRoleToResponse)
+                .map(role -> apiMapper.mapRoleToResponse(role))
                 .collect(Collectors.toList());
 
         return ApiResponse.builder()
