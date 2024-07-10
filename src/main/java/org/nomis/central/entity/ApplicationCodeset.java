@@ -1,8 +1,7 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
 
 @Entity
@@ -29,8 +28,12 @@ public class ApplicationCodeset extends Audit {
     @Column(name = "code")
     private String code;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 
 }

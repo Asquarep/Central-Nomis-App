@@ -1,4 +1,4 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
@@ -8,18 +8,17 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
-
 @Data
 @EqualsAndHashCode
-public class ApplicationUserRolePK implements Serializable {
-    @Column(name = "user_id")
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long userId;
+public class RolePermissionPK implements Serializable {
     @Column(name = "role_id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long roleId;
+    @Column(name = "permission_id")
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long permissionId;
 
 
 }

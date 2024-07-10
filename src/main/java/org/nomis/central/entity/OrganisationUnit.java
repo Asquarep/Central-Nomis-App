@@ -1,18 +1,16 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
-import java.sql.Timestamp;
 import java.util.Collection;
 
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "organisation_unit", schema = "public", catalog = "nomis")
-public class OrganisationUnit extends Audit {
+public class OrganisationUnit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -31,23 +29,32 @@ public class OrganisationUnit extends Audit {
     private Long parentOrganisationUnitId;
 
     @Basic
-    @Column(name = "details")
+    @Column(name = "details", columnDefinition = "JSON")
     private Object details;
     @Basic
     @Column(name = "datim_code")
     private String datimCode;
+
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String organizationUuid;
+
     @OneToMany(mappedBy = "organisationUnitByOrganisationUnitId")
     private Collection<CboProjectLocation> cboProjectLocationsById;
     @ManyToOne
-    @JoinColumn(name = "organisation_unit_level_id", referencedColumnName = "id")
+    @JoinColumn(name = "organisation_unit_level_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnitLevel organisationUnitLevelByOrganisationUnitLevelId;
     @OneToMany(mappedBy = "organisationUnitByOrganisationUnitId")
     private Collection<OrganisationUnitHierarchy> organisationUnitHierarchiesById;
     @OneToMany(mappedBy = "organisationUnitByParentOrganisationUnitId")
     private Collection<OrganisationUnitHierarchy> organisationUnitHierarchiesById_0;
+
+    @OneToMany(mappedBy = "OrganisationUnitId")
+    private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 
 }

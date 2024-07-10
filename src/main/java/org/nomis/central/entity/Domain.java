@@ -1,16 +1,13 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
-
-
 
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "domain", schema = "public", catalog = "nomis")
+@Table(name = "domain", schema = "public")
 public class Domain extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -22,9 +19,12 @@ public class Domain extends Audit {
     @Basic
     @Column(name = "code")
     private String code;
+    @Basic
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
 
     @Basic
-    @Column(name = "uid")
-    private Object uid;
+    @Column(name = "archived")
+    private int archived;
 
 }

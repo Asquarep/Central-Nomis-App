@@ -1,9 +1,8 @@
-package org.nomis.central.entities;
+package org.nomis.central.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.nomis.central.entity.Audit;
 
 import java.util.Collection;
 
@@ -30,30 +29,31 @@ public class CboProject extends Audit {
     @Column(name = "description")
     private String description;
     @Basic
-    @Column(name = "uid")
-    private Object uid;
-    @Basic
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String uid;
+    /*@Basic
     @Column(name = "cbo_uid")
-    private Object cboUid;
+    private String cboUid;
     @Basic
     @Column(name = "donor_uid")
-    private Object donorUid;
+    private String donorUid;
     @Basic
     @Column(name = "implementer_uid")
-    private Object implementerUid;
+    private String implementerUid;*/
     @OneToMany(mappedBy = "cboProjectByCboProjectId")
     private Collection<ApplicationUserCboProject> applicationUserCboProjectsById;
     @ManyToOne
-    @JoinColumn(name = "cbo_id", referencedColumnName = "id")
+    @JoinColumn(name = "cbo_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Cbo cboByCboId;
     @ManyToOne
-    @JoinColumn(name = "donor_id", referencedColumnName = "id")
+    @JoinColumn(name = "donor_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Donor donorByDonorId;
+
     @ManyToOne
-    @JoinColumn(name = "implementer_id", referencedColumnName = "id")
+    @JoinColumn(name = "implementer_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Implementer implementerByImplementerId;
     @OneToMany(mappedBy = "cboProjectByCboProjectId")
-    private Collection<CboProjectLocation> cboProjectLocationsById;
+    private Collection<CboProjectLocation> cboProjectLocations;
 
 
 }

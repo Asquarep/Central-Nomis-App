@@ -14,32 +14,32 @@ import java.util.stream.Collectors;
 @Setter
 public class ApiMapper {
 
-    public static OrganizationResponse mapOrganizationToResponse(Organization organization) {
+    public static OrganizationResponse mapOrganizationToResponse(OrganisationUnit organization) {
         OrganizationResponse response = new OrganizationResponse();
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
-        response.setType(organization.getType());
+        //response.setType(organization.getType());
         response.setOrganizationUuid(organization.getOrganizationUuid());
 
-        List<SubOrganizationResponse> subOrganizationResponses = getSubOrganizationResponses(organization);
-        response.setSubOrganizations(subOrganizationResponses);
+        //List<SubOrganizationResponse> subOrganizationResponses = getSubOrganizationResponses(organization);
+        //response.setSubOrganizations(subOrganizationResponses);
 
         return response;
     }
 
-    private static List<SubOrganizationResponse> getSubOrganizationResponses(Organization organization) {
-        List<SubOrganizationResponse> subOrganizationResponses = new ArrayList<>();
-        for (SubOrganization subOrg : organization.getSubOrganizations()) {
-            SubOrganizationResponse subOrgResponse = new SubOrganizationResponse();
-            BeanUtils.copyProperties(subOrg, subOrgResponse);
-            /*subOrgResponse.setName(subOrg.getName());
-            subOrgResponse.setDescription(subOrg.getDescription());
-            subOrgResponse.setSubOrganizationUuid(subOrg.getSubOrganizationUuid());
-            subOrgResponse.setType(subOrg.getType());*/
-            subOrganizationResponses.add(subOrgResponse);
-        }
-        return subOrganizationResponses;
-    }
+//    private static List<SubOrganizationResponse> getSubOrganizationResponses(Organization organization) {
+//        List<SubOrganizationResponse> subOrganizationResponses = new ArrayList<>();
+//        for (SubOrganization subOrg : organization.getSubOrganizations()) {
+//            SubOrganizationResponse subOrgResponse = new SubOrganizationResponse();
+//            BeanUtils.copyProperties(subOrg, subOrgResponse);
+//            /*subOrgResponse.setName(subOrg.getName());
+//            subOrgResponse.setDescription(subOrg.getDescription());
+//            subOrgResponse.setSubOrganizationUuid(subOrg.getSubOrganizationUuid());
+//            subOrgResponse.setType(subOrg.getType());*/
+//            subOrganizationResponses.add(subOrgResponse);
+//        }
+//        return subOrganizationResponses;
+//    }
 
 
     public static PermissionResponse mapPermissionToResponse(Permission permission) {
@@ -74,11 +74,11 @@ public class ApiMapper {
     }
 
 
-    public static SimplifiedOrganizationResponse mapOrganizationToSimplifiedResponse(Organization organization) {
+    public static SimplifiedOrganizationResponse mapOrganizationToSimplifiedResponse(OrganisationUnit organization) {
         SimplifiedOrganizationResponse response = new SimplifiedOrganizationResponse();
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
-        response.setType(organization.getType());
+        //response.setType(organization.getType());
         response.setOrganizationUuid(organization.getOrganizationUuid());
         return response;
     }
@@ -111,7 +111,7 @@ public class ApiMapper {
         response.setPermissions(permissionResponses);
 
         // Map organization directly within the UserResponse mapper
-        response.setOrganization(mapOrganizationToSimplifiedResponse(user.getOrganization()));
+        //response.setOrganization(mapOrganizationToSimplifiedResponse(user.getOrganization()));
 
         return response;
     }

@@ -3,8 +3,6 @@ package org.nomis.central.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
-import org.nomis.central.entity.SubOrganization;
-
 import java.util.List;
 
 @Getter
@@ -20,5 +18,5 @@ public class OrganizationRequest {
     @NotEmpty(message = "type is required")
     @NotBlank(message = "type is required")
     private String type;
-    private List<SubOrganization> subOrganizations;
+    //private List<SubOrganization> subOrganizations;
 }

@@ -15,7 +15,7 @@ public class OrganizationResponse {
 
     private String name;
     private String description;
-    private String type;
+    //private String type;
     private String organizationUuid;
     private List<SubOrganizationResponse> subOrganizations;
 }

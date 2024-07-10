@@ -4,8 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
+import java.util.Collection;
 import java.util.Set;
 
 @Getter
@@ -13,23 +13,29 @@ import java.util.Set;
 @Entity
 @Table(name = "permission")
 public class Permission extends Audit {
-    @SequenceGenerator(
-            name = "permission_id_seq",
-            sequenceName = "permission_id_seq",
-            allocationSize = 1)
-    @GeneratedValue(
-            generator = "permission_id_seq",
-            strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
-    private Long id;
-    @Column(name = "permission_name")
-    private String name;
-    @Column(unique = true, name = "permission_uuid")
-    private String permissionUuid;
-    @Column(name = "permission_description")
+    @Column(name = "id")
+    private long id;
+    @Basic
+    @Column(name = "description")
     private String description;
+    @Basic
+    @Column(name = "name")
+    private String name;
+    @Basic
+    @Column(name = "uid", insertable = false, updatable = false)
+    private String permissionUuid;
+
+    @OneToMany(mappedBy = "permissionByPermissionId")
+    private Collection<RolePermission> rolePermissions;
+
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "permissions")
     @JsonIgnore
     private Set<Role> roles;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 }

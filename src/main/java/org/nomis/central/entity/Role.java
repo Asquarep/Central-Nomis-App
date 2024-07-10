@@ -4,26 +4,34 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.ToString;
 
-
+import java.util.Collection;
 import java.util.Set;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "role")
-public class Role extends Audit{
-    @SequenceGenerator(name = "role_id_seq", sequenceName = "role_id_seq", allocationSize = 1)
-    @GeneratedValue(generator = "role_id_seq", strategy = GenerationType.SEQUENCE)
+public class Role extends Audit {
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
-    private Long id;
-    @Column(name = "role_name")
+    @Column(name = "id")
+    private long id;
+    @Basic
+    @Column(name = "name")
     private String name;
-    @Column(name = "role_description")
+    @Basic
+    @Column(name = "description")
     private String description;
-    @Column(unique = true, name = "role_uuid")
+    @Basic
+    @Column(name = "uid", insertable = false, updatable = false)
     private String roleUuid;
+
+    @OneToMany(mappedBy = "roleByRoleId")
+    private Collection<ApplicationUserRole> applicationUserRolesById;
+
+   /* @OneToMany(mappedBy = "roleByRoleId")
+    private Collection<RolePermission> rolePermissionsById;*/
     @ManyToMany(mappedBy = "roles")
     @JsonIgnore
     private Set<User> user;
@@ -33,5 +41,9 @@ public class Role extends Audit{
             joinColumns = @JoinColumn(name = "role_id"),
             inverseJoinColumns = @JoinColumn(name = "permission_id"))
     private Set<Permission> permissions;
+
+    @Basic
+    @Column(name = "archived")
+    private int archived;
 
 }
