@@ -180,6 +180,10 @@ public class UserServiceImpl implements UserService {
         log.info("User found: {}", user);
 
         UserResponse userResponse = mapUserToResponse(user);
+        OrganisationUnit organisationUnit = organisationUnitRepository.findById(user.getCurrentOrganisationUnitId())
+                .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
+
+        userResponse.setCurrentOrganisationUnitName(organisationUnit.getName());
         log.info("User response: {}", userResponse);
 
 

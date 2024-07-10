@@ -130,6 +130,10 @@ public class User extends Audit implements UserDetails, Principal {
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic
+    @Column(name = "current_organisation_unit_id")
+    private Long currentOrganisationUnitId;
+
+    @Basic
     @Column(name = "archived")
     private int archived;
 

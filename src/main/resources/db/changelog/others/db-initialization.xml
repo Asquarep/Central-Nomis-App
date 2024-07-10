@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="2024-07-10 13:29:41">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM organisation_unit_level WHERE id=1;
+            </sqlCheck>
+        </preConditions>
+        <sqlFile dbms="postgresql"
+                 path="sql/organisation_unit_level.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="true"/>
+    </changeSet>
+
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="2024-07-10 13:40:41">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM organisation_unit WHERE id=1;
+            </sqlCheck>
+        </preConditions>
+        <sqlFile dbms="postgresql"
+                 path="sql/organisation_unit.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="true"/>
+    </changeSet>
+
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="2024-07-10 14:34:08">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM application_user WHERE user_name='guest@nomisng.org';
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            INSERT INTO application_user (id, user_name, password, first_name, last_name, other_names, email, phone_number, current_cbo_project_id, date_created, account_locked, enabled, archived, created_by, date_modified, modified_by, gender, uid, current_organisation_unit_id) VALUES (1, 'guest@nomis-central.org', '$2b$10$bcg6DbcAP9W9PbjGbJnqVebza6610MGzk81FgBpSw0y6bUAcP/RA.', 'Guest', 'Guest', 'Guest', 'guest@nomis-central.org', '08012345678', 1, '2021-12-16 12:18:39.061', false, true, 0, 'guest@nomis-central.org', '2021-12-16 12:18:39.061', 'admin@nomisng.org', NULL, '59aef8e3-a1ce-45cb-964c-bc94d1ad69a7', 1);
+            SELECT pg_catalog.setval('application_user_id_seq', 1, false);
+        </sql>
+    </changeSet>
+</databaseChangeLog>
