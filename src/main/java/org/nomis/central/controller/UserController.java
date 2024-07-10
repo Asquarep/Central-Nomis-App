@@ -7,7 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.ApiResponse;
 import org.nomis.central.dto.RegistrationRequest;
 import org.nomis.central.dto.UserResponse;
-import org.nomis.central.exception.UserNotFoundException;
+import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -52,7 +52,7 @@ public class UserController {
         try {
             UserResponse userResponse = userService.getCurrentUserDetails();
             return ResponseEntity.ok(userResponse);
-        } catch (UserNotFoundException e) {
+        } catch (EntityNotFoundException e) {
             log.error("User not found", e);
             return ResponseEntity.notFound().build();
         } catch (Exception e) {

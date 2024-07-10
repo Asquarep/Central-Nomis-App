@@ -1,16 +1,581 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<databaseChangeLog
-        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-
-    <changeSet id="1" author="my_name">
-        <createTable tableName="test_table">
-            <column name="test_id" type="int">
-                <constraints primaryKey="true"/>
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="202407090205">
+        <!--<preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="test"/>
+            </not>
+        </preConditions>-->
+        <sql>
+            CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+        </sql>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-1">
+        <createTable tableName="application_codeset">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="application_codeset2_pkey"/>
             </column>
-            <column name="test_column" type="INT"/>
+            <column name="codeset_group" type="VARCHAR"/>
+            <column name="display" type="VARCHAR"/>
+            <column name="language" type="VARCHAR"/>
+            <column name="version" type="VARCHAR"/>
+            <column name="code" type="VARCHAR"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
         </createTable>
     </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-2">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="application_codeset_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-3">
+        <createTable tableName="application_user">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="user_pkey"/>
+            </column>
+            <column name="user_name" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="password" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="first_name" type="VARCHAR(255)"/>
+            <column name="last_name" type="VARCHAR(255)"/>
+            <column name="other_names" type="VARCHAR(255)"/>
+            <column name="email" type="VARCHAR(255)"/>
+            <column name="phone_number" type="VARCHAR(255)"/>
+            <column name="current_cbo_project_id" type="BIGINT"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="account_locked" type="BOOLEAN"/>
+            <column name="enabled" type="BOOLEAN"/>
+            <column name="archived" type="INTEGER"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR(255)"/>
+            <column name="gender" type="VARCHAR(255)"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-4">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="application_user_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-5">
+        <createTable tableName="application_user_cbo_project">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="application_user_organisation_unit_pkey"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR(255)"/>
+            <column name="application_user_id" type="BIGINT"/>
+            <column name="archived" type="INTEGER"/>
+            <column name="cbo_project_id" type="BIGINT"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-6">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="application_user_cbo_project_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-7">
+        <createTable tableName="application_user_role">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="application_user_roles_pkey"/>
+            </column>
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="application_user_roles_pkey"/>
+            </column>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-8">
+        <createTable tableName="cbo">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="cbo_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR"/>
+            <column name="description" type="VARCHAR"/>
+            <column name="code" type="VARCHAR"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-9">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="cbo_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-10">
+        <createTable tableName="cbo_project">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="cbo_donor_organisation_unit_pkey"/>
+            </column>
+            <column name="cbo_id" type="BIGINT"/>
+            <column name="donor_id" type="BIGINT"/>
+            <column name="implementer_id" type="BIGINT"/>
+            <column name="archived" type="BIGINT"/>
+            <column name="description" type="VARCHAR"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="cbo_uid" type="UUID"/>
+            <column name="donor_uid" type="UUID"/>
+            <column name="implementer_uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-11">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="cbo_project_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-12">
+        <createTable tableName="cbo_project_location">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cbo_project_id" type="BIGINT"/>
+            <column name="organisation_unit_id" type="BIGINT"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="cbo_project_uid" type="UUID"/>
+            <column name="organisation_unit_uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-13">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="cbo_project_location_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-14">
+        <createTable tableName="domain">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="domain_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR"/>
+            <column name="code" type="VARCHAR">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR(255)"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-15">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="domain_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-16">
+        <createTable tableName="donor">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="donor_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR"/>
+            <column name="description" type="VARCHAR"/>
+            <column name="code" type="VARCHAR"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-17">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="donor_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-18">
+        <createTable tableName="implementer">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="ip_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR"/>
+            <column name="description" type="VARCHAR"/>
+            <column name="code" type="VARCHAR"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="mechanism" type="VARCHAR(255)"/>
+            <column name="mechanism_id" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-19">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="implementer_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-20">
+        <createTable tableName="organisation_unit">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="organisation_unit_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(1000)"/>
+            <column name="description" type="VARCHAR(1000)"/>
+            <column name="organisation_unit_level_id" type="BIGINT"/>
+            <column name="parent_organisation_unit_id" type="BIGINT"/>
+            <column name="archived" type="INTEGER"/>
+            <column name="details" type="JSONB"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="datim_code" type="VARCHAR(50)"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-21">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="organisation_unit_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-22">
+        <createTable tableName="organisation_unit_hierarchy">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="organisation_unit_hierarchy_pkey"/>
+            </column>
+            <column name="organisation_unit_id" type="BIGINT"/>
+            <column name="parent_organisation_unit_id" type="BIGINT"/>
+            <column name="organisation_unit_level_id" type="BIGINT"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="archived" type="INTEGER"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-23">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="organisation_unit_hierarchy_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-24">
+        <createTable tableName="organisation_unit_level">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="organisational_unit_level_pkey"/>
+            </column>
+            <column name="name" type="VARCHAR(100)"/>
+            <column name="description" type="VARCHAR(300)"/>
+            <column name="archived" type="INTEGER"/>
+            <column name="status" type="INTEGER"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="parent_organisation_unit_level_id" type="BIGINT"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-25">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="organisation_unit_level_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-26">
+        <createTable tableName="permission">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="priviledge_pkey"/>
+            </column>
+            <column name="description" type="VARCHAR"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR(255)"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-27">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="permission_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-28">
+        <createTable tableName="role">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="role_pkey"/>
+            </column>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="name" type="VARCHAR"/>
+            <column name="created_by" type="VARCHAR"/>
+            <column name="modified_by" type="VARCHAR"/>
+            <column name="description" type="VARCHAR"/>
+            <column name="archived" type="INTEGER"/>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-29">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="role_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-30">
+        <createTable tableName="role_permission">
+            <column name="role_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="role_permissions_pkey"/>
+            </column>
+            <column name="permission_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="role_permissions_pkey"/>
+            </column>
+            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-31">
+        <createIndex indexName="idx_application_codeset_codeset_group" tableName="application_codeset">
+            <column name="codeset_group"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-32">
+        <addUniqueConstraint columnNames="uid" constraintName="application_codeset_unique_uid_constraint" tableName="application_codeset"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-33">
+        <addUniqueConstraint columnNames="user_name, email, archived" constraintName="application_user_username_unique_constraint" tableName="application_user"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-34">
+        <createIndex indexName="idx_cbo_name" tableName="cbo">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-35">
+        <createIndex indexName="idx_cbo_uid" tableName="cbo">
+            <column defaultValueComputed="uuid_generate_v4()" name="uid"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-36">
+        <addUniqueConstraint columnNames="name, code" constraintName="cbo_name_unique_constraint" tableName="cbo"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-37">
+        <createIndex indexName="idx_cbo_project_cbo_id" tableName="cbo_project">
+            <column name="cbo_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-38">
+        <createIndex indexName="idx_cbo_project_donor_id" tableName="cbo_project">
+            <column name="donor_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-39">
+        <createIndex indexName="idx_cbo_project_implementer_id" tableName="cbo_project">
+            <column name="implementer_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-40">
+        <addUniqueConstraint columnNames="description" constraintName="cbo_project_description_unique_constraint" tableName="cbo_project"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-41">
+        <addUniqueConstraint columnNames="uid" constraintName="cbo_project_unique_uid_constraint" tableName="cbo_project"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-42">
+        <createIndex indexName="idx_cbo_project_location_org_id" tableName="cbo_project_location">
+            <column name="organisation_unit_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-43">
+        <createIndex indexName="idx_cbo_project_location_project_id" tableName="cbo_project_location">
+            <column name="cbo_project_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-44">
+        <addUniqueConstraint columnNames="uid" constraintName="cbo_project_location_unique_uid_constraint" tableName="cbo_project_location"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-45">
+        <addUniqueConstraint columnNames="name" constraintName="domain_name_unique_constraint" tableName="domain"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-46">
+        <addUniqueConstraint columnNames="code" constraintName="unique_uuid" tableName="domain"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-47">
+        <addUniqueConstraint columnNames="name, code" constraintName="donor_name_unique_constraint" tableName="donor"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-48">
+        <addUniqueConstraint columnNames="name, code" constraintName="implementer_name_unique_constraint" tableName="implementer"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-49">
+        <createIndex indexName="idx_organisation_unit_archived" tableName="organisation_unit">
+            <column name="archived"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-50">
+        <createIndex indexName="idx_organisation_unit_datim_code" tableName="organisation_unit">
+            <column name="datim_code"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-51">
+        <createIndex indexName="idx_organisation_unit_level_id" tableName="organisation_unit">
+            <column name="organisation_unit_level_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-52">
+        <createIndex indexName="idx_organisation_unit_name" tableName="organisation_unit">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-53">
+        <createIndex indexName="idx_organisation_unit_parent_id" tableName="organisation_unit">
+            <column name="parent_organisation_unit_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-54">
+        <createIndex indexName="idx_organisation_unit_uid" tableName="organisation_unit">
+            <column defaultValueComputed="uuid_generate_v4()" name="uid"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-55">
+        <addUniqueConstraint columnNames="name" constraintName="org_unit_level_name_unique_constraint" tableName="organisation_unit_level"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-56">
+        <addUniqueConstraint columnNames="name" constraintName="unique_name" tableName="permission"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-57">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="application_codeset_standard_codeset_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-58">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="application_user_role_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-59">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="drug_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-60">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="encounter_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-61">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="flag_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-62">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="form_data_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-63">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="form_flag_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-64">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="form_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-65">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="hibernate_sequence" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-66">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="household_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-67">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="household_member_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-68">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="household_migration_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-69">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="household_unique_id_cbo_project_history_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-70">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="item_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-71">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="member_flag_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-72">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="menu_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-73">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="ovc_service_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-74">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="regimen_drug_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-75">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="regimen_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-76">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="regimen_type_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-77">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="report_info_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-78">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="role_permission_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-79">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="school_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-80">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="standard_codeset_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-81">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="standard_codeset_source_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-82">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="1" maxValue="9223372036854775807" minValue="1" sequenceName="visit_id_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-83">
+        <addForeignKeyConstraint baseColumnNames="application_user_id" baseTableName="application_user_cbo_project" constraintName="application_user_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="application_user" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-84">
+        <addForeignKeyConstraint baseColumnNames="cbo_id" baseTableName="cbo_project" constraintName="cbo_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="cbo" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-85">
+        <addForeignKeyConstraint baseColumnNames="cbo_project_id" baseTableName="application_user_cbo_project" constraintName="cbo_project_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="cbo_project" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-86">
+        <addForeignKeyConstraint baseColumnNames="cbo_project_id" baseTableName="cbo_project_location" constraintName="cbo_project_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="cbo_project" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-87">
+        <addForeignKeyConstraint baseColumnNames="donor_id" baseTableName="cbo_project" constraintName="donor_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="donor" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-88">
+        <addForeignKeyConstraint baseColumnNames="implementer_id" baseTableName="cbo_project" constraintName="ip_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="implementer" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-89">
+        <addForeignKeyConstraint baseColumnNames="organisation_unit_id" baseTableName="cbo_project_location" constraintName="organisation_unit_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organisation_unit" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-90">
+        <addForeignKeyConstraint baseColumnNames="organisation_unit_id" baseTableName="organisation_unit_hierarchy" constraintName="organisation_unit_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organisation_unit" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-91">
+        <addForeignKeyConstraint baseColumnNames="organisation_unit_level_id" baseTableName="organisation_unit" constraintName="organisation_unit_level_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organisation_unit_level" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-92">
+        <addForeignKeyConstraint baseColumnNames="parent_organisation_unit_level_id" baseTableName="organisation_unit_level" constraintName="organisation_unit_level_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organisation_unit_level" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-93">
+        <addForeignKeyConstraint baseColumnNames="parent_organisation_unit_id" baseTableName="organisation_unit_hierarchy" constraintName="parent_organisation_unit_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="organisation_unit" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-94">
+        <addForeignKeyConstraint baseColumnNames="permission_id" baseTableName="role_permission" constraintName="permission_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="permission" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-95">
+        <addForeignKeyConstraint baseColumnNames="role_id" baseTableName="application_user_role" constraintName="role_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="role" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-96">
+        <addForeignKeyConstraint baseColumnNames="role_id" baseTableName="role_permission" constraintName="role_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="role" validate="true"/>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="1720532663495-97">
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="application_user_role" constraintName="user_id_fk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="id" referencedTableName="application_user" validate="true"/>
+    </changeSet>
 
+    <changeSet failOnError="true" author="ilozue.chukwuemeka" id="2024-07-10 09:18:42" >
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="application_user_organisation_unit"/>
+            </not>
+        </preConditions>
+        <sql>
+            CREATE TABLE application_user_organisation_unit
+            (
+                id bigserial NOT NULL,
+                user_id bigint NOT NULL,
+                organisation_unit_id bigint NOT NULL,
+                created_by character varying NOT NULL,
+                date_created timestamp without time zone NOT NULL,
+                modified_by character varying,
+                date_modified timestamp without time zone,
+                PRIMARY KEY (id),
+                CONSTRAINT application_user_id_fk FOREIGN KEY (user_id)
+                    REFERENCES application_user (id) MATCH SIMPLE
+                    ON UPDATE NO ACTION
+                    ON DELETE CASCADE
+                    NOT VALID,
+                CONSTRAINT organisation_unit_id_fk FOREIGN KEY (organisation_unit_id)
+                    REFERENCES organisation_unit (id) MATCH SIMPLE
+                    ON UPDATE NO ACTION
+                    ON DELETE CASCADE
+                    NOT VALID
+            );
+        </sql>
+    </changeSet>
 </databaseChangeLog>

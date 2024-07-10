@@ -15,7 +15,7 @@ public interface UserService {
 
     AuthenticationResponse authenticate(UserRequest request);
 
-    void activateAccount(String token);
+    void activateAccount(String token) throws MessagingException;
 
     ApiResponse findByUserUuId(String userUuId);
 

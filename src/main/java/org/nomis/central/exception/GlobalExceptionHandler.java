@@ -104,17 +104,8 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(OrganizationNotFoundException.class)
-    public ResponseEntity<ExceptionResponse> handleOrganizationNotFoundException(OrganizationNotFoundException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-    @ExceptionHandler(OrganizationAlreadyExistException.class)
-    public ResponseEntity<ExceptionResponse> handleOrganizationAlreadyExistException(OrganizationAlreadyExistException ex){
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ExceptionResponse> handleEntityNotFoundException(EntityNotFoundException ex){
         return ResponseEntity
                 .status(NOT_FOUND)
                 .body(ExceptionResponse.builder()
@@ -123,8 +114,8 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(PermissionAlreadyExistException.class)
-    public ResponseEntity<ExceptionResponse> handlePermissionAlreadyExistException(PermissionAlreadyExistException ex){
+    @ExceptionHandler(EntityAlreadyExistException.class)
+    public ResponseEntity<ExceptionResponse> handleEntityAlreadyExistException(EntityAlreadyExistException ex){
         return ResponseEntity
                 .status(NOT_FOUND)
                 .body(ExceptionResponse.builder()
@@ -133,73 +124,6 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(PermissionNotFoundException.class)
-    public ResponseEntity<ExceptionResponse> handlePermissionNotFoundException(PermissionNotFoundException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-
-    @ExceptionHandler(RoleNotFoundException.class)
-    public ResponseEntity<ExceptionResponse> handleRoleNotFoundException(RoleNotFoundException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-
-    @ExceptionHandler(RoleAlreadyExistException.class)
-    public ResponseEntity<ExceptionResponse> handleRoleAlreadyExistException(RoleAlreadyExistException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ExceptionResponse> handleUserNotFoundException(UserNotFoundException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-
-    @ExceptionHandler(UserAlreadyExistException.class)
-    public ResponseEntity<ExceptionResponse> handleUserAlreadyExistException(UserAlreadyExistException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-    @ExceptionHandler(TokenHasExpiredException.class)
-    public ResponseEntity<ExceptionResponse> handleTokenHasExpiredException(TokenHasExpiredException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
-
-
-    @ExceptionHandler(TokenNotFoundException.class)
-    public ResponseEntity<ExceptionResponse> handleTokenNotFoundException(TokenNotFoundException ex){
-        return ResponseEntity
-                .status(NOT_FOUND)
-                .body(ExceptionResponse.builder()
-                        .error(ex.getMessage())
-                        .build());
-    }
 
 
     @ExceptionHandler(MailNotSentException.class)

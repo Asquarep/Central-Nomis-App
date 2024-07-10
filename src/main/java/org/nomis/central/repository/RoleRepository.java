@@ -15,4 +15,7 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     @Query(value = "SELECT * FROM role WHERE role_name in (?1) AND archived=0", nativeQuery = true)
     List<Role> findAllInRolesNames(Set<String> names);
+
+
+
 }
