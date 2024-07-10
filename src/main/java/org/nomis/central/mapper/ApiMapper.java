@@ -3,6 +3,8 @@ package org.nomis.central.mapper;
 import lombok.*;
 import org.nomis.central.dto.*;
 import org.nomis.central.entity.*;
+import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.repository.OrganisationUnitRepository;
 import org.springframework.beans.BeanUtils;
 
 import java.util.ArrayList;
@@ -12,7 +14,9 @@ import java.util.stream.Collectors;
 
 @Getter
 @Setter
+@RequiredArgsConstructor
 public class ApiMapper {
+    private final OrganisationUnitRepository organisationUnitRepository;
 
     public static OrganizationResponse mapOrganizationToResponse(OrganisationUnit organization) {
         OrganizationResponse response = new OrganizationResponse();
@@ -94,6 +98,7 @@ public class ApiMapper {
         response.setPhoneNumber(user.getPhoneNumber());
         response.setUserUuid(user.getUserUuid());
         response.setEnabled(user.isEnabled());
+        response.setCurrentOrganisationUnitId(user.getCurrentOrganisationUnitId());
 
 
         // Map roles using inline lambda expression
@@ -109,6 +114,7 @@ public class ApiMapper {
                 .map(ApiMapper::mapSimplePermissionToResponse)
                 .collect(Collectors.toList());
         response.setPermissions(permissionResponses);
+
 
         // Map organization directly within the UserResponse mapper
         //response.setOrganization(mapOrganizationToSimplifiedResponse(user.getOrganization()));
