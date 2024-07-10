@@ -21,9 +21,7 @@ public class RolePermission {
     @Basic
     @Column(name = "uid", insertable = false, updatable = false)
     private String uid;
-    /*@ManyToOne
-    @JoinColumn(name = "role_id", referencedColumnName = "id", nullable = false)
-    private Role roleByRoleId;*/
+
     @ManyToOne
     @JoinColumn(name = "permission_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Permission permissionByPermissionId;

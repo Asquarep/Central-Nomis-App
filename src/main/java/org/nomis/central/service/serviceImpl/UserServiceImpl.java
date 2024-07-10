@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.nomis.central.mapper.ApiMapper.mapUserToResponse;
@@ -131,7 +132,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ApiResponse updateUser(String userUuId, RegistrationRequest request) {
+    public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
 
@@ -172,7 +173,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ApiResponse findByUserUuId(String userUuId) {
+    public ApiResponse findByUserUuId(UUID userUuId) {
 
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));

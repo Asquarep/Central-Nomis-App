@@ -34,6 +34,6 @@ public class OrganisationUnitHierarchy {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private int archived=0;
 
 }
