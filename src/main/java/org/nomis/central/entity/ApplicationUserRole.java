@@ -6,10 +6,10 @@ import lombok.EqualsAndHashCode;
 
 @Entity
 @Data
-@EqualsAndHashCode(callSuper = false)
-@Table(name = "application_user_role", schema = "public")
+@EqualsAndHashCode
+@Table(name = "application_user_role", schema = "public", catalog = "nomis")
 @IdClass(ApplicationUserRolePK.class)
-public class ApplicationUserRole extends Audit {
+public class ApplicationUserRole {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "user_id")
@@ -27,5 +27,6 @@ public class ApplicationUserRole extends Audit {
     @ManyToOne
     @JoinColumn(name = "role_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Role roleByRoleId;
+
 
 }

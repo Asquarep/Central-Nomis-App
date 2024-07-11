@@ -8,9 +8,9 @@ import java.util.Collection;
 
 @Entity
 @Data
-@EqualsAndHashCode
-@Table(name = "cbo_project", schema = "public")
-public class CboProject {
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "cbo_project", schema = "public", catalog = "nomis")
+public class CboProject extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -24,9 +24,7 @@ public class CboProject {
     @Basic
     @Column(name = "implementer_id")
     private Long implementerId;
-    @Basic
-    @Column(name = "archived")
-    private Long archived;
+
     @Basic
     @Column(name = "description")
     private String description;
@@ -56,5 +54,6 @@ public class CboProject {
     private Implementer implementerByImplementerId;
     @OneToMany(mappedBy = "cboProjectByCboProjectId")
     private Collection<CboProjectLocation> cboProjectLocations;
+
 
 }

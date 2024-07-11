@@ -9,7 +9,7 @@ import java.util.Collection;
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "organisation_unit_level", schema = "public")
+@Table(name = "organisation_unit_level", schema = "public", catalog = "nomis")
 public class OrganisationUnitLevel extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -21,7 +21,6 @@ public class OrganisationUnitLevel extends Audit {
     @Basic
     @Column(name = "description")
     private String description;
-
     @Basic
     @Column(name = "status")
     private Integer status;

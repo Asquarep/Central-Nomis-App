@@ -22,4 +22,5 @@ public class ApplicationUserRolePK implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long roleId;
 
+
 }
