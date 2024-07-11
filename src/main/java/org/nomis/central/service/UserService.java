@@ -6,6 +6,7 @@ import org.nomis.central.entity.User;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public interface UserService {
@@ -17,10 +18,10 @@ public interface UserService {
 
     void activateAccount(String token) throws MessagingException;
 
-    ApiResponse findByUserUuId(String userUuId);
+    ApiResponse findByUserUuId(UUID userUuId);
 
 
-    ApiResponse updateUser(String userUuId, RegistrationRequest request);
+    ApiResponse updateUser(UUID userUuId, RegistrationRequest request);
 
     ApiResponse getAllUsers();
 

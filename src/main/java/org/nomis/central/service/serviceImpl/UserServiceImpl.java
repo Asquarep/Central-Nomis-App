@@ -32,9 +32,8 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
-
-import static org.nomis.central.mapper.ApiMapper.mapUserToResponse;
 
 
 @Service
@@ -51,6 +50,7 @@ public class UserServiceImpl implements UserService {
     private final TokenRepository tokenRepository;
     private final EmailServiceImpl emailService;
     private final TokenGenerator tokenGenerator;
+    private final ApiMapper apiMapper;
 
 
     @Override
@@ -103,7 +103,7 @@ public class UserServiceImpl implements UserService {
         User saveUser = userRepository.save(user);
         log.info("User saved: {}", saveUser);
 
-        UserResponse userResponse = mapUserToResponse(saveUser);
+        UserResponse userResponse = apiMapper.mapUserToResponse(saveUser);
 
 
         // TODO sendValidationEmail(user);
@@ -126,12 +126,12 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
 
-        return mapUserToResponse(user);
+        return apiMapper.mapUserToResponse(user);
     }
 
 
     @Override
-    public ApiResponse updateUser(String userUuId, RegistrationRequest request) {
+    public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
 
@@ -153,13 +153,11 @@ public class UserServiceImpl implements UserService {
         organisationUnitRepository.findByName(request.getOrganizationName())
                 .orElseThrow(() -> new EntityNotFoundException("Organization not found: " + request.getOrganizationName()));
 
-        //TODO: set cbo
-        //user.setOrganization(organization);
 
         User save = userRepository.save(user);
         log.info("User updated: {}", save);
 
-        UserResponse userResponse = mapUserToResponse(user);
+        UserResponse userResponse = apiMapper.mapUserToResponse(user);
 
         // Assuming ApiResponse is a class used to structure the response
         return ApiResponse.builder()
@@ -172,13 +170,13 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ApiResponse findByUserUuId(String userUuId) {
+    public ApiResponse findByUserUuId(UUID userUuId) {
 
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
         log.info("User found: {}", user);
 
-        UserResponse userResponse = mapUserToResponse(user);
+        UserResponse userResponse = apiMapper.mapUserToResponse(user);
         log.info("User response: {}", userResponse);
 
 
@@ -202,7 +200,7 @@ public class UserServiceImpl implements UserService {
             throw  new EntityNotFoundException("No users found");
         }
         List<UserResponse> userResponses = users.stream()
-                .map(ApiMapper::mapUserToResponse)
+                .map(user -> apiMapper.mapUserToResponse(user))
                 .collect(Collectors.toList());
 
         log.info("Users response: {}", userResponses);

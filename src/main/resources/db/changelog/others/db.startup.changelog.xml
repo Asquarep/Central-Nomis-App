@@ -58,6 +58,7 @@
             <column name="modified_by" type="VARCHAR(255)"/>
             <column name="gender" type="VARCHAR(255)"/>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="current_organisation_unit_id" type="BIGINT"/>
         </createTable>
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-4">
@@ -94,6 +95,10 @@
                 <constraints nullable="false" primaryKey="true" primaryKeyName="application_user_roles_pkey"/>
             </column>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="created_by" type="VARCHAR(255)"/>
+            <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="modified_by" type="VARCHAR(255)"/>
         </createTable>
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-8">

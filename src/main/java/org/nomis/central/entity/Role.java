@@ -12,7 +12,7 @@ import java.util.Set;
 @Setter
 @Entity
 @Table(name = "role")
-public class Role extends Audit {
+public class Role {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -30,8 +30,6 @@ public class Role extends Audit {
     @OneToMany(mappedBy = "roleByRoleId")
     private Collection<ApplicationUserRole> applicationUserRolesById;
 
-   /* @OneToMany(mappedBy = "roleByRoleId")
-    private Collection<RolePermission> rolePermissionsById;*/
     @ManyToMany(mappedBy = "roles")
     @JsonIgnore
     private Set<User> user;
@@ -44,6 +42,6 @@ public class Role extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private int archived=0;
 
 }

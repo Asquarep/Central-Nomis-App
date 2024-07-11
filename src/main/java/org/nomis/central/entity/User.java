@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.security.Principal;
 import java.util.Collection;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Entity
@@ -59,21 +60,22 @@ public class User extends Audit implements UserDetails, Principal {
     private String gender;
     @Basic
     @Column(name = "uid", insertable = false, updatable = false)
-    private String userUuid;
+    private UUID userUuid;
 
     @OneToMany(mappedBy = "applicationUserByApplicationUserId")
     private Collection<ApplicationUserCboProject> applicationUserCboProjectsById;
 
-    @JoinColumns({
+
+   /* @JoinColumns({
             @JoinColumn(name = "userId", referencedColumnName = "user_id"),
             @JoinColumn(name = "roleId", referencedColumnName = "role_id")
     })
     @ManyToOne
-    private ApplicationUserRole applicationUserRole;
+    private ApplicationUserRole applicationUserRole;*/
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "user_role",
+            name = "application_user_role",
             joinColumns = @JoinColumn(name = "user_id"),
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> roles;
@@ -128,10 +130,14 @@ public class User extends Audit implements UserDetails, Principal {
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic
+    @Column(name = "current_organisation_unit_id")
+    private Long currentOrganisationUnitId;
+
+    @Basic
     @Column(name = "archived")
     private int archived;
 
+    @Transient
     private String fullName = firstName + " " + lastName;
-
 
 }
