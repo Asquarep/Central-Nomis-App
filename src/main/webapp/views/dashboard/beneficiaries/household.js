@@ -134,6 +134,7 @@ const Households = () => {
             // customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}
             // customRightButtonText={"Add User"}
             tableHeader={"Household Information"}
+            extraComponents={false}
           />
         </Box>
       </div>

@@ -53,6 +53,8 @@ import UserGroups from '../views/dashboard/app/user-group';
 import Report from '../views/dashboard/reports/report';
 import Organization from '../views/dashboard/organizations/organization';
 import NewOrganization from '../views/dashboard/organizations/new-organization';
+import Account from '../views/dashboard/accounts/account';
+import Setting from '../views/dashboard/settings/setting';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
 
 
@@ -207,12 +209,20 @@ export const DefaultRouter = [
                 element: <Report />
             },
             {
-                path: 'organizations/organization',
+                path: 'system-configuration/organizations/organization',
                 element: <Organization />
             },
             {
                 path: 'new-organization',
                 element: <NewOrganization />
+            },
+            {
+                path: 'system-configuration/account',
+                element: <Account />
+            },
+            {
+                path: 'system-configuration/setting',
+                element: <Setting />
             },
         ]
     }

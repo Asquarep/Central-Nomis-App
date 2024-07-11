@@ -117,6 +117,7 @@ const Enrollment = () => {
             columns={columns}
             data={householdList}
             tableHeader={"Vunerable enrolled"}
+            extraComponents={false}
           />
         </Box>
       </div>

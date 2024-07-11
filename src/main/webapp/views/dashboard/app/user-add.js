@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { Row, Col, Form, InputGroup } from 'react-bootstrap'
 import Card from '../../../components/Card'
-import { Button } from '@mui/material'
+import { Box, Button, Typography } from '@mui/material'
 import { FaEye } from "react-icons/fa"
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
+import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined'
 import axios from 'axios'
 import { token, url } from '../../../api'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
@@ -13,6 +14,7 @@ const UserAdd = () => {
 
    const [userData, setUserData] = useState();
    const [organisations, setOrganisations] = useState([]);
+   const [roles, setRoles] = useState([]);
 
    const handleChange = (e) => {
       console.log("is changing");
@@ -25,23 +27,37 @@ const UserAdd = () => {
    }
 
    const getOrgs = () => {
-      apiHelper.getResource(`${url}organizations`).then((response) => {
-         console.log("response", response);
+      apiHelper.getResource(`${url}organizations`)
+      .then((response) => {
+         setOrganisations(response)
+      })
+      .catch((err) => {
+         console.log(err);
       })
       // axios.get(`${url}organizations`
       // ).then((response) => {
       //    setOrganisations(response.data.data)
       // })
    }
+   const getRoles = () => {
+      apiHelper.getResource(`${url}roles`)
+      .then((response) => {
+         setRoles(response)
+      })
+      .catch((err) => {
+         console.log(err);
+      })
+   }
 
    useEffect(() => {
-      // getOrgs()
+      getOrgs()
+      getRoles()
    }, [])
 
    const handleSubmit = () => {
 
       console.log(userData);
-      axios.post(`${url}auth/register`, userData
+      axios.post(`${url}users/register`, userData
 
       ).then((response) => {
          console.log("response", response);
@@ -76,6 +92,12 @@ const UserAdd = () => {
                            <h4 className="card-title">Add New User</h4>
                            <p style={{ fontSize: "12", marginTop: '20px' }}>Enter new user details below</p>
                         </div>
+                        <Box onClick={()=> goBack()} sx={{ boxShadow: 'none', display: "flex", justifyContent: "flex-start", marginX: "10px", cursor: 'pointer' }}>
+                        <ArrowBackIosNewOutlinedIcon />
+                        <Typography fontWeight={600}>
+                            Back
+                        </Typography>
+                    </Box>
                      </Card.Header>
                      <Card.Body>
                         <div className="new-user-info">
@@ -115,22 +137,27 @@ const UserAdd = () => {
                                     <Form.Label>User Group</Form.Label>
                                     <select name='userGroup' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
                                        <option value={''}>Select USer Group</option>
-                                       <option value={'DEC'}>DEC</option>
+                                       {roles.map((each) => (
+                                          <option value={each.name}>{each.name}</option>
+                                       ))}
+                                       {/* <option value={'DEC'}>DEC</option>
                                        <option value={'USAID'}>USAID</option>
                                        <option value={'Data.Fi'}>Data.Fi</option>
                                        <option value={'Guest User'}>Guest User</option>
-                                       <option value={'Super Admin'}>Super Admin</option>
+                                       <option value={'Super Admin'}>Super Admin</option> */}
                                     </select>
                                  </Form.Group>
                                  <Form.Group className="col-sm-7 form-group">
                                     <Form.Label>Organisation</Form.Label>
                                     <select name='organization' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
                                        <option value={''}>Select Organisation</option>
-                                       <option value={'DEC'}>DEC</option>
-                                       <option value={'USAID'}>USAID</option>
+                                       {organisations.map((each) => (
+                                          <option value={each.name}>{each.name}</option>
+                                       ))}
+                                       {/* <option value={'USAID'}>USAID</option>
                                        <option value={'Data.Fi'}>Data.Fi</option>
                                        <option value={'Guest User'}>Guest User</option>
-                                       <option value={'Super Admin'}>Super Admin</option>
+                                       <option value={'Super Admin'}>Super Admin</option> */}
                                     </select>
                                  </Form.Group>
 

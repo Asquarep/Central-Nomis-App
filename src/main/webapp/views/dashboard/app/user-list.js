@@ -152,7 +152,7 @@ const UserList = () => {
          console.log(err);
       })
    }
-   console.log("fetchedUserList", fetchedUserList);
+   // console.log("fetchedUserList", fetchedUserList);
 
    const columns = useMemo(
       () => [
@@ -212,13 +212,15 @@ const UserList = () => {
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
                columns={columns}
-               data={userlist}
+               // data={userlist}
+               data={fetchedUserList}
                customRightButton={true}
                customRightButtonIcon={<AddOutlinedIcon />}
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
                customRightButtonText={'Add User'}
                tableHeader={'User Management'}
                customRightButtonCallBackFunction={(e)=>doNavigate('../system-configuration/createUser')}
+               extraComponents={false}
             />
          </Box>
       </>
