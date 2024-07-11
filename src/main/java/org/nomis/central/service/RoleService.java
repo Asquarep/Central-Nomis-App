@@ -7,7 +7,7 @@ public interface RoleService {
 
     ApiResponse createRole(RoleRequest roleRequest);
     ApiResponse updateRole(String userUuid, RoleRequest roleRequest);
-    ApiResponse getRoleByUuid(String roleUuid);
+    ApiResponse getRoleByCode(String code);
     ApiResponse getAllRoles();
     ApiResponse deleteRole(String roleName);
 }

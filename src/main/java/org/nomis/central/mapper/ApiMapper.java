@@ -38,7 +38,7 @@ public class ApiMapper {
         RoleResponse response = new RoleResponse();
         response.setName(role.getName());
         response.setDescription(role.getDescription());
-        response.setRoleUuid(role.getRoleUuid());
+        response.setCode(role.getCode());
 
         Set<PermissionResponse> permissionResponses = role.getPermissions().stream()
                 .map(permission -> permissionMapper.permissionToPermissionResponse(permission))

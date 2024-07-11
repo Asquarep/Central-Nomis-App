@@ -1,3 +1,3 @@
-INSERT INTO public.permission (id, description, name, created_by, date_created, date_modified, modified_by, archived, uid) VALUES (1, 'All Permissions', 'permission_all', 'ilozue.chukwuemeka', '2024-07-10 10:50:52.927', '2024-07-10 10:50:52.927', 'ilozue.chukwuemeka', 0, '18ba48ae-7ef5-4c33-8a8f-ec6472b11b34');
+INSERT INTO public.permission (id, description, name, created_by, date_created, date_modified, modified_by, archived, code) VALUES (1, 'All application Permissions', 'All permissions', 'ilozue.chukwuemeka', '2024-07-10 10:50:52.927', '2024-07-10 10:50:52.927', 'ilozue.chukwuemeka', 0, 'permission_all');
 
-SELECT pg_catalog.setval('permission_id_seq', (SELECT MAX(id) FROM public.permission), false);
+SELECT pg_catalog.setval('permission_id_seq', (SELECT MAX(id) + 1 FROM public.permission), true);

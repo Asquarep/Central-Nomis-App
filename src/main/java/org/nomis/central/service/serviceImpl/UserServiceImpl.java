@@ -74,8 +74,6 @@ public class UserServiceImpl implements UserService {
         OrganisationUnit organization = organisationUnitRepository.findById(request.getOrganisationId())
                 .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
-        //String userUuid = UUIDGenerator.generateRandomUUID();
-
         Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
                 .map(orgUnitId ->{
                     ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
@@ -92,7 +90,6 @@ public class UserServiceImpl implements UserService {
                 .phoneNumber(request.getPhoneNumber())
                 .email(request.getEmail())
                 .accountLocked(false)
-                //.userUuid(userUuid)
                 .enabled(false)
                 .roles(roles)// Set the roles
                 .applicationUserOrganisationUnits(appUserOrgUnits)

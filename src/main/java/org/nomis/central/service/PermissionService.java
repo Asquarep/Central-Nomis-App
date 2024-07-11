@@ -6,9 +6,8 @@ import org.nomis.central.dto.PermissionRequest;
 public interface PermissionService {
 
     ApiResponse createPermission(PermissionRequest permissionRequest);
-
-    ApiResponse updatePermission(String permissionUuid,PermissionRequest permissionRequest);
-    ApiResponse deletePermission(String permissionUuid);
+    ApiResponse updatePermission(String code,PermissionRequest permissionRequest);
+    ApiResponse deletePermission(String code);
     ApiResponse getAllPermissions();
-    ApiResponse findByPermissionUuid(String permissionUuid);
+    ApiResponse findByCode(String code);
 }

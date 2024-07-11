@@ -24,8 +24,8 @@ public class Role {
     @Column(name = "description")
     private String description;
     @Basic
-    @Column(name = "uid", insertable = false, updatable = false)
-    private String roleUuid;
+    @Column(name = "code", updatable = false)
+    private String code;
 
     @OneToMany(mappedBy = "roleByRoleId")
     private Collection<ApplicationUserRole> applicationUserRolesById;
