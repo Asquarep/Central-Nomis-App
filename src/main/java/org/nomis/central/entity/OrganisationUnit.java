@@ -49,7 +49,7 @@ public class OrganisationUnit {
     @OneToMany(mappedBy = "organisationUnitByParentOrganisationUnitId")
     private Collection<OrganisationUnitHierarchy> organisationUnitHierarchiesById_0;
 
-    @OneToMany(mappedBy = "OrganisationUnitId")
+    @OneToMany(mappedBy = "OrgUnitId")
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic

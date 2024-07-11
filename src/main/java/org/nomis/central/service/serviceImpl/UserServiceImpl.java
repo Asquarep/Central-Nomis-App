@@ -74,13 +74,6 @@ public class UserServiceImpl implements UserService {
         OrganisationUnit organization = organisationUnitRepository.findById(request.getOrganisationId())
                 .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
-        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId ->{
-                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-                    return appUserOrgUnit;
-                })
-                .collect(Collectors.toSet());
 
         var user = User.builder()
 
@@ -92,12 +85,22 @@ public class UserServiceImpl implements UserService {
                 .accountLocked(false)
                 .enabled(false)
                 .roles(roles)// Set the roles
-                .applicationUserOrganisationUnits(appUserOrgUnits)
+                //.applicationUserOrganisationUnits(appUserOrgUnits)
+                //.userName(request.getUserName())
                 //.organization(organization) // Set the organization
                 .build();
 
 
         User saveUser = userRepository.save(user);
+
+        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
+                .map(orgUnitId ->{
+                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
+                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+                    return appUserOrgUnit;
+                })
+                .collect(Collectors.toSet());
+
         log.info("User saved: {}", saveUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(saveUser);
