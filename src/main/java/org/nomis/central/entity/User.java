@@ -118,7 +118,7 @@ public class User implements UserDetails, Principal {
         return true;
     }
 
-    @OneToMany(mappedBy = "applicationUserByUserId", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "applicationUserByUserId"/*, cascade = CascadeType.PERSIST*/)
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic
