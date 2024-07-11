@@ -20,4 +20,5 @@ public class RolePermissionPK implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long permissionId;
 
+
 }

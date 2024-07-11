@@ -1,9 +1,9 @@
 spring:
     datasource:
         driver-class-name: org.postgresql.Driver
-        username: xxxxxxxxx
-        password: xxxxx
-        url: jdbc:postgresql://localhost:5432/xxxxxxxx
+        username: postgres
+        password: postgres
+        url: jdbc:postgresql://localhost:5432/nomis-central
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
@@ -26,8 +26,8 @@ spring:
     mail:
     host: smtp.gmail.com
     port: 465
-    username: xxxxxxxx
-    password: xxxxxxxx
+    username: testnomiscentral@gmail.com
+    password: tjebqxqmyffxxlfg
     properties:
         mail:
             smtp:

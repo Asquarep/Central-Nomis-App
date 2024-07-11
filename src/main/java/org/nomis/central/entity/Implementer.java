@@ -9,6 +9,7 @@ import java.util.Collection;
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
+@Table(name = "implementer", schema = "public", catalog = "nomis")
 public class Implementer extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -38,5 +39,6 @@ public class Implementer extends Audit {
     @Basic
     @Column(name = "archived")
     private int archived=0;
+
 
 }

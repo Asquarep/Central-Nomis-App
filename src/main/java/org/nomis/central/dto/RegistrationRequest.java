@@ -21,8 +21,8 @@ public class RegistrationRequest{
     @NotEmpty(message = "last name is required")
     @NotBlank(message = "last name is required")
     private String  lastName;
-    @NotEmpty(message = "password is required")
-    @NotBlank(message = "password is required")
+    @Email(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+            message = "Please provide a valid email address")
     @Size(min = 8, max = 20, message = "password must be between 8 and 20 characters")
     private String password;
     @NotEmpty(message = "email is required")
@@ -38,8 +38,6 @@ public class RegistrationRequest{
     private String  organizationName;
     private Long organisationId;
     private List<Long> organisationIds;
-    private String userUuid;
-
 
 }
 

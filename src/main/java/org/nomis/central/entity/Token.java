@@ -20,7 +20,7 @@ public class Token {
             allocationSize = 1)
     @GeneratedValue(generator = "token_id_seq", strategy = GenerationType.SEQUENCE)
     @Id
-    @Column(name = "token_id")
+    @Column(name = "id")
     private Long id;
     @Column(name = "token")
     private String token;

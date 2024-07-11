@@ -1,15 +1,13 @@
 package org.nomis.central.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 
 @Entity
-@Data
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "application_codeset", schema = "public")
-public class ApplicationCodeset  extends Audit {
+public class ApplicationCodeset extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -36,5 +34,6 @@ public class ApplicationCodeset  extends Audit {
     @Basic
     @Column(name = "archived")
     private int archived;
+
 
 }

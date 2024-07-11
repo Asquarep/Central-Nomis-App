@@ -39,4 +39,5 @@ public class CboProjectLocation {
     @JoinColumn(name = "organisation_unit_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnit organisationUnitByOrganisationUnitId;
 
+
 }

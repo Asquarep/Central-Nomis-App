@@ -47,7 +47,7 @@ public class PermissionController {
     }
 
     @GetMapping(BASE_VERSION + "/{permissionUuid}")
-    public ResponseEntity<ApiResponse> findByPermissionUuid(@PathVariable("permissionUuid") String permissionUuid) {
+    public ResponseEntity<ApiResponse> findByPermissionUuid(@Valid @PathVariable("permissionUuid") String permissionUuid) {
         ApiResponse apiResponse = permissionService.findByCode(permissionUuid);
         return ResponseEntity.ok(apiResponse);
     }
