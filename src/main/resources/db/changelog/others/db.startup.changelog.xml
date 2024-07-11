@@ -288,7 +288,7 @@
             <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="modified_by" type="VARCHAR(255)"/>
             <column name="archived" type="INTEGER"/>
-            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="code" type="VARCHAR(255)"/>
         </createTable>
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-27">
@@ -306,7 +306,7 @@
             <column name="modified_by" type="VARCHAR"/>
             <column name="description" type="VARCHAR"/>
             <column name="archived" type="INTEGER"/>
-            <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
+            <column name="code" type="VARCHAR"/>
         </createTable>
     </changeSet>
     <changeSet author="ilozue.chukwuemeka" id="1720532663495-29">
@@ -582,5 +582,12 @@
                     NOT VALID
             );
         </sql>
+    </changeSet>
+    <changeSet author="ilozue.chukwuemeka" id="2024-07-11 10:27:43">
+        <addUniqueConstraint columnNames="code" constraintName="role_uid_constraint" tableName="role"/>
+    </changeSet>
+
+    <changeSet author="ilozue.chukwuemeka" id="2024-07-11 10:30:24">
+        <addUniqueConstraint columnNames="code" constraintName="permission_uid_constraint" tableName="permission"/>
     </changeSet>
 </databaseChangeLog>

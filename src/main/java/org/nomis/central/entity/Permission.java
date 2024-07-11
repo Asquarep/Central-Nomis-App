@@ -24,8 +24,8 @@ public class Permission extends Audit {
     @Column(name = "name")
     private String name;
     @Basic
-    @Column(name = "uid", insertable = false, updatable = false)
-    private String permissionUuid;
+    @Column(name = "code", updatable = false)
+    private String code;
 
     @OneToMany(mappedBy = "permissionByPermissionId")
     private Collection<RolePermission> rolePermissions;

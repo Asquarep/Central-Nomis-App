@@ -11,6 +11,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class PermissionResponse {
     private String name;
-    private String permissionUuid;
+    private String code;
     private String description;
 }

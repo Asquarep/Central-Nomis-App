@@ -51,6 +51,7 @@ public class RoleServiceImpl implements RoleService {
 
         Role role = new Role();
         role.setName(roleRequest.getName());
+        role.setCode(roleRequest.getName().replace(" ", "_"));
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
 
@@ -69,7 +70,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
-        Role role = roleRepository.findByRoleUuid(roleRequest.getName())
+        Role role = roleRepository.findByName(roleRequest.getName())
                 .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
 
         log.info("Role Found: {}", role);
@@ -102,11 +103,11 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse deleteRole(String roleName) {
+    public ApiResponse deleteRole(String code) {
 
         // Find the role by its name
-        Role role = roleRepository.findByName(roleName)
-                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleName + " not found"));
+        Role role = roleRepository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Role with name " + code + " not found"));
 
         // Remove role from any users that have it
         for (User user : role.getUser()) {
@@ -134,10 +135,10 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse getRoleByUuid(String roleUuid) {
+    public ApiResponse getRoleByCode(String code) {
 
-        Role role = roleRepository.findByRoleUuid(roleUuid)
-                .orElseThrow(() -> new EntityNotFoundException("Role with uuid " + roleUuid + " not found"));
+        Role role = roleRepository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Role with uuid " + code + " not found"));
 
         RoleResponse roleResponse = apiMapper.mapRoleToResponse(role);
 

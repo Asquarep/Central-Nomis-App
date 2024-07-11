@@ -7,4 +7,4 @@ INSERT INTO public.organisation_unit_level (id, name, description, archived, sta
 INSERT INTO public.organisation_unit_level (id, name, description, archived, status, date_created, created_by, date_modified, modified_by, parent_organisation_unit_level_id, uid) VALUES (5, 'Facility', 'Facility level', 0, 0, NULL, NULL, NULL, NULL, NULL, '2fc2225d-edb2-404c-8c7d-639250cd48f2');
 INSERT INTO public.organisation_unit_level (id, name, description, archived, status, date_created, created_by, date_modified, modified_by, parent_organisation_unit_level_id, uid) VALUES (8, 'Community', 'Community in an Province/LGA', 0, 1, NULL, NULL, NULL, NULL, NULL, '69fb8c23-b03c-4753-829b-b59bafed6f7e');
 
-SELECT pg_catalog.setval('organisation_unit_level_id_seq', (SELECT MAX(id) FROM public.organisation_unit_level), false);
+SELECT pg_catalog.setval('organisation_unit_level_id_seq', (SELECT MAX(id) FROM public.organisation_unit_level), true);

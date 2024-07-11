@@ -25,11 +25,10 @@ public class PermissionController {
     }
 
 
-    @PutMapping(BASE_VERSION + "/{permissionUuid}")
-    public ResponseEntity<ApiResponse> updatePermission(@RequestBody @Valid @PathVariable("permissionUuid")
-                                                            String permissionUuid,
-                                                            PermissionRequest permissionRequest) {
-        ApiResponse apiResponse = permissionService.updatePermission(permissionUuid,permissionRequest);
+    @PutMapping(BASE_VERSION + "/{code}")
+    public ResponseEntity<ApiResponse> updatePermission(@PathVariable String code,
+                                                        @RequestBody @Valid PermissionRequest permissionRequest) {
+        ApiResponse apiResponse = permissionService.updatePermission(code,permissionRequest);
         return ResponseEntity.ok(apiResponse);
     }
 
@@ -49,7 +48,7 @@ public class PermissionController {
 
     @GetMapping(BASE_VERSION + "/{permissionUuid}")
     public ResponseEntity<ApiResponse> findByPermissionUuid(@PathVariable("permissionUuid") String permissionUuid) {
-        ApiResponse apiResponse = permissionService.findByPermissionUuid(permissionUuid);
+        ApiResponse apiResponse = permissionService.findByCode(permissionUuid);
         return ResponseEntity.ok(apiResponse);
     }
 
