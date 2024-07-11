@@ -105,13 +105,4 @@ public class WebMvcConfigurerImpl implements WebMvcConfigurer {
     public void configureAsyncSupport(AsyncSupportConfigurer configurer) {
         configurer.setTaskExecutor(mvcTaskExecutor());
     }
-
-    @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")
-                .allowedOrigins("*")
-                .maxAge(3600L)
-                .allowedMethods("GET","POST", "PUT", "DELETE", "OPTIONS", "HEAD");
-    }
-
 }
