@@ -53,7 +53,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ApiResponse register(RegistrationRequest request) throws MessagingException {
-
         var userOptional = userRepository.findByEmail(request.getEmail());
         log.info("User found: {}", userOptional);
 
@@ -74,7 +73,6 @@ public class UserServiceImpl implements UserService {
 
 
         var user = User.builder()
-
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -82,18 +80,17 @@ public class UserServiceImpl implements UserService {
                 .email(request.getEmail())
                 .accountLocked(false)
                 .enabled(false)
+                .currentOrganisationUnitId(request.getOrganisationId())
                 .roles(roles)// Set the roles
                 .build();
 
         User savedUser = userRepository.save(user);
-        long userId = savedUser.getId();
-
 
         Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
                 .map(orgUnitId -> {
                     ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(userId);
-                    appUserOrgUnit.setApplicationUserByUserId(savedUser);
+                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+                    appUserOrgUnit.setUserId(savedUser.getId());
                     return appUserOrgUnit;
                 })
                 .collect(Collectors.toSet());
