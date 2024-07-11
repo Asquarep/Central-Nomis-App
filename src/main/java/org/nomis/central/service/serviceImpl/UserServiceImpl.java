@@ -10,10 +10,7 @@ import org.nomis.central.emailSerivice.EmailServiceImpl;
 import org.nomis.central.entity.*;
 import org.nomis.central.exception.*;
 import org.nomis.central.mapper.ApiMapper;
-import org.nomis.central.repository.OrganisationUnitRepository;
-import org.nomis.central.repository.RoleRepository;
-import org.nomis.central.repository.TokenRepository;
-import org.nomis.central.repository.UserRepository;
+import org.nomis.central.repository.*;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
@@ -51,6 +48,7 @@ public class UserServiceImpl implements UserService {
     private final EmailServiceImpl emailService;
     private final TokenGenerator tokenGenerator;
     private final ApiMapper apiMapper;
+    private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
 
 
     @Override
@@ -85,29 +83,29 @@ public class UserServiceImpl implements UserService {
                 .accountLocked(false)
                 .enabled(false)
                 .roles(roles)// Set the roles
-                //.applicationUserOrganisationUnits(appUserOrgUnits)
-                //.userName(request.getUserName())
-                //.organization(organization) // Set the organization
                 .build();
 
+        User savedUser = userRepository.save(user);
+        long userId = savedUser.getId();
 
-        User saveUser = userRepository.save(user);
 
         Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId ->{
+                .map(orgUnitId -> {
                     ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+                    appUserOrgUnit.setOrganisationUnitId(userId);
+                    appUserOrgUnit.setApplicationUserByUserId(savedUser);
                     return appUserOrgUnit;
                 })
                 .collect(Collectors.toSet());
 
-        log.info("User saved: {}", saveUser);
+        // Save all ApplicationUserOrganisationUnits to the repository
+        List<ApplicationUserOrganisationUnit> appUserOrganisationUnits = applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+        log.info("User saved: {}", appUserOrganisationUnits);
 
-        UserResponse userResponse = apiMapper.mapUserToResponse(saveUser);
-
+        UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
         // TODO sendValidationEmail(user);
-        sendValidationEmail(saveUser);
+        sendValidationEmail(savedUser);
 
 
         return ApiResponse.builder()
@@ -116,6 +114,8 @@ public class UserServiceImpl implements UserService {
                 .data(userResponse)
                 .build();
     }
+
+
 
     @Override
     public UserResponse getCurrentUserDetails() {
@@ -138,7 +138,11 @@ public class UserServiceImpl implements UserService {
         // Update user details
         user.setFirstName(request.getFirstName());
         user.setLastName(request.getLastName());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        // Check if a new password is provided
+        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+        // No else block needed, if no password is provided, the existing one is retained
         user.setPhoneNumber(request.getPhoneNumber());
         user.setEmail(request.getEmail());
 
