@@ -42,12 +42,7 @@ public class RoleServiceImpl implements RoleService {
 
         log.info("Role Request: {}", roleRequest);
 
-        for (String permissionName : roleRequest.getPermissionNames()) {
-            Permission permission = (Permission) permissionRepository.findByName(permissionName)
-                    .orElseThrow(() -> new EntityNotFoundException("Permission with name " + permissionName + " not found"));
-            permissions.add(permission);
-        }
-
+        validatePermissions(roleRequest);
 
         Role role = new Role();
         role.setName(roleRequest.getName());
@@ -77,11 +72,7 @@ public class RoleServiceImpl implements RoleService {
 
         log.info("Role Request: {}", roleRequest);
 
-        for (String permissionName : roleRequest.getPermissionNames()) {
-            Permission permission = (Permission) permissionRepository.findByName(permissionName)
-                    .orElseThrow(() -> new EntityNotFoundException("Permission with name " + permissionName + " not found"));
-            permissions.add(permission);
-        }
+        validatePermissions(roleRequest);
 
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
@@ -99,6 +90,15 @@ public class RoleServiceImpl implements RoleService {
                 .data(roleResponse)
                 .build();
 
+    }
+
+    private Set<Permission> validatePermissions(RoleRequest roleRequest) {
+        for (String code : roleRequest.getPermissions()) {
+            Permission permission = permissionRepository.findByCode(code)
+                    .orElseThrow(() -> new EntityNotFoundException("Permission with code " + code + " not found"));
+            permissions.add(permission);
+        }
+        return permissions;
     }
 
 

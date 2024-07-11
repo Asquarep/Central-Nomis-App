@@ -13,5 +13,5 @@ import java.util.Set;
 public class RoleRequest {
     private String name;
     private String description;
-    private Set<String> permissionNames;
+    private Set<String> permissions;
 }
