@@ -1,0 +1,1 @@
+INSERT INTO public.role_permission (role_id, permission_id, uid) VALUES (1, 1, 'e5da3de7-416e-4ee4-8d7e-0eb12cb42d40');
