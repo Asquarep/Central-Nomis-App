@@ -7,7 +7,6 @@ import org.nomis.central.dto.PermissionRequest;
 import org.nomis.central.dto.PermissionResponse;
 import org.nomis.central.entity.Permission;
 import org.nomis.central.exception.*;
-import org.nomis.central.mapper.ApiMapper;
 import org.nomis.central.mapper.PermissionMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
@@ -34,8 +33,8 @@ public class PermissionServiceImpl implements PermissionService {
         }
 
         Permission permission = permissionMapper.permissionRequestToPermission(permissionRequest);
-//        permission.setName(permissionRequest.getName());
-//        permission.setDescription(permissionRequest.getDescription());
+
+        permission.setCode(permission.getName().replace(" ", "_"));
 
         Permission savedPermission = permissionRepository.save(permission);
 
@@ -51,9 +50,9 @@ public class PermissionServiceImpl implements PermissionService {
 
 
     @Override
-    public ApiResponse updatePermission(String permissionUuid, PermissionRequest permissionRequest) {
+    public ApiResponse updatePermission(String code, PermissionRequest permissionRequest) {
 
-        Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
+        Permission permission = permissionRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
@@ -73,9 +72,9 @@ public class PermissionServiceImpl implements PermissionService {
 
 
     @Override
-    public ApiResponse deletePermission(String permissionUuid) {
+    public ApiResponse deletePermission(String code) {
 
-        Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
+        Permission permission = permissionRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 
@@ -109,9 +108,9 @@ public class PermissionServiceImpl implements PermissionService {
 
 
     @Override
-    public ApiResponse findByPermissionUuid(String permissionUuid) {
+    public ApiResponse findByCode(String code) {
 
-        Permission permission = permissionRepository.findByPermissionUuid(permissionUuid)
+        Permission permission = permissionRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
         log.info("Permission found: {}", permission);
 

@@ -34,11 +34,8 @@ public class SecurityConfig {
     private final CorsConfigurationSourceImpl corsConfigurationSource;
 
     private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
-             "/v3/api-docs/**", "/index.html", "/", "/static/**",
-            "/api/v1/roles/**", "/api/v1/authenticate", "/auth/**", "/api/v1/authenticate",
-            "/api/v1/organizations/**",
-            "/api/v1/users/**",
-            "/api/v1/permissions/**"
+             "/v3/api-docs/**", "/index.html", "/", "/static/**", "/public/**",
+            "/api/v1/authenticate"
     };
 
 
@@ -63,7 +60,7 @@ public class SecurityConfig {
 
     }
 
-    //configure CORS to override the default Spring Security CORS handling
+    /*//configure CORS to override the default Spring Security CORS handling
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
@@ -73,7 +70,7 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
-    }
+    }*/
 
     @Bean
     public CsrfTokenRepository csrfTokenRepository() {

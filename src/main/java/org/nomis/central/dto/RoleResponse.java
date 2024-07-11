@@ -15,6 +15,6 @@ public class RoleResponse {
 
     private String name;
     private String description;
-    private String roleUuid;
+    private String code;
     private Set<PermissionResponse> permissions;
 }
