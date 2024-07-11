@@ -93,6 +93,7 @@ public class UserServiceImpl implements UserService {
                 .enabled(false)
                 .roles(roles)// Set the roles
                 .applicationUserOrganisationUnits(appUserOrgUnits)
+                //.userName(request.getUserName())
                 //.organization(organization) // Set the organization
                 .build();
 
