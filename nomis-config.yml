@@ -1,9 +1,9 @@
 spring:
     datasource:
         driver-class-name: org.postgresql.Driver
-        username: postgres
-        password: emeka
-        url: jdbc:postgresql://localhost:5432/nomis-test
+        username: xxxxxxxxx
+        password: xxxxx
+        url: jdbc:postgresql://localhost:5432/xxxxxxxx
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
@@ -44,6 +44,7 @@ application:
         jwt:
             secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
             expiration: 86400000
+    cors-url: http://localhost:3000
 server:
     port: 8080
     forward-headers-strategy: framework
@@ -51,6 +52,6 @@ springdoc:
     swagger-ui:
         path: /swagger-ui.html
         operationsSorter: method
-logging:
-    level:
-        root: debug
+#logging:
+#    level:
+#        root: debug
