@@ -106,12 +106,12 @@ public class WebMvcConfigurerImpl implements WebMvcConfigurer {
         configurer.setTaskExecutor(mvcTaskExecutor());
     }
 
-    /*@Override
+    @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
                 .allowedOrigins("*")
                 .maxAge(3600L)
                 .allowedMethods("GET","POST", "PUT", "DELETE", "OPTIONS", "HEAD");
-    }*/
+    }
 
 }

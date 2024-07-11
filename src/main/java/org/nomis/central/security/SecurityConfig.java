@@ -60,7 +60,7 @@ public class SecurityConfig {
 
     }
 
-    /*//configure CORS to override the default Spring Security CORS handling
+    //configure CORS to override the default Spring Security CORS handling
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
@@ -70,7 +70,7 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;
-    }*/
+    }
 
     @Bean
     public CsrfTokenRepository csrfTokenRepository() {
