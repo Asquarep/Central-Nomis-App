@@ -35,7 +35,7 @@ public class SecurityConfig {
 
     private static final String[] PERMIT_LIST = {"/swagger-ui.html", "/swagger-ui/**", "/swagger-ui",
              "/v3/api-docs/**", "/index.html", "/", "/static/**", "/public/**",
-            "/api/v1/authenticate"
+            "/api/v1/authenticate", "/resources/**"
     };
 
 
@@ -50,6 +50,7 @@ public class SecurityConfig {
                         ).permitAll()
                                 .anyRequest()
                                 .authenticated()
+
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
                 .authenticationProvider(authenticationProvider)
