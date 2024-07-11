@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class User extends Audit implements UserDetails, Principal {
+public class User implements UserDetails, Principal {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
@@ -64,14 +64,6 @@ public class User extends Audit implements UserDetails, Principal {
 
     @OneToMany(mappedBy = "applicationUserByApplicationUserId")
     private Collection<ApplicationUserCboProject> applicationUserCboProjectsById;
-
-
-   /* @JoinColumns({
-            @JoinColumn(name = "userId", referencedColumnName = "user_id"),
-            @JoinColumn(name = "roleId", referencedColumnName = "role_id")
-    })
-    @ManyToOne
-    private ApplicationUserRole applicationUserRole;*/
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -139,5 +131,11 @@ public class User extends Audit implements UserDetails, Principal {
 
     @Transient
     private String fullName = firstName + " " + lastName;
+
+    @PrePersist
+    @PreUpdate
+    private void updateUsername(){
+        userName = email;
+    }
 
 }
