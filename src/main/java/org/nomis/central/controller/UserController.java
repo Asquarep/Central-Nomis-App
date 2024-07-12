@@ -67,4 +67,9 @@ public class UserController {
     public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }
+
+    @DeleteMapping(BASE_VERSION + "/{userUuid}")
+    public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID userUuid) {
+        return ResponseEntity.ok( userService.deleteUser(userUuid));
+    }
 }

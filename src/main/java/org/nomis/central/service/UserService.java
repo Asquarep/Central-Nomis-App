@@ -28,5 +28,7 @@ public interface UserService {
 
     UserResponse getCurrentUserDetails();
 
+    ApiResponse deleteUser(UUID userUuId);
+
 
 }
