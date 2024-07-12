@@ -35,8 +35,8 @@ public class UserController {
     }
 
 
-    @PutMapping(BASE_VERSION)
-    public ResponseEntity<ApiResponse> updateUser(UUID userUuId,
+    @PutMapping(BASE_VERSION + "/{userUuid}")
+    public ResponseEntity<ApiResponse> updateUser(@PathVariable("userUuid") UUID userUuId,
                                                   @RequestBody @Valid RegistrationRequest request) {
         ApiResponse apiResponse = userService.updateUser(userUuId, request);
         return ResponseEntity.ok(apiResponse);

@@ -130,6 +130,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
+
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
 
