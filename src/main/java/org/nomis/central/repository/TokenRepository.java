@@ -1,6 +1,6 @@
 package org.nomis.central.repository;
 
-import org.nomis.central.entity.Token;
+import org.nomis.central.domain.entity.Token;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;

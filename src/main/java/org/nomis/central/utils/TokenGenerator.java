@@ -1,8 +1,8 @@
 package org.nomis.central.utils;
 
 import lombok.RequiredArgsConstructor;
-import org.nomis.central.entity.Token;
-import org.nomis.central.entity.User;
+import org.nomis.central.domain.entity.Token;
+import org.nomis.central.domain.entity.User;
 import org.nomis.central.repository.TokenRepository;
 import org.springframework.stereotype.Component;
 

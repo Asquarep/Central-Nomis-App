@@ -1,7 +1,7 @@
 package org.nomis.central.service;
 
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.OrganizationRequest;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.OrganizationRequest;
 
 
 public interface OrganizationService {

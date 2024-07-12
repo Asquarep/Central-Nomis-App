@@ -1,7 +1,7 @@
 package org.nomis.central.service;
 
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.PermissionRequest;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.PermissionRequest;
 
 public interface PermissionService {
 

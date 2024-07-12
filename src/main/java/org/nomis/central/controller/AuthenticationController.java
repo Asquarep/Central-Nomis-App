@@ -3,8 +3,8 @@ package org.nomis.central.controller;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.nomis.central.dto.UserRequest;
-import org.nomis.central.dto.AuthenticationResponse;
+import org.nomis.central.controller.vm.LoginVM;
+import org.nomis.central.domain.dto.AuthenticationResponse;
 import org.nomis.central.service.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,8 +17,8 @@ public class AuthenticationController {
 
 
     @PostMapping(BASE_VERSION + "/authenticate")
-    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid UserRequest request){
-        return  ResponseEntity.ok(userService.authenticate(request));
+    public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid LoginVM loginVM){
+        return  ResponseEntity.ok(userService.authenticate(loginVM));
     }
 
     @GetMapping(BASE_VERSION + "/activate-account/{token}")

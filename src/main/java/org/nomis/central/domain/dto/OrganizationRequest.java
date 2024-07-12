@@ -1,0 +1,22 @@
+package org.nomis.central.domain.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import lombok.*;
+import java.util.List;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class OrganizationRequest {
+    @NotEmpty(message = "name is required")
+    @NotBlank(message = "name is required")
+    private String name;
+    private String description;
+    @NotEmpty(message = "type is required")
+    @NotBlank(message = "type is required")
+    private String type;
+    //private List<SubOrganization> subOrganizations;
+}
