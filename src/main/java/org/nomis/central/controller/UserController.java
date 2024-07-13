@@ -35,8 +35,8 @@ public class UserController {
     }
 
 
-    @PutMapping(BASE_VERSION)
-    public ResponseEntity<ApiResponse> updateUser(UUID userUuId,
+    @PutMapping(BASE_VERSION + "/{userUuid}")
+    public ResponseEntity<ApiResponse> updateUser(@PathVariable("userUuid") UUID userUuId,
                                                   @RequestBody @Valid RegistrationRequest request) {
         ApiResponse apiResponse = userService.updateUser(userUuId, request);
         return ResponseEntity.ok(apiResponse);
@@ -66,5 +66,10 @@ public class UserController {
     @PostMapping(BASE_VERSION + "/register")
     public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
+    }
+
+    @DeleteMapping(BASE_VERSION + "/{userUuid}")
+    public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID userUuid) {
+        return ResponseEntity.ok( userService.deleteUser(userUuid));
     }
 }
