@@ -1,7 +1,6 @@
 package org.nomis.central.service.serviceImpl;
 
 import jakarta.mail.MessagingException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.dto.*;
@@ -23,6 +22,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.time.LocalDateTime;
@@ -31,7 +31,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 
 @Service
 @Slf4j
@@ -63,7 +62,7 @@ public class UserServiceImpl implements UserService {
 
         // Find the roles by their names
         Set<Role> roles = request.getRoleNames().stream()
-                .map(roleName -> roleRepository.findByName(roleName)
+                .map(roleName -> roleRepository.findByCode(roleName)
                         .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
                 .collect(Collectors.toSet());
         log.info("Roles found: {}", roles);
@@ -250,15 +249,14 @@ public class UserServiceImpl implements UserService {
     }
 
 
-
-
+    @Transactional
     @Override
     public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
 
         // Delete existing roles and ApplicationUserOrganisationUnit entries
-        applicationUserRoleRepository.deleteById(user.getId());
+        applicationUserRoleRepository.deleteApplicationUserRoleByUserId(user.getId());
 
         applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
 
@@ -273,7 +271,7 @@ public class UserServiceImpl implements UserService {
 
         // Update roles based on the provided names
         Set<Role> roles = request.getRoleNames().stream()
-                .map(roleName -> roleRepository.findByName(roleName)
+                .map(roleName -> roleRepository.findByCode(roleName)
                         .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
                 .collect(Collectors.toSet());
         user.setRoles(roles);

@@ -13,6 +13,7 @@ import java.util.List;
 @NoArgsConstructor
 public class OrganizationResponse {
 
+    private Long id;
     private String name;
     private String description;
     //private String type;

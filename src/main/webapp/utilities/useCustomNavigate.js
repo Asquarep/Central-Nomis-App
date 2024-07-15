@@ -4,9 +4,9 @@ const useCustomNavigate = (url) => {
     const navigate = useNavigate()
     const confirmAccess = true;
 
-    const customNavigate = (path) => {
+    const customNavigate = (path, stateData) => {
       if (confirmAccess) {
-        navigate(path);
+        navigate(path, {state: stateData});
       } else {
         navigate('/dashboard');
       }

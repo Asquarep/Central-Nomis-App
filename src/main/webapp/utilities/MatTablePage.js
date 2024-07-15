@@ -8,7 +8,7 @@ import {
     MaterialReactTable,
     useMaterialReactTable,
 } from 'material-react-table';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, MenuItem, Typography } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import { mkConfig, generateCsv, download } from 'export-to-csv';
@@ -70,7 +70,8 @@ const MatTable = ({ columns = [], data = [],
     showBackButton = false,
     backButtonCallBackFunction = () => { },
     tableHeader = 'Enter Table Header',
-    extraComponents = (<></>)
+    extraComponents = (<></>),
+    actionMenuItems = []
 }) => {
 
     const csvConfig = mkConfig({
@@ -175,6 +176,16 @@ const MatTable = ({ columns = [], data = [],
             </Box>
 
         ),
+        enableRowActions: true,
+        positionActionsColumn: 'last',
+        renderRowActionMenuItems: ({ row }) => (
+            actionMenuItems.map((each, index)=> (
+                <MenuItem sx={{display:'flex', alignItems:'center'}} id={`${each}: ${index}`} key={`${each}: ${index}`} onClick={() => each.handleClick(row.original)}>
+                    <span style={{marginRight:'10px'}}>{each.icon}</span>
+                    <span>{each.display}</span>
+                </MenuItem>
+            ))
+        )
     });
 
     return (

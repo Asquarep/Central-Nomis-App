@@ -21,6 +21,7 @@ public class UserResponse {
     private UUID userUuid;
     private List<String> roles;
     private List<String> permissions;
+    private List<Long> organisationIds;
     private String currentOrganisationUnitName;
     private Long currentOrganisationUnitId;
 

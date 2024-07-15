@@ -49,7 +49,7 @@ import Enrollment from '../views/dashboard/beneficiaries/enrollment';
 import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
 import UploadStatus from '../views/dashboard/data/uploadstatus';
 import UploadData from '../views/dashboard/data/uploaddata';
-import UserGroups from '../views/dashboard/app/user-group';
+import UserGroups from '../views/dashboard/app/RolesList';
 import Report from '../views/dashboard/reports/report';
 import Organization from '../views/dashboard/organizations/organization';
 import NewOrganization from '../views/dashboard/organizations/new-organization';
@@ -173,7 +173,23 @@ export const DefaultRouter = [
                 element: <UserAdd />
             },
             {
+                path: 'system-configuration/editUser',
+                element: <UserAdd />
+            },
+            {
+                path: 'system-configuration/viewUser',
+                element: <UserAdd />
+            },
+            {
                 path: 'system-configuration/createUserGroup',
+                element: <RolesAdd />
+            },
+            {
+                path: 'system-configuration/viewUserGroup',
+                element: <RolesAdd />
+            },
+            {
+                path: 'system-configuration/editUserGroup',
                 element: <RolesAdd />
             },
             {
