@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.ChangePasswordRequest;
 import org.nomis.central.domain.dto.UserResponse;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.UUID;
 
 
@@ -71,5 +73,18 @@ public class UserController {
     @DeleteMapping(BASE_VERSION + "/{userUuid}")
     public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID userUuid) {
         return ResponseEntity.ok( userService.deleteUser(userUuid));
+    }
+
+
+    @PutMapping("/activation/{userId}")
+    public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userId") UUID userId) {
+        ApiResponse apiResponse = userService.toggleUserAccountActivation(userId);
+        return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
+    }
+
+    @PatchMapping(BASE_VERSION + "/change-password")
+    public ResponseEntity<ApiResponse> changePassword(@RequestBody ChangePasswordRequest changePasswordRequest,
+                                                      Principal connectedUser) {
+        return ResponseEntity.ok(userService.changePassword(changePasswordRequest, connectedUser));
     }
 }

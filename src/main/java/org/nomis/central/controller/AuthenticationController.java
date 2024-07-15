@@ -23,7 +23,7 @@ public class AuthenticationController {
 
     @GetMapping(BASE_VERSION + "/activate-account/{token}")
     public void activateAccount(@PathVariable("token") String token) throws MessagingException {
-        userService.activateAccount(token);
+        userService.verifyAccount(token);
 
     }
 

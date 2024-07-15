@@ -8,10 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.AuthenticationResponse;
-import org.nomis.central.domain.dto.RegistrationRequest;
-import org.nomis.central.domain.dto.UserResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
@@ -36,6 +33,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -288,7 +286,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void activateAccount(String token) {
+    public void verifyAccount(String token) {
 
         Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
                 new EntityNotFoundException("Invalid Token"));
@@ -318,8 +316,54 @@ public class UserServiceImpl implements UserService {
                 (String) newToken,
                 "Account_Activation"
         );
-        }
+    }
 
+
+    @Transactional
+    public ApiResponse toggleUserAccountActivation(UUID userId) {
+
+        return userRepository.findByUserUuid(userId).map(user -> {
+            user.setArchived(user.getArchived() == 0 ? 1 : 0);
+            userRepository.save(user);
+            String message = user.getArchived() == 1 ? "account activated." : "account deactivated.";
+
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message(message)
+                    .build();
+
+        }).orElse(
+                ApiResponse.builder()
+                        .statusCode(String.valueOf(HttpStatus.NOT_FOUND.value()))
+                        .message("User not found.")
+                        .build()
+                );
+    }
+
+    @Override
+    public ApiResponse changePassword(ChangePasswordRequest request, Principal connectedUser) {
+
+        //check if the current password is correct
+        var user =(User) ( (UsernamePasswordAuthenticationToken)  connectedUser ).getPrincipal();
+
+       if(passwordEncoder.matches(request.getCurrentPassword(),user.getPassword())) {
+           throw new EntityNotFoundException("wrong password");
+       }
+        //check if the two passwords are the same
+       if(!request.getNewPassword().equals(request.getConfirmPassword())){
+           throw new EntityNotFoundException("passwords do not match");
+       }
+
+       //update password
+       user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+
+       userRepository.save(user);
+
+       return ApiResponse.builder()
+                 .statusCode(String.valueOf(HttpStatus.OK.value()))
+                 .message("Password changed successfully")
+                 .build();
+    }
 
 
 }

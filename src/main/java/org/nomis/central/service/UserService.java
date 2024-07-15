@@ -5,9 +5,11 @@ import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.AuthenticationResponse;
+import org.nomis.central.domain.dto.ChangePasswordRequest;
 import org.nomis.central.domain.dto.UserResponse;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.util.UUID;
 
 @Service
@@ -18,7 +20,7 @@ public interface UserService {
 
     AuthenticationResponse authenticate(LoginVM loginVM);
 
-    void activateAccount(String token) throws MessagingException;
+    void verifyAccount(String token) throws MessagingException;
 
     ApiResponse findByUserUuId(UUID userUuId);
 
@@ -32,5 +34,8 @@ public interface UserService {
 
     ApiResponse deleteUser(UUID userUuId);
 
+    ApiResponse toggleUserAccountActivation(UUID userId);
 
+
+    ApiResponse changePassword(ChangePasswordRequest changePasswordRequest, Principal principal);
 }
