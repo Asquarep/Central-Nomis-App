@@ -18,6 +18,7 @@ import org.nomis.central.service.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,13 +37,16 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
-        if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
+
+        Optional<Role> roleByName = roleRepository.findByName(roleRequest.getName());
+        log.info("Role Found: {}", roleByName);
+
+        if (roleByName.isPresent()) {
             throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
 
-        log.info("Role Request: {}", roleRequest);
-
         validatePermissions(roleRequest);
+
 
         Role role = new Role();
         role.setName(roleRequest.getName());

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
-public class TokenGenerator {
+public class   TokenGenerator {
 
     private final TokenRepository tokenRepository;
 

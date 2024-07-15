@@ -77,7 +77,11 @@ public class ApiMapper {
                 .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
 
         response.setCurrentOrganisationUnitName(organisationUnit.getName());
+        response.setUserUuid(user.getUserUuid());
         BeanUtils.copyProperties(user, response);
+
+        
+
 
         // Map roles using inline lambda expression
         List<String> roleResponses = user.getRoles().stream()

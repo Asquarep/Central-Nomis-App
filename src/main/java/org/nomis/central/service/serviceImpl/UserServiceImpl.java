@@ -137,6 +137,8 @@ public class UserServiceImpl implements UserService {
     public ApiResponse deleteUser(UUID userUuId) {
         User user = checkUserInfoByUuid(userUuId);
 
+        tokenRepository.deleteByUserId(user.getId());
+
         // Delete ApplicationUserOrganisationUnit entries related to the user
         applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
 
