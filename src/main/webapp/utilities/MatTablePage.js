@@ -13,7 +13,7 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import { mkConfig, generateCsv, download } from 'export-to-csv';
 import { Card, Col, Row } from 'react-bootstrap';
-import Filter from './FilterBar';
+
 //nested data is ok, see accessorKeys in ColumnDef below
 // const data = [
 //   {
@@ -70,7 +70,7 @@ const MatTable = ({ columns = [], data = [],
     showBackButton = false,
     backButtonCallBackFunction = () => { },
     tableHeader = 'Enter Table Header',
-    extraComponents = (<><Filter /></>)
+    extraComponents = (<></>)
 }) => {
 
     const csvConfig = mkConfig({

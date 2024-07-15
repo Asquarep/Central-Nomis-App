@@ -151,7 +151,6 @@ const UserGroups = () => {
                customRightButtonText={'New Group'}
                tableHeader={'User Groups'}
                customRightButtonCallBackFunction={(e)=>doNavigate('../system-configuration/createUserGroup')}
-               extraComponents={false}
             />
          </Box>
       </>

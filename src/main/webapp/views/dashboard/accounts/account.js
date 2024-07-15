@@ -127,7 +127,6 @@ const Account = () => {
             columns={columns} 
             data={account} 
             tableHeader={"Account Activity"} 
-            extraComponents={false}
         />
       </Box>
     </>

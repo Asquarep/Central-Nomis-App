@@ -220,7 +220,6 @@ const UserList = () => {
                customRightButtonText={'Add User'}
                tableHeader={'User Management'}
                customRightButtonCallBackFunction={(e)=>doNavigate('../system-configuration/createUser')}
-               extraComponents={false}
             />
          </Box>
       </>

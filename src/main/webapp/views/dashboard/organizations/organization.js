@@ -125,7 +125,6 @@ const Organization = () => {
                customRightButtonText={'New Organization'}
                tableHeader={'Organizations'}
                customRightButtonCallBackFunction={(e)=>doNavigate('/new-organization')}
-               extraComponents={false}
             />
          </Box>
       </>
