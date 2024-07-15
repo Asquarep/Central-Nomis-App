@@ -38,15 +38,11 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
 
-        Optional<Role> roleByName = roleRepository.findByName(roleRequest.getName());
-        log.info("Role Found: {}", roleByName);
-
-        if (roleByName.isPresent()) {
+        if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
             throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
 
         validatePermissions(roleRequest);
-
 
         Role role = new Role();
         role.setName(roleRequest.getName());
