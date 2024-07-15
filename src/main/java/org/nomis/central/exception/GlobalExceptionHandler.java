@@ -134,8 +134,4 @@ public class GlobalExceptionHandler {
                         .error(ex.getMessage())
                         .build());
     }
-
-
-
-
 }
