@@ -34,7 +34,7 @@ public interface UserService {
 
     ApiResponse deleteUser(UUID userUuId);
 
-    ApiResponse toggleUserAccountActivation(UUID userId);
+    ApiResponse AccountActivation(UUID userId);
 
 
     ApiResponse changePassword(ChangePasswordRequest changePasswordRequest, Principal principal);

@@ -28,6 +28,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -251,7 +253,7 @@ public class UserServiceImpl implements UserService {
             throw  new EntityNotFoundException("No users found");
         }
         List<UserResponse> userResponses = users.stream()
-                .map(user -> apiMapper.mapUserToResponse(user))
+                .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
         log.info("Users response: {}", userResponses);
@@ -321,7 +323,8 @@ public class UserServiceImpl implements UserService {
 
 
     @Transactional
-    public ApiResponse toggleUserAccountActivation(UUID userId) {
+
+    public ApiResponse AccountActivation(UUID userId) {
 
         return userRepository.findByUserUuid(userId).map(user -> {
             user.setArchived(user.getArchived() == 0 ? 1 : 0);
@@ -344,8 +347,18 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApiResponse changePassword(ChangePasswordRequest request, Principal connectedUser) {
 
-        // Cast the Principal to UserPrincipal
-        UserPrincipal userPrincipal = (UserPrincipal) ((UsernamePasswordAuthenticationToken) connectedUser).getPrincipal();
+         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!(authentication instanceof UsernamePasswordAuthenticationToken)) {
+            throw new EntityNotFoundException("Unexpected principal type");
+        }
+
+        Object principal = authentication.getPrincipal();
+
+        if (!(principal instanceof UserPrincipal userPrincipal)) {
+            throw new EntityNotFoundException("Unexpected principal type");
+        }
+
         User user = userPrincipal.getUser();
 
         // Check if the current password is correct
@@ -366,7 +379,6 @@ public class UserServiceImpl implements UserService {
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Password changed successfully")
                 .build();
-
     }
 
 

@@ -1,5 +1,6 @@
 package org.nomis.central.security;
 
+import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -17,7 +18,7 @@ public class UserPrincipal implements UserDetails, Principal {
         this.user = user;
         String[] permissions = user.getRoles().stream()
                 .flatMap(role -> role.getPermissions().stream())
-                .map(permission -> permission.getCode())
+                .map(Permission::getCode)
                 .toArray(String[]::new);
         this.authorities = AuthorityUtils.createAuthorityList(permissions);
     }

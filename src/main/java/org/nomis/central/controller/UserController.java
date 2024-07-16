@@ -78,7 +78,7 @@ public class UserController {
 
     @PutMapping("/activation/{userId}")
     public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userId") UUID userId) {
-        ApiResponse apiResponse = userService.toggleUserAccountActivation(userId);
+        ApiResponse apiResponse = userService.AccountActivation(userId);
         return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
     }
 
