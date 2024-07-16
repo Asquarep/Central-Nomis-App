@@ -13,6 +13,7 @@ import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
 import org.nomis.central.domain.entity.User;
+import org.nomis.central.security.UserPrincipal;
 import org.nomis.central.service.email.EMAILTemplateName;
 import org.nomis.central.service.email.EmailServiceImpl;
 import org.nomis.central.exception.*;
@@ -343,26 +344,29 @@ public class UserServiceImpl implements UserService {
     @Override
     public ApiResponse changePassword(ChangePasswordRequest request, Principal connectedUser) {
 
-        //check if the current password is correct
-        var user =(User) ( (UsernamePasswordAuthenticationToken)  connectedUser ).getPrincipal();
+        // Cast the Principal to UserPrincipal
+        UserPrincipal userPrincipal = (UserPrincipal) ((UsernamePasswordAuthenticationToken) connectedUser).getPrincipal();
+        User user = userPrincipal.getUser();
 
-       if(passwordEncoder.matches(request.getCurrentPassword(),user.getPassword())) {
-           throw new EntityNotFoundException("wrong password");
-       }
-        //check if the two passwords are the same
-       if(!request.getNewPassword().equals(request.getConfirmPassword())){
-           throw new EntityNotFoundException("passwords do not match");
-       }
+        // Check if the current password is correct
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new EntityNotFoundException("Wrong password");
+        }
 
-       //update password
-       user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        // Check if the two new passwords are the same
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new EntityNotFoundException("Passwords do not match");
+        }
 
-       userRepository.save(user);
+        // Update password
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
 
-       return ApiResponse.builder()
-                 .statusCode(String.valueOf(HttpStatus.OK.value()))
-                 .message("Password changed successfully")
-                 .build();
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Password changed successfully")
+                .build();
+
     }
 
 

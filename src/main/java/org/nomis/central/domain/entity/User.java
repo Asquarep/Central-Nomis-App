@@ -85,7 +85,7 @@ public class User extends Audit  {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private Integer archived;
 
     @Transient
     private String fullName = firstName + " " + lastName;

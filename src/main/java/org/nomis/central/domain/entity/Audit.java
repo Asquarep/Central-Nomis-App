@@ -42,9 +42,5 @@ public class Audit{
     @ToString.Exclude
     private LocalDateTime dateModified = LocalDateTime.now();
 
-    @Basic
-    @Column(name = "archived")
-    @NonNull
-    private Integer archived = 0;
 
 }
