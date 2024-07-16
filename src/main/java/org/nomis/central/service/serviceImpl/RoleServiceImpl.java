@@ -2,15 +2,15 @@ package org.nomis.central.service.serviceImpl;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.RoleRequest;
-import org.nomis.central.dto.RoleResponse;
-import org.nomis.central.entity.Permission;
-import org.nomis.central.entity.Role;
-import org.nomis.central.entity.User;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.RoleRequest;
+import org.nomis.central.domain.dto.RoleResponse;
+import org.nomis.central.domain.entity.Permission;
+import org.nomis.central.domain.entity.Role;
+import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
-import org.nomis.central.mapper.ApiMapper;
+import org.nomis.central.domain.mapper.ApiMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.UserRepository;
@@ -18,6 +18,7 @@ import org.nomis.central.service.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,11 +37,10 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
+
         if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
             throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
-
-        log.info("Role Request: {}", roleRequest);
 
         validatePermissions(roleRequest);
 

@@ -2,10 +2,10 @@ package org.nomis.central.service.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.OrganizationRequest;
-import org.nomis.central.dto.OrganizationResponse;
-import org.nomis.central.mapper.ApiMapper;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.OrganizationRequest;
+import org.nomis.central.domain.dto.OrganizationResponse;
+import org.nomis.central.domain.mapper.ApiMapper;
 import org.nomis.central.repository.OrganisationUnitRepository;
 import org.nomis.central.service.OrganizationService;
 import org.springframework.http.HttpStatus;

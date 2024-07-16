@@ -2,12 +2,12 @@ package org.nomis.central.service.serviceImpl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.PermissionRequest;
-import org.nomis.central.dto.PermissionResponse;
-import org.nomis.central.entity.Permission;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.PermissionRequest;
+import org.nomis.central.domain.dto.PermissionResponse;
+import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.exception.*;
-import org.nomis.central.mapper.PermissionMapper;
+import org.nomis.central.domain.mapper.PermissionMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
 import org.springframework.http.HttpStatus;

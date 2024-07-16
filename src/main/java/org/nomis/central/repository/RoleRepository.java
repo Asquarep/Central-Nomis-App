@@ -1,6 +1,6 @@
 package org.nomis.central.repository;
 
-import org.nomis.central.entity.Role;
+import org.nomis.central.domain.entity.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

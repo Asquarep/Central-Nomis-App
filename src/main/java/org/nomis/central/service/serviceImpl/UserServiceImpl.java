@@ -1,36 +1,49 @@
 package org.nomis.central.service.serviceImpl;
 
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.dto.*;
-import org.nomis.central.emailSerivice.EMAILTemplateName;
-import org.nomis.central.emailSerivice.EmailServiceImpl;
-import org.nomis.central.entity.*;
+import org.apache.commons.lang3.StringUtils;
+import org.jetbrains.annotations.NotNull;
+import org.nomis.central.controller.vm.LoginVM;
+import org.nomis.central.controller.vm.ManagedUserVM;
+import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
+import org.nomis.central.domain.entity.Role;
+import org.nomis.central.domain.entity.Token;
+import org.nomis.central.domain.entity.User;
+import org.nomis.central.security.UserPrincipal;
+import org.nomis.central.service.email.EMAILTemplateName;
+import org.nomis.central.service.email.EmailServiceImpl;
 import org.nomis.central.exception.*;
-import org.nomis.central.mapper.ApiMapper;
+import org.nomis.central.domain.mapper.ApiMapper;
 import org.nomis.central.repository.*;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
 
 import org.nomis.central.utils.TokenGenerator;
+import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 
+import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
 
 @Service
 @Slf4j
@@ -52,25 +65,14 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public ApiResponse register(RegistrationRequest request) throws MessagingException {
-        var userOptional = userRepository.findByEmail(request.getEmail());
-        log.info("User found: {}", userOptional);
-
-        if(userOptional.isPresent()){
-            throw new EntityAlreadyExistException("user already exist ");
-        }
-
+    public ApiResponse register(ManagedUserVM request) throws MessagingException {
+        checkUserInfoByEmail(request);
         // Find the roles by their names
-        Set<Role> roles = request.getRoleNames().stream()
-                .map(roleName -> roleRepository.findByCode(roleName)
-                        .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
-                .collect(Collectors.toSet());
-        log.info("Roles found: {}", roles);
+        Set<Role> roles = assignRolesToUser(request);
 
         // Find the organization by its name
-        OrganisationUnit organization = organisationUnitRepository.findById(request.getOrganisationId())
+        organisationUnitRepository.findById(request.getOrganisationId())
                 .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
-
 
         var user = User.builder()
                 .firstName(request.getFirstName())
@@ -86,24 +88,12 @@ public class UserServiceImpl implements UserService {
 
         User savedUser = userRepository.save(user);
 
-        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId -> {
-                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-                    appUserOrgUnit.setUserId(savedUser.getId());
-                    return appUserOrgUnit;
-                })
-                .collect(Collectors.toSet());
-
-        // Save all ApplicationUserOrganisationUnits to the repository
-        List<ApplicationUserOrganisationUnit> appUserOrganisationUnits = applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
-        log.info("User saved: {}", appUserOrganisationUnits);
+        AssignUserToOrganisation(request, savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
         // TODO sendValidationEmail(user);
         sendValidationEmail(savedUser);
-
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
@@ -112,116 +102,48 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+    private void checkUserInfoByEmail(RegistrationRequest request) {
+        var userOptional = userRepository.findByEmail(request.getEmail());
+        log.info("User found: {}", userOptional);
+
+        userOptional.ifPresent(user -> {
+            throw new EntityAlreadyExistException("user already exist ");
+        });
+    }
+
+    @NotNull
+    private Set<Role> assignRolesToUser(RegistrationRequest request) {
+        Set<Role> roles = request.getRoles().stream()
+                .map(role -> roleRepository.findByCode(role)
+                        .orElseThrow(() -> new EntityNotFoundException("Error: Role code is not found:" + role)))
+                .collect(Collectors.toSet());
+        log.info("Roles found: {}", roles);
+        return roles;
+    }
 
 
     @Override
     public UserResponse getCurrentUserDetails() {
+        User user = getCurrentLoggedInUser();
+
+        return apiMapper.mapUserToResponse(user);
+    }
+
+    private User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
 
         User user = userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
-
-        return apiMapper.mapUserToResponse(user);
+        return user;
     }
-
-
-
-//    @Override
-//    public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
-//
-//        User user = userRepository.findByUserUuid(userUuId)
-//                .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
-//
-//        // Retrieve current roles from the database
-//        Set<Role> currentRoles = user.getRoles();
-//
-//        // Convert incoming role names to Role objects, handling not found roles
-//        Set<Role> incomingRoles = request.getRoleNames().stream()
-//                .map(roleName -> roleRepository.findByName(roleName)
-//                        .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
-//                .collect(Collectors.toSet());
-//
-//        // Determine roles to add (in incomingRoles but not in currentRoles)
-//        Set<Role> rolesToAdd = incomingRoles.stream()
-//                .filter(role -> !currentRoles.contains(role))
-//                .collect(Collectors.toSet());
-//
-//        // Determine roles to remove (in currentRoles but not in incomingRoles)
-//        Set<Role> rolesToRemove = currentRoles.stream()
-//                .filter(role -> !incomingRoles.contains(role))
-//                .collect(Collectors.toSet());
-//
-//        // Update the user's roles
-//        currentRoles.removeAll(rolesToRemove); // Remove roles not in incomingRoles
-//        currentRoles.addAll(rolesToAdd); // Add new roles from incomingRoles
-//        user.setRoles(currentRoles); // Update user's roles
-//
-//        // Update user details as before
-//        user.setFirstName(request.getFirstName());
-//        user.setLastName(request.getLastName());
-//        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-//            user.setPassword(passwordEncoder.encode(request.getPassword()));
-//        }
-//        user.setPhoneNumber(request.getPhoneNumber());
-//        user.setEmail(request.getEmail());
-//
-//
-//        // Save the updated user
-//        User savedUser = userRepository.save(user);
-//
-//
-//        // Retrieve current ApplicationUserOrganisationUnit entries for the user
-//        List<ApplicationUserOrganisationUnit> currentAppUserOrgUnits = applicationUserOrganisationUnitRepository.findByUserId(savedUser.getId());
-//
-//       // Convert current ApplicationUserOrganisationUnit entries to a list of organisationUnitIds for easier comparison
-//        List<Long> currentOrgUnitIds = currentAppUserOrgUnits.stream()
-//                .map(ApplicationUserOrganisationUnit::getOrganisationUnitId)
-//                .toList();
-//
-//       // Determine organisationIds to add (in incoming organisationIds but not in currentOrgUnitIds)
-//        List<Long> orgUnitIdsToAdd = request.getOrganisationIds().stream()
-//                .filter(orgUnitId -> !currentOrgUnitIds.contains(orgUnitId))
-//                .toList();
-//
-//       // Determine ApplicationUserOrganisationUnit entries to remove (in currentAppUserOrgUnits but not in incoming organisationIds)
-//        List<ApplicationUserOrganisationUnit> appUserOrgUnitsToRemove = currentAppUserOrgUnits.stream()
-//                .filter(appUserOrgUnit -> !request.getOrganisationIds().contains(appUserOrgUnit.getOrganisationUnitId()))
-//                .collect(Collectors.toList());
-//
-//        // Remove entries that are no longer needed
-//        applicationUserOrganisationUnitRepository.deleteAll(appUserOrgUnitsToRemove);
-//
-//      // Add new ApplicationUserOrganisationUnit entries for orgUnitIdsToAdd
-//        List<ApplicationUserOrganisationUnit> appUserOrgUnitsToAdd = orgUnitIdsToAdd.stream()
-//                .map(orgUnitId -> {
-//                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-//                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-//                    appUserOrgUnit.setUserId(savedUser.getId()); // Ensure this correctly associates the user
-//                    return appUserOrgUnit;
-//                })
-//                .collect(Collectors.toList());
-//
-//        // Save new ApplicationUserOrganisationUnit entries
-//        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnitsToAdd);
-//        log.info("Organization units updated for user: {}", user.getId());
-//        UserResponse userResponse = apiMapper.mapUserToResponse(user);
-//
-//        // Assuming ApiResponse is a class used to structure the response
-//        return ApiResponse.builder()
-//                .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
-//                .message("User updated successfully")
-//                .data(userResponse)
-//                .build();
-//    }
-
-
 
     @Transactional
     public ApiResponse deleteUser(UUID userUuId) {
-        User user = userRepository.findByUserUuid(userUuId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+        User user = checkUserInfoByUuid(userUuId);
+
+        tokenRepository.deleteByUserId(user.getId());
 
         // Delete ApplicationUserOrganisationUnit entries related to the user
         applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
@@ -249,48 +171,31 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    @Transactional
     @Override
-    public ApiResponse updateUser(UUID userUuId, RegistrationRequest request) {
-        User user = userRepository.findByUserUuid(userUuId)
-                .orElseThrow(() -> new EntityNotFoundException("User not found with email: " + request.getEmail()));
+    @Transactional
+    public ApiResponse updateUser(UUID userUuId, ManagedUserVM request) {
+        User user = checkUserInfoByUuid(userUuId);
+        String password = user.getPassword();
 
         // Delete existing roles and ApplicationUserOrganisationUnit entries
-        applicationUserRoleRepository.deleteApplicationUserRoleByUserId(user.getId());
-
+        applicationUserRoleRepository.deleteByUserId(user.getId());
         applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
 
         // Update user details
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        if (request.getPassword() != null && !request.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
-        user.setPhoneNumber(request.getPhoneNumber());
-        user.setEmail(request.getEmail());
+        BeanUtils.copyProperties(request, user);
 
+        //if update password then encode new password
+        if (!StringUtils.isEmpty(request.getPassword())) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }else {
+            user.setPassword(password);
+        }
         // Update roles based on the provided names
-        Set<Role> roles = request.getRoleNames().stream()
-                .map(roleName -> roleRepository.findByCode(roleName)
-                        .orElseThrow(() -> new EntityNotFoundException("Error: Role is not found.")))
-                .collect(Collectors.toSet());
-        user.setRoles(roles);
+        user.setRoles(assignRolesToUser(request));
 
         // Save the user to update roles and details
         User savedUser = userRepository.save(user);
-
-        // Create and save new ApplicationUserOrganisationUnit entries
-        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId -> {
-                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-                    appUserOrgUnit.setUserId(savedUser.getId());
-                    return appUserOrgUnit;
-                })
-                .collect(Collectors.toSet());
-        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
-
-        log.info("Organization units updated for user: {}", user.getId());
+        AssignUserToOrganisation(request, savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
 
@@ -301,10 +206,25 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+    private User checkUserInfoByUuid(UUID userUuId) {
+        User user = userRepository.findByUserUuid(userUuId)
+                .orElseThrow(() -> new EntityNotFoundException("User not found with userUuId: " + userUuId));
+        return user;
+    }
 
-
-
-
+    // Save all ApplicationUserOrganisationUnits to the repository
+    private void AssignUserToOrganisation(RegistrationRequest request, User user) {
+        // Create and save new ApplicationUserOrganisationUnit entries
+        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
+                .map(orgUnitId -> {
+                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
+                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+                    appUserOrgUnit.setUserId(user.getId());
+                    return appUserOrgUnit;
+                })
+                .collect(Collectors.toSet());
+        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+    }
 
 
     @Override
@@ -338,7 +258,7 @@ public class UserServiceImpl implements UserService {
             throw  new EntityNotFoundException("No users found");
         }
         List<UserResponse> userResponses = users.stream()
-                .map(user -> apiMapper.mapUserToResponse(user))
+                .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
         log.info("Users response: {}", userResponses);
@@ -351,16 +271,12 @@ public class UserServiceImpl implements UserService {
     }
 
 
-
-
-
-
     @Override
-    public AuthenticationResponse authenticate(UserRequest request) {
+    public AuthenticationResponse authenticate(LoginVM loginVM) {
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
-                        request.getPassword()
+                        loginVM.getEmail(),
+                        loginVM.getPassword()
                 )
         );
         var claims = new HashMap<String, Object>();
@@ -378,7 +294,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void activateAccount(String token) {
+    public void verifyAccount(String token) {
 
         Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
                 new EntityNotFoundException("Invalid Token"));
@@ -408,8 +324,61 @@ public class UserServiceImpl implements UserService {
                 (String) newToken,
                 "Account_Activation"
         );
+    }
+
+
+    @Transactional
+
+    public ApiResponse AccountActivation(UUID userId) {
+
+        return userRepository.findByUserUuid(userId).map(user -> {
+            user.setArchived(user.getArchived() == 0 ? 1 : 0);
+            userRepository.save(user);
+            String message = user.getArchived() == 1 ? "account activated." : "account deactivated.";
+
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message(message)
+                    .build();
+
+        }).orElse(
+                ApiResponse.builder()
+                        .statusCode(String.valueOf(HttpStatus.NOT_FOUND.value()))
+                        .message("User not found.")
+                        .build()
+                );
+    }
+
+    @Override
+    public ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request) {
+
+        User currentLoggedInUser = getCurrentLoggedInUser();
+        log.info("Current logged in user: {}", currentLoggedInUser);
+
+        if(!currentLoggedInUser.getUserUuid().equals(userUuid)){
+            log.info("Current logged in userid: {} {}", currentLoggedInUser.getUserUuid() , userUuid);
+            throw new IllegalArgumentException("Current logged in user does not have the right permissions to update this user's password.");
         }
 
+        // Check if the current password is correct
+        if (!passwordEncoder.matches(request.getCurrentPassword(), currentLoggedInUser.getPassword())) {
+            throw new EntityNotFoundException("Current password entered does not match saved password.");
+        }
+
+        // Check if the new passwords match
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new EntityNotFoundException("New passwords do not match");
+        }
+
+        // Update password
+        currentLoggedInUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(currentLoggedInUser);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Password changed successfully")
+                .build();
+    }
 
 
 }

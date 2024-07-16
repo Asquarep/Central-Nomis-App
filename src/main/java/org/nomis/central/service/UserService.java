@@ -1,27 +1,31 @@
 package org.nomis.central.service;
 
 import jakarta.mail.MessagingException;
-import org.nomis.central.dto.*;
-import org.nomis.central.entity.User;
+import org.nomis.central.controller.vm.LoginVM;
+import org.nomis.central.controller.vm.ManagedUserVM;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.AuthenticationResponse;
+import org.nomis.central.domain.dto.ChangePasswordRequest;
+import org.nomis.central.domain.dto.UserResponse;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.security.Principal;
 import java.util.UUID;
 
 @Service
 public interface UserService {
 
 
-    ApiResponse register(RegistrationRequest request) throws MessagingException;
+    ApiResponse register(ManagedUserVM managedUserVM) throws MessagingException;
 
-    AuthenticationResponse authenticate(UserRequest request);
+    AuthenticationResponse authenticate(LoginVM loginVM);
 
-    void activateAccount(String token) throws MessagingException;
+    void verifyAccount(String token) throws MessagingException;
 
     ApiResponse findByUserUuId(UUID userUuId);
 
 
-    ApiResponse updateUser(UUID userUuId, RegistrationRequest request);
+    ApiResponse updateUser(UUID userUuId, ManagedUserVM managedUserVM);
 
     ApiResponse getAllUsers();
 
@@ -30,5 +34,8 @@ public interface UserService {
 
     ApiResponse deleteUser(UUID userUuId);
 
+    ApiResponse AccountActivation(UUID userId);
 
+
+    ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request);
 }

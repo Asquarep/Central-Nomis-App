@@ -4,15 +4,17 @@ import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.dto.ApiResponse;
-import org.nomis.central.dto.RegistrationRequest;
-import org.nomis.central.dto.UserResponse;
+import org.nomis.central.controller.vm.ManagedUserVM;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.ChangePasswordRequest;
+import org.nomis.central.domain.dto.UserResponse;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.UUID;
 
 
@@ -37,7 +39,7 @@ public class UserController {
 
     @PutMapping(BASE_VERSION + "/{userUuid}")
     public ResponseEntity<ApiResponse> updateUser(@PathVariable("userUuid") UUID userUuId,
-                                                  @RequestBody @Valid RegistrationRequest request) {
+                                                  @RequestBody @Valid ManagedUserVM request) {
         ApiResponse apiResponse = userService.updateUser(userUuId, request);
         return ResponseEntity.ok(apiResponse);
     }
@@ -64,12 +66,24 @@ public class UserController {
     }
 
     @PostMapping(BASE_VERSION + "/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid RegistrationRequest Request) throws MessagingException {
+    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid ManagedUserVM Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }
 
     @DeleteMapping(BASE_VERSION + "/{userUuid}")
     public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID userUuid) {
         return ResponseEntity.ok( userService.deleteUser(userUuid));
+    }
+
+
+    @PutMapping("/activation/{userId}")
+    public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userId") UUID userId) {
+        ApiResponse apiResponse = userService.AccountActivation(userId);
+        return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
+    }
+
+    @PatchMapping(BASE_VERSION + "/change-password/{userUuid}")
+    public ResponseEntity<ApiResponse> changePassword(@PathVariable("userUuid") UUID userUuid,@RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(userService.changePassword(userUuid,request));
     }
 }
