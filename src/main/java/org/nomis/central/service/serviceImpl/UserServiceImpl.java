@@ -124,14 +124,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse getCurrentUserDetails() {
+        User user = getCurrentLoggedInUser();
+
+        return apiMapper.mapUserToResponse(user);
+    }
+
+    private User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
 
         User user = userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
-
-        return apiMapper.mapUserToResponse(user);
+        return user;
     }
 
     @Transactional
@@ -345,35 +350,29 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ApiResponse changePassword(ChangePasswordRequest request, Principal connectedUser) {
+    public ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request) {
 
-         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User currentLoggedInUser = getCurrentLoggedInUser();
+        log.info("Current logged in user: {}", currentLoggedInUser);
 
-        if (!(authentication instanceof UsernamePasswordAuthenticationToken)) {
-            throw new EntityNotFoundException("Unexpected principal type");
+        if(!currentLoggedInUser.getUserUuid().equals(userUuid)){
+            log.info("Current logged in userid: {} {}", currentLoggedInUser.getUserUuid() , userUuid);
+            throw new IllegalArgumentException("Current logged in user does not have the right permissions to update this user's password.");
         }
-
-        Object principal = authentication.getPrincipal();
-
-        if (!(principal instanceof UserPrincipal userPrincipal)) {
-            throw new EntityNotFoundException("Unexpected principal type");
-        }
-
-        User user = userPrincipal.getUser();
 
         // Check if the current password is correct
-        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
-            throw new EntityNotFoundException("Wrong password");
+        if (!passwordEncoder.matches(request.getCurrentPassword(), currentLoggedInUser.getPassword())) {
+            throw new EntityNotFoundException("Current password entered does not match saved password.");
         }
 
-        // Check if the two new passwords are the same
+        // Check if the new passwords match
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
-            throw new EntityNotFoundException("Passwords do not match");
+            throw new EntityNotFoundException("New passwords do not match");
         }
 
         // Update password
-        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
-        userRepository.save(user);
+        currentLoggedInUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(currentLoggedInUser);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))

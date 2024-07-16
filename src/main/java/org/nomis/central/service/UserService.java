@@ -37,5 +37,5 @@ public interface UserService {
     ApiResponse AccountActivation(UUID userId);
 
 
-    ApiResponse changePassword(ChangePasswordRequest changePasswordRequest, Principal principal);
+    ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request);
 }

@@ -82,9 +82,8 @@ public class UserController {
         return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
     }
 
-    @PatchMapping(BASE_VERSION + "/change-password")
-    public ResponseEntity<ApiResponse> changePassword(@RequestBody ChangePasswordRequest changePasswordRequest,
-                                                      Principal connectedUser) {
-        return ResponseEntity.ok(userService.changePassword(changePasswordRequest, connectedUser));
+    @PatchMapping(BASE_VERSION + "/change-password/{userUuid}")
+    public ResponseEntity<ApiResponse> changePassword(@PathVariable("userUuid") UUID userUuid,@RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(userService.changePassword(userUuid,request));
     }
 }
