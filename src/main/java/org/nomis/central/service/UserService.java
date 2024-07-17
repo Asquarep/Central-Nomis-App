@@ -3,10 +3,7 @@ package org.nomis.central.service;
 import jakarta.mail.MessagingException;
 import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.AuthenticationResponse;
-import org.nomis.central.domain.dto.ChangePasswordRequest;
-import org.nomis.central.domain.dto.UserResponse;
+import org.nomis.central.domain.dto.*;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
@@ -38,4 +35,8 @@ public interface UserService {
 
 
     ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request);
+
+    ApiResponse resetPassword(ForgotPasswordRequest request);
+
+    ApiResponse forgotPassword(String email) throws MessagingException;
 }

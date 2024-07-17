@@ -328,7 +328,6 @@ public class UserServiceImpl implements UserService {
 
 
     @Transactional
-
     public ApiResponse AccountActivation(UUID userId) {
 
         return userRepository.findByUserUuid(userId).map(user -> {
@@ -377,6 +376,64 @@ public class UserServiceImpl implements UserService {
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Password changed successfully")
+                .build();
+    }
+
+
+    @Override
+    public  ApiResponse forgotPassword(String email) throws MessagingException {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        var token = tokenGenerator.generateAndSaveActivationToken(user);
+
+        emailService.sendEmail(
+                user.getEmail(),
+                user.getFullName(),
+                EMAILTemplateName.FORGOT_PASSWORD,
+                (String) token,
+                "Forgot_Password"
+        );
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("A password reset token has been sent to  this email")
+                .build();
+    }
+
+    @Transactional
+    @Override
+    public ApiResponse resetPassword(ForgotPasswordRequest request) {
+
+        Token savedToken = tokenRepository.findByToken(
+                request.getToken()).orElseThrow(() -> new EntityNotFoundException("Invalid Token"));
+
+        if (savedToken.getValidatedAt() != null) {
+            throw new IllegalArgumentException("Token has already been used.");
+        }
+
+        if (LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
+            throw new EntityNotFoundException("Token has expired. A new token has been sent to the same email address.");
+        }
+
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new EntityNotFoundException("New passwords do not match");
+        }
+
+        User user = userRepository.findById(
+                savedToken.getUser().getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        userRepository.save(user);
+
+        savedToken.setValidatedAt(LocalDateTime.now());
+
+        tokenRepository.save(savedToken);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Password reset successfully")
                 .build();
     }
 
