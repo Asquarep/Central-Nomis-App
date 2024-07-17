@@ -13,7 +13,6 @@ import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
 import org.nomis.central.domain.entity.User;
-import org.nomis.central.security.UserPrincipal;
 import org.nomis.central.service.email.EMAILTemplateName;
 import org.nomis.central.service.email.EmailServiceImpl;
 import org.nomis.central.exception.*;
@@ -28,15 +27,12 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
-import java.security.Principal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -92,7 +88,6 @@ public class UserServiceImpl implements UserService {
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
-        // TODO sendValidationEmail(user);
         sendValidationEmail(savedUser);
 
         return ApiResponse.builder()
@@ -134,9 +129,9 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
 
-        User user = userRepository.findByEmailWithRoles(currentUsername)
+        return userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
-        return user;
+
     }
 
     @Transactional
@@ -207,9 +202,9 @@ public class UserServiceImpl implements UserService {
     }
 
     private User checkUserInfoByUuid(UUID userUuId) {
-        User user = userRepository.findByUserUuid(userUuId)
+        return userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with userUuId: " + userUuId));
-        return user;
+
     }
 
     // Save all ApplicationUserOrganisationUnits to the repository
@@ -232,7 +227,7 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
-        log.info("User found: {}", user);
+
 
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
         log.info("User response: {}", userResponse);
@@ -288,7 +283,6 @@ public class UserServiceImpl implements UserService {
                 .token(jwtToken)
                 .build();
     }
-
 
 
 

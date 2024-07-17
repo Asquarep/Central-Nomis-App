@@ -54,9 +54,9 @@ public class PermissionServiceImpl implements PermissionService {
 
         Permission permission = permissionRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
-        log.info("Permission found: {}", permission);
 
-        permission = permissionMapper.permissionRequestToPermission(permissionRequest);
+        Permission mapppedPermission = permissionMapper.permissionRequestToPermission(permissionRequest);
+        log.info("Permission Mapped: {}", mapppedPermission);
 
         Permission savedPermission = permissionRepository.save(permission);
         log.info("Permission Updated: {}", savedPermission);
@@ -76,7 +76,7 @@ public class PermissionServiceImpl implements PermissionService {
 
         Permission permission = permissionRepository.findByCode(code)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
-        log.info("Permission found: {}", permission);
+
 
         permissionRepository.delete(permission);
 
@@ -95,7 +95,7 @@ public class PermissionServiceImpl implements PermissionService {
             throw  new EntityNotFoundException("No permissions found");
         }
         List<PermissionResponse> permissionResponses = permissions.stream()
-                .map(permission -> permissionMapper.permissionToPermissionResponse(permission))
+                .map(permissionMapper::permissionToPermissionResponse)
                 .collect(Collectors.toList());
 
         return ApiResponse.builder()
