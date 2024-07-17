@@ -44,8 +44,13 @@ public class User extends Audit  {
     @Column(name = "current_cbo_project_id")
     private Long currentCboProjectId;
     @Basic
+    @Column(name = "verified")
+    private boolean verified;
+
+    @Basic
     @Column(name = "enabled")
     private boolean enabled;
+
     @Basic
     @Column(name = "account_locked")
     private boolean accountLocked;

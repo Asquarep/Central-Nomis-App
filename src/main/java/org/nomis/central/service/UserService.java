@@ -6,7 +6,6 @@ import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.*;
 import org.springframework.stereotype.Service;
 
-import java.security.Principal;
 import java.util.UUID;
 
 @Service
@@ -38,5 +37,5 @@ public interface UserService {
 
     ApiResponse resetPassword(ForgotPasswordRequest request);
 
-    ApiResponse forgotPassword(String email) throws MessagingException;
+    ApiResponse forgotPassword(EmailRequest request) throws MessagingException;
 }

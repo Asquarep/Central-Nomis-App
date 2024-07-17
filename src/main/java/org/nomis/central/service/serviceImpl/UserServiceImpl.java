@@ -77,7 +77,7 @@ public class UserServiceImpl implements UserService {
                 .phoneNumber(request.getPhoneNumber())
                 .email(request.getEmail())
                 .accountLocked(false)
-                .enabled(false)
+                .verified(false)
                 .currentOrganisationUnitId(request.getOrganisationId())
                 .roles(roles)// Set the roles
                 .build();
@@ -137,19 +137,12 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public ApiResponse deleteUser(UUID userUuId) {
         User user = checkUserInfoByUuid(userUuId);
+        // Archive the user and revoke roles
+        user.setArchived(2);
+        user.setVerified(false); // Disable the user
 
-        tokenRepository.deleteByUserId(user.getId());
-
-        // Delete ApplicationUserOrganisationUnit entries related to the user
-        applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
-
-        // Hypothetical method to delete roles associated with the user
-        deleteUserRoles(user);
-
-        // Delete the user
-        userRepository.delete(user);
-
-        log.info("User and all related entities deleted successfully: {}", userUuId);
+        User saveUser = userRepository.save(user);
+        log.info("User achieve successfully {}", saveUser.getFirstName());
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -157,13 +150,6 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
-
-    private void deleteUserRoles(User user) {
-        // Clear the roles associated with the user
-        user.getRoles().clear();
-        // Save the user to persist changes
-        userRepository.save(user);
-    }
 
 
     @Override
@@ -299,7 +285,7 @@ public class UserServiceImpl implements UserService {
         }
         var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
                 ()-> new EntityNotFoundException("user Not found"));
-        user.setEnabled(true);
+        user.setVerified(true);
         userRepository.save(user);
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
@@ -313,7 +299,7 @@ public class UserServiceImpl implements UserService {
 
         emailService.sendEmail(
                 user.getEmail(),
-                user.getFullName(),
+                user.getLastName(),
                 EMAILTemplateName.ACTIVATE_ACCOUNT,
                 (String) newToken,
                 "Account_Activation"
@@ -375,15 +361,15 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public  ApiResponse forgotPassword(String email) throws MessagingException {
-        User user = userRepository.findByEmail(email)
+    public  ApiResponse forgotPassword(EmailRequest request) throws MessagingException {
+        User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         var token = tokenGenerator.generateAndSaveActivationToken(user);
 
         emailService.sendEmail(
                 user.getEmail(),
-                user.getFullName(),
+                user.getLastName(),
                 EMAILTemplateName.FORGOT_PASSWORD,
                 (String) token,
                 "Forgot_Password"

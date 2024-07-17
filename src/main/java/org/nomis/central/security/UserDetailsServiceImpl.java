@@ -20,6 +20,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             User user = userRepository
                     .findByEmail(userName)
                     .orElseThrow(()-> new UsernameNotFoundException("not found"));
+
+            if (user.getArchived() == 2 || !user.isVerified()) {
+                throw new UsernameNotFoundException("User is archived or disabled");
+            }
             return new UserPrincipal(user);
         } catch (Exception e) {
             throw new UsernameNotFoundException("not found");

@@ -59,7 +59,11 @@ public class UserPrincipal implements UserDetails, Principal {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return false;
+    }
+
+    public boolean isVerified() {
+        return user.isVerified() && user.getArchived() != 2;
     }
 
     @Override

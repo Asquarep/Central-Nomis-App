@@ -5,10 +5,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.ChangePasswordRequest;
-import org.nomis.central.domain.dto.ForgotPasswordRequest;
-import org.nomis.central.domain.dto.UserResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -89,8 +86,9 @@ public class UserController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse> forgotPassword(@RequestBody String email) throws MessagingException {
-        return ResponseEntity.ok(userService.forgotPassword(email));
+    public ResponseEntity<ApiResponse> forgotPassword(@RequestBody EmailRequest request) throws MessagingException {
+        return ResponseEntity.ok(userService.forgotPassword(request));
+
     }
 
     @PostMapping("/reset-password")

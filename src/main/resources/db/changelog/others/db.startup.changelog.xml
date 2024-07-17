@@ -48,6 +48,7 @@
             <column name="current_cbo_project_id" type="BIGINT"/>
             <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="account_locked" type="BOOLEAN"/>
+            <column name="verified" type="BOOLEAN"/>
             <column name="enabled" type="BOOLEAN"/>
             <column name="archived" type="INTEGER"/>
             <column name="created_by" type="VARCHAR(255)"/>
