@@ -35,7 +35,7 @@ const UserAdd = (props) => {
          phoneNumber : "",
          enabled : null,
          userUuid : "",
-         roleNames : [],
+         roles : [],
          permissions : [],
          currentOrganisationUnitName : "",
          currentOrganisationUnitId : ""
@@ -108,7 +108,7 @@ const UserAdd = (props) => {
    }, [])
    
    const handleSubmit = () => {
-      const data = { ...userData, roleNames: roleState, organisationIds: organisationsState }
+      const data = { ...userData, roles: roleState, organisationIds: organisationsState }
 
       if (isUpdatePage) {
          apiHelper.putResource(`${url}users/${state.userUuid}`, data, {}
@@ -193,7 +193,7 @@ const UserAdd = (props) => {
                                        <Select
                                           labelId="demo-multiple-name-label"
                                           id="roles"
-                                          name='roleNames'
+                                          name='roles'
                                           multiple
                                           value={roleState  || []}
                                           onChange={handleChangeRoles}
