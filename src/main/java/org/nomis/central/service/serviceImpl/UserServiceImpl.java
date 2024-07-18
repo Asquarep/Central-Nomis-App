@@ -260,6 +260,8 @@ public class UserServiceImpl implements UserService {
                         loginVM.getPassword()
                 )
         );
+
+
         var claims = new HashMap<String, Object>();
         UserDetails user = (UserDetails) auth.getPrincipal();
 //        claims.put("fullName", user.getFullName());
