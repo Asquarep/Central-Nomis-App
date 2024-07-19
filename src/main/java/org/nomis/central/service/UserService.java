@@ -38,4 +38,8 @@ public interface UserService {
     ApiResponse resetPassword(ForgotPasswordRequest request);
 
     ApiResponse forgotPassword(EmailRequest request) throws MessagingException;
+
+    ApiResponse enableMfaForCurrentUser();
+
+    AuthenticationResponse verifyMfaToken(String mfaToken);
 }

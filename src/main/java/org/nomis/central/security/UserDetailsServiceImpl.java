@@ -21,9 +21,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                     .findByEmail(userName)
                     .orElseThrow(()-> new UsernameNotFoundException("not found"));
 
-//            if (user.getArchived() == 2 || user.getArchived() == 1 || !user.isVerified()) {
-//                throw new UsernameNotFoundException("User is archived or disabled");
-//            }
+            if (user.getArchived() == 2 || user.getArchived() == 1 || !user.isVerified()) {
+                throw new UsernameNotFoundException("User is archived or disabled");
+            }
             return new UserPrincipal(user);
         } catch (Exception e) {
             throw new UsernameNotFoundException("not found");

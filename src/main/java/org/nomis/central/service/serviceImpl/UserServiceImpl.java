@@ -13,6 +13,7 @@ import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
 import org.nomis.central.domain.entity.User;
+import org.nomis.central.security.UserPrincipal;
 import org.nomis.central.service.email.EMAILTemplateName;
 import org.nomis.central.service.email.EmailServiceImpl;
 import org.nomis.central.exception.*;
@@ -34,10 +35,7 @@ import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -88,7 +86,7 @@ public class UserServiceImpl implements UserService {
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
-        sendValidationEmail(savedUser);
+        sendEmail(savedUser, EMAILTemplateName.ACTIVATE_ACCOUNT, "Account Activation");
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
@@ -123,6 +121,8 @@ public class UserServiceImpl implements UserService {
 
         return apiMapper.mapUserToResponse(user);
     }
+
+
 
     private User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
@@ -252,8 +252,11 @@ public class UserServiceImpl implements UserService {
     }
 
 
+
+
     @Override
     public AuthenticationResponse authenticate(LoginVM loginVM) {
+        // Authenticate the user with the provided email and password
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginVM.getEmail(),
@@ -261,16 +264,121 @@ public class UserServiceImpl implements UserService {
                 )
         );
 
+        var userPrincipal = (UserPrincipal) auth.getPrincipal();
+
+        // Retrieve the authenticated user from user principal
+        var user = userPrincipal.getUser();
+
+        // Check if the user has multi-factor authentication (MFA) enabled
+        if (user.isMFAEnabled()) {
+            try {
+                // If MFA is enabled, send an MFA token to the user
+                sendMfaToken(user);
+
+            } catch (MessagingException e) {
+                throw new RuntimeException("Failed to send MFA token", e);
+            }
+
+            // Return a response indicating that MFA is enabled, without a JWT token
+            return AuthenticationResponse.builder()
+                    .token(null) // No JWT token yet since MFA verification is required
+                    .MFAEnabled(true)
+                    .build();
+        }
+
+        // If MFA is not enabled, proceed to generate a JWT token for the user
+        var claims = new HashMap<String, Object>();
+        var jwtToken = jwtService.generateToken(claims, userPrincipal);
+
+       // Return a response with the generated JWT token and indicate that MFA is not enabled
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .MFAEnabled(false)
+                .build();
+    }
+
+
+    private void sendMfaToken(User user) throws MessagingException {
+        var mfaToken = tokenGenerator.generateAndSaveActivationToken(user);// Assume this generates a 4-digit token
+        log.info("MFA Token: {}", mfaToken);
+        sendEmail(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA");
+    }
+
+
+
+    public AuthenticationResponse verifyMfaToken(String mfaToken) {
+
+        Token savedToken = tokenRepository.findByToken(mfaToken)
+                .orElseThrow(() -> new EntityNotFoundException("Invalid MFA Token"));
+
+        User user = savedToken.getUser();
+
+        if (savedToken.getValidatedAt() != null) {
+            throw new IllegalArgumentException("Token has already been used.");
+        }
+
+        if (savedToken.getExpiredAt().isBefore(LocalDateTime.now())) {
+            throw new EntityNotFoundException("Invalid or expired MFA Token");
+        }
 
         var claims = new HashMap<String, Object>();
-        UserDetails user = (UserDetails) auth.getPrincipal();
-//        claims.put("fullName", user.getFullName());
-        var jwtToken = jwtService.generateToken(claims, user);
+        var jwtToken = jwtService.generateToken(claims, (UserDetails) user);
+
+        // Invalidate the MFA token after use
+        tokenRepository.delete(savedToken);
 
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .MFAEnabled(true)
                 .build();
     }
+
+
+
+
+//    @Override
+//    public AuthenticationResponse authenticate(LoginVM loginVM) {
+//        var auth = authenticationManager.authenticate(
+//                new UsernamePasswordAuthenticationToken(
+//                        loginVM.getEmail(),
+//                        loginVM.getPassword()
+//                )
+//        );
+//
+//        var claims = new HashMap<String, Object>();
+//        UserDetails user = (UserDetails) auth.getPrincipal();
+////        claims.put("fullName", user.getFullName());
+//        var jwtToken = jwtService.generateToken(claims, user);
+//
+//        return AuthenticationResponse.builder()
+//                .token(jwtToken)
+//                .build();
+//    }
+//
+
+
+    @Transactional
+    @Override
+    public ApiResponse enableMfaForCurrentUser() {
+        try {
+            User currentUser = getCurrentLoggedInUser();
+            currentUser.setMFAEnabled(true);
+            userRepository.save(currentUser);
+
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message("Multi-factor authentication enabled successfully")
+                    .build();
+        }catch (Exception e){
+
+            // Handle exceptions and return an error response
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()))
+                    .message("An error occurred while enabling MFA: " + e.getMessage())
+                    .build();
+        }
+    }
+
 
 
 
@@ -295,16 +403,16 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void sendValidationEmail(User user) throws MessagingException {
+
+    private void sendEmail(User user, EMAILTemplateName templateName, String subject) throws MessagingException {
         var newToken = tokenGenerator.generateAndSaveActivationToken(user);
-        //send email
 
         emailService.sendEmail(
                 user.getEmail(),
                 user.getLastName(),
-                EMAILTemplateName.ACTIVATE_ACCOUNT,
+                templateName,
                 (String) newToken,
-                "Account_Activation"
+                subject
         );
     }
 
@@ -368,14 +476,10 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         var token = tokenGenerator.generateAndSaveActivationToken(user);
+        log.info("generated token {}", token);
 
-        emailService.sendEmail(
-                user.getEmail(),
-                user.getLastName(),
-                EMAILTemplateName.FORGOT_PASSWORD,
-                (String) token,
-                "Forgot_Password"
-        );
+        sendEmail(user, EMAILTemplateName.FORGOT_PASSWORD, "Password Reset");
+
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("A password reset token has been sent to  this email")

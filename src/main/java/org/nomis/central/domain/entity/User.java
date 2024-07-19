@@ -48,8 +48,8 @@ public class User extends Audit  {
     private boolean verified;
 
     @Basic
-    @Column(name = "enabled")
-    private boolean enabled;
+    @Column(name = "mfa_enabled")
+    private boolean MFAEnabled;
 
     @Basic
     @Column(name = "account_locked")

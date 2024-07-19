@@ -49,7 +49,7 @@
             <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="account_locked" type="BOOLEAN"/>
             <column name="verified" type="BOOLEAN"/>
-            <column name="enabled" type="BOOLEAN"/>
+            <column name="mfa_enabled" type="BOOLEAN"/>
             <column name="archived" type="INTEGER"/>
             <column name="created_by" type="VARCHAR(255)"/>
             <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>

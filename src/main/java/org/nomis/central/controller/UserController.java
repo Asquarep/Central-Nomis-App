@@ -74,7 +74,7 @@ public class UserController {
     }
 
 
-    @PutMapping("/activation/{userId}")
+    @PutMapping(BASE_VERSION + "/activation/{userId}")
     public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userId") UUID userId) {
         ApiResponse apiResponse = userService.AccountActivation(userId);
         return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
@@ -85,15 +85,26 @@ public class UserController {
         return ResponseEntity.ok(userService.changePassword(userUuid,request));
     }
 
-    @PostMapping("/forgot-password")
+    @PostMapping(BASE_VERSION + "/forgot-password")
     public ResponseEntity<ApiResponse> forgotPassword(@RequestBody EmailRequest request) throws MessagingException {
         return ResponseEntity.ok(userService.forgotPassword(request));
 
     }
 
-    @PostMapping("/reset-password")
+    @PostMapping(BASE_VERSION + "/reset-password")
     public ResponseEntity<ApiResponse> resetPassword(@RequestBody ForgotPasswordRequest request) {
         return ResponseEntity.ok(userService.resetPassword(request));
+    }
+
+    @PostMapping(BASE_VERSION + "/enable-mfa")
+    public ResponseEntity<ApiResponse> enableMfa() {
+        return ResponseEntity.ok(userService.enableMfaForCurrentUser());
+
+    }
+
+    @PostMapping(BASE_VERSION + "/verify-mfa/{mfaToken}")
+    public ResponseEntity<AuthenticationResponse> verifyMfaToken(@PathVariable("mfaToken") String mfaToken) {
+        return ResponseEntity.ok(userService.verifyMfaToken(mfaToken));
     }
 
 }
