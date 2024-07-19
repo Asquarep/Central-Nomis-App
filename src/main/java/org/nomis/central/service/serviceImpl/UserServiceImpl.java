@@ -304,9 +304,9 @@ public class UserServiceImpl implements UserService {
         sendEmail(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA");
     }
 
-
-
+    @Override
     public AuthenticationResponse verifyMfaToken(String mfaToken) {
+        log.info("Verifying MFA token: {}", mfaToken);
 
         Token savedToken = tokenRepository.findByToken(mfaToken)
                 .orElseThrow(() -> new EntityNotFoundException("Invalid MFA Token"));

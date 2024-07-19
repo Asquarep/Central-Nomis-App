@@ -24,8 +24,6 @@ public class Token {
     private Long id;
     @Column(name = "token")
     private String token;
-    @Column(name = "jwt_token")
-    private String jwtToken;
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     @Column(name = "expired_at")
