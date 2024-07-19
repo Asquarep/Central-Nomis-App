@@ -439,6 +439,7 @@
                 <constraints nullable="false"/>
             </column>
             <column name="expired_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="jwt_token" type="VARCHAR"/>
             <column name="validated_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="user_id" type="BIGINT">
                 <constraints nullable="false"/>

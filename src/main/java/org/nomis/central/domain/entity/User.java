@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 
 @Entity
-@ToString
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "application_user", schema = "public")

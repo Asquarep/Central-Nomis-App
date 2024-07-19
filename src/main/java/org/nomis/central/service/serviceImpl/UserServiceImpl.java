@@ -28,7 +28,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -266,29 +265,35 @@ public class UserServiceImpl implements UserService {
 
         var userPrincipal = (UserPrincipal) auth.getPrincipal();
 
-        // Retrieve the authenticated user from user principal
         var user = userPrincipal.getUser();
 
-        // Check if the user has multi-factor authentication (MFA) enabled
+        // If MFA is not enabled, proceed to generate a JWT token for the user
+        var claims = new HashMap<String, Object>();
+        var jwtToken = jwtService.generateToken(claims, userPrincipal);
+
         if (user.isMFAEnabled()) {
             try {
                 // If MFA is enabled, send an MFA token to the user
-                sendMfaToken(user);
+                sendMfaToken(user, jwtToken);
 
             } catch (MessagingException e) {
                 throw new RuntimeException("Failed to send MFA token", e);
             }
-
-            // Return a response indicating that MFA is enabled, without a JWT token
             return AuthenticationResponse.builder()
                     .token(null) // No JWT token yet since MFA verification is required
                     .MFAEnabled(true)
                     .build();
         }
 
-        // If MFA is not enabled, proceed to generate a JWT token for the user
-        var claims = new HashMap<String, Object>();
-        var jwtToken = jwtService.generateToken(claims, userPrincipal);
+//        // Save the generated JWT token to the Token table
+//        Token token = tokenGenerator.generateAndSaveActivationToken(user);
+//
+
+//        token.setJwtToken(jwtToken);
+//        tokenRepository.save(token);
+//
+
+
 
        // Return a response with the generated JWT token and indicate that MFA is not enabled
         return AuthenticationResponse.builder()
@@ -298,8 +303,9 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void sendMfaToken(User user) throws MessagingException {
-        var mfaToken = tokenGenerator.generateAndSaveActivationToken(user);// Assume this generates a 4-digit token
+    private void sendMfaToken(User user,String jwtToken) throws MessagingException {
+
+        var mfaToken = tokenGenerator.generateAndSaveMFAToken(user,jwtToken);// Assume this generates a 4-digit token
         log.info("MFA Token: {}", mfaToken);
         sendEmail(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA");
     }
@@ -321,14 +327,12 @@ public class UserServiceImpl implements UserService {
             throw new EntityNotFoundException("Invalid or expired MFA Token");
         }
 
-        var claims = new HashMap<String, Object>();
-        var jwtToken = jwtService.generateToken(claims, (UserDetails) user);
-
         // Invalidate the MFA token after use
-        tokenRepository.delete(savedToken);
+        savedToken.setValidatedAt(LocalDateTime.now());
+        tokenRepository.save(savedToken);
 
         return AuthenticationResponse.builder()
-                .token(jwtToken)
+                .token(savedToken.getJwtToken())
                 .MFAEnabled(true)
                 .build();
     }
@@ -411,7 +415,7 @@ public class UserServiceImpl implements UserService {
                 user.getEmail(),
                 user.getLastName(),
                 templateName,
-                (String) newToken,
+                newToken.getToken(),
                 subject
         );
     }
