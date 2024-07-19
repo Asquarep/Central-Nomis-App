@@ -1,16 +1,12 @@
 package org.nomis.central.domain.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 
-import java.security.Principal;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
 @ToString
@@ -64,7 +60,7 @@ public class User extends Audit  {
     private UUID userUuid;
 
     @OneToMany(mappedBy = "applicationUserByApplicationUserId")
-    private Collection<ApplicationUserCboProject> applicationUserCboProjectsById;
+    private Collection<ApplicationUserCboProject> applicationUserCboProjects;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -74,9 +70,13 @@ public class User extends Audit  {
     private Set<Role> roles;
 
     @OneToMany(mappedBy = "userByUserId")
-    private Collection<ApplicationUserRole> applicationUserRolesById;
+    @JsonIgnore
+    @ToString.Exclude
+    private Collection<ApplicationUserRole> applicationUserRoles;
 
     @OneToMany(mappedBy = "applicationUserByUserId"/*, cascade = CascadeType.PERSIST*/)
+    @JsonIgnore
+    @ToString.Exclude
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic

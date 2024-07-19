@@ -9,8 +9,8 @@ import java.util.Collection;
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "cbo_project", schema = "public", catalog = "nomis")
-public class CboProject extends Audit {
+@Table(name = "cbo_project", schema = "public")
+public class CboProject {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")

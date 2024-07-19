@@ -1,0 +1,14 @@
+{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@nomis-central.org",
+    "phoneNumber": "08012345678",
+    "roles": [
+      "User"
+    ],
+  "organisationId": 1,
+  "organisationIds": [
+    1, 2
+  ],
+  "password": "12345"
+}
