@@ -2,18 +2,11 @@ package org.nomis.central.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
-import java.security.Principal;
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
-@ToString
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "application_user", schema = "public")
@@ -50,8 +43,13 @@ public class User extends Audit  {
     @Column(name = "current_cbo_project_id")
     private Long currentCboProjectId;
     @Basic
-    @Column(name = "enabled")
-    private boolean enabled;
+    @Column(name = "verified")
+    private boolean verified;
+
+    @Basic
+    @Column(name = "mfa_enabled")
+    private boolean MFAEnabled;
+
     @Basic
     @Column(name = "account_locked")
     private boolean accountLocked;
@@ -85,7 +83,7 @@ public class User extends Audit  {
 
     @Basic
     @Column(name = "archived")
-    private Integer archived = 0;
+    private int archived = 0;
 
     @Transient
     private String fullName = firstName + " " + lastName;
@@ -95,5 +93,7 @@ public class User extends Audit  {
     private void updateUsername(){
         userName = email;
     }
+
+
 
 }

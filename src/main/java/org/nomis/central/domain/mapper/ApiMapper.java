@@ -47,7 +47,7 @@ public class ApiMapper {
         response.setCode(role.getCode());
 
         Set<PermissionResponse> permissionResponses = role.getPermissions().stream()
-                .map(permission -> permissionMapper.permissionToPermissionResponse(permission))
+                .map(permissionMapper::permissionToPermissionResponse)
                 .collect(Collectors.toSet());
 
         response.setPermissions(permissionResponses);
@@ -80,7 +80,6 @@ public class ApiMapper {
                 .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
 
         response.setCurrentOrganisationUnitName(organisationUnit.getName());
-        response.setUserUuid(user.getUserUuid());
         BeanUtils.copyProperties(user, response);
 
         

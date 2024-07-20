@@ -5,16 +5,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.ChangePasswordRequest;
-import org.nomis.central.domain.dto.UserResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
+
 import java.util.UUID;
 
 
@@ -76,7 +74,7 @@ public class UserController {
     }
 
 
-    @PutMapping("/activation/{userId}")
+    @PutMapping(BASE_VERSION + "/activation/{userId}")
     public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userId") UUID userId) {
         ApiResponse apiResponse = userService.AccountActivation(userId);
         return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
@@ -86,4 +84,28 @@ public class UserController {
     public ResponseEntity<ApiResponse> changePassword(@PathVariable("userUuid") UUID userUuid,@RequestBody ChangePasswordRequest request) {
         return ResponseEntity.ok(userService.changePassword(userUuid,request));
     }
+
+    @PostMapping(BASE_VERSION + "/forgot-password")
+    public ResponseEntity<ApiResponse> forgotPassword(@RequestBody EmailRequest request) throws MessagingException {
+        return ResponseEntity.ok(userService.forgotPassword(request));
+
+    }
+
+    @PostMapping(BASE_VERSION + "/reset-password")
+    public ResponseEntity<ApiResponse> resetPassword(@RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(userService.resetPassword(request));
+    }
+
+    @PostMapping(BASE_VERSION + "/enable-mfa")
+    public ResponseEntity<ApiResponse> enableMfa() {
+        return ResponseEntity.ok(userService.enableMfaForCurrentUser());
+
+    }
+
+    @GetMapping(BASE_VERSION + "/verify-mfa/{mfaToken}")
+    public ResponseEntity<AuthenticationResponse> verifyMfaToken(@PathVariable("mfaToken") String mfaToken) {
+        log.info("Verifying MFA token");
+        return ResponseEntity.ok(userService.verifyMfaToken(mfaToken));
+    }
+
 }

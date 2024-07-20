@@ -18,7 +18,6 @@ import org.nomis.central.service.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -165,7 +164,7 @@ public class RoleServiceImpl implements RoleService {
         }
 
         List<RoleResponse> roleResponses = roles.stream()
-                .map(role -> apiMapper.mapRoleToResponse(role))
+                .map(apiMapper::mapRoleToResponse)
                 .collect(Collectors.toList());
 
         return ApiResponse.builder()

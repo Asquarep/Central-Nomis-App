@@ -62,6 +62,10 @@ public class UserPrincipal implements UserDetails, Principal {
         return true;
     }
 
+    public boolean isVerified() {
+        return user.isVerified() && user.getArchived() != 2 && user.getArchived() != 1;
+    }
+
     @Override
     public String getName() {
         return user.getEmail();
