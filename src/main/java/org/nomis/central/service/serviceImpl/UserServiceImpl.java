@@ -269,15 +269,18 @@ public class UserServiceImpl implements UserService {
         // If MFA is not enabled, proceed to generate a JWT token for the user
         var claims = new HashMap<String, Object>();
         var jwtToken = jwtService.generateToken(claims, userPrincipal);
-        String token = tokenGenerator.generateActivationCode(4);
+
+        String mfaToken = tokenGenerator.generateActivationCode(4);
+        // Save the generated tokens
+        saveToken(mfaToken, jwtToken, user);
 
         if (user.isMFAEnabled()) {
             try {
 
-                saveToken(token,jwtToken,user);
-                sendMfaToken(user);
+                sendMfaToken(user,mfaToken);
 
             } catch (MessagingException e) {
+
                 throw new EntityNotFoundException("Failed to send MFA token");
             }
             return AuthenticationResponse.builder()
@@ -286,7 +289,6 @@ public class UserServiceImpl implements UserService {
                     .build();
         }
 
-        saveToken(token,jwtToken,user);
 
        // Return a response with the generated JWT token and indicate that MFA is not enabled
         return AuthenticationResponse.builder()
@@ -307,12 +309,24 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void sendMfaToken(User user) throws MessagingException {
-        sendEmail(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA");
+    private void sendMfaToken(User user, String mfaToken) throws MessagingException {
+        sendMfaToUser(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA", mfaToken);
+    }
+
+
+    private void sendMfaToUser(User user, EMAILTemplateName templateName, String subject, String mfaToken) throws MessagingException {
+        emailService.sendMfaTokenEmail(
+                user.getEmail(),
+                user.getLastName(),
+                templateName,
+                mfaToken, // Pass the MFA token
+                subject
+        );
     }
 
 
     @Override
+    @Transactional
     public AuthenticationResponse verifyMfaToken(String mfaToken) {
         log.info("Verifying MFA token: {}", mfaToken);
 
@@ -321,7 +335,7 @@ public class UserServiceImpl implements UserService {
 
 
         if (savedToken.getValidatedAt() != null) {
-            throw new IllegalArgumentException("Token has already been used.");
+            throw new EntityNotFoundException("Token has already been used.");
         }
 
         if (savedToken.getExpiredAt().isBefore(LocalDateTime.now())) {
