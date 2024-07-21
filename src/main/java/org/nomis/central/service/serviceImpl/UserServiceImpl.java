@@ -264,20 +264,21 @@ public class UserServiceImpl implements UserService {
         );
 
         var userPrincipal = (UserPrincipal) auth.getPrincipal();
-
         var user = userPrincipal.getUser();
 
         // If MFA is not enabled, proceed to generate a JWT token for the user
         var claims = new HashMap<String, Object>();
         var jwtToken = jwtService.generateToken(claims, userPrincipal);
+        String token = tokenGenerator.generateActivationCode(4);
 
         if (user.isMFAEnabled()) {
             try {
-                // If MFA is enabled, send an MFA token to the user
-                sendMfaToken(user, jwtToken);
+
+                saveToken(token,jwtToken,user);
+                sendMfaToken(user);
 
             } catch (MessagingException e) {
-                throw new RuntimeException("Failed to send MFA token", e);
+                throw new EntityNotFoundException("Failed to send MFA token");
             }
             return AuthenticationResponse.builder()
                     .token(null) // No JWT token yet since MFA verification is required
@@ -285,15 +286,7 @@ public class UserServiceImpl implements UserService {
                     .build();
         }
 
-//        // Save the generated JWT token to the Token table
-//        Token token = tokenGenerator.generateAndSaveActivationToken(user);
-//
-
-//        token.setJwtToken(jwtToken);
-//        tokenRepository.save(token);
-//
-
-
+        saveToken(token,jwtToken,user);
 
        // Return a response with the generated JWT token and indicate that MFA is not enabled
         return AuthenticationResponse.builder()
@@ -303,12 +296,21 @@ public class UserServiceImpl implements UserService {
     }
 
 
-    private void sendMfaToken(User user,String jwtToken) throws MessagingException {
+    private void saveToken(String generatedToken,String jwtToken, User user) {
+        var token = new Token();
+        token.setToken(generatedToken);
+        token.setCreatedAt(LocalDateTime.now());
+        token.setExpiredAt(LocalDateTime.now().plusMinutes(20)); // adjust expiration as needed
+        token.setUser(user);
+        token.setJwtToken(jwtToken);
+        tokenRepository.save(token);
+    }
 
-        var mfaToken = tokenGenerator.generateAndSaveMFAToken(user,jwtToken);// Assume this generates a 4-digit token
-        log.info("MFA Token: {}", mfaToken);
+
+    private void sendMfaToken(User user) throws MessagingException {
         sendEmail(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA");
     }
+
 
     @Override
     public AuthenticationResponse verifyMfaToken(String mfaToken) {
@@ -317,7 +319,6 @@ public class UserServiceImpl implements UserService {
         Token savedToken = tokenRepository.findByToken(mfaToken)
                 .orElseThrow(() -> new EntityNotFoundException("Invalid MFA Token"));
 
-        User user = savedToken.getUser();
 
         if (savedToken.getValidatedAt() != null) {
             throw new IllegalArgumentException("Token has already been used.");
