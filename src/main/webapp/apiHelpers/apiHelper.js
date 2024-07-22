@@ -1,5 +1,6 @@
-import axios from "axios";
+// import axios from "axios";
 import { token } from "../api";
+import http from "../settings/interceptor";
 
 
 export const apiHelper = {
@@ -24,7 +25,7 @@ const getRequestOptions = (type) => {
 async function getResource (url) {
     const requestOptions = getRequestOptions('GET');
     try {
-        return axios.get(url, requestOptions).then((response) =>{
+        return http.get(url, requestOptions).then((response) =>{
             return response.data;
         });
     } catch (error) {
@@ -35,7 +36,7 @@ async function getResource (url) {
 async function getResourceWithExtraOptions (url, extraOptions) {
     const requestOptions = getRequestOptions('GET');
     try {
-        return axios.get(url, {...requestOptions, ...extraOptions}).then((response) =>{
+        return http.get(url, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
         });
     } catch (error) {
@@ -46,7 +47,7 @@ async function getResourceWithExtraOptions (url, extraOptions) {
 async function postResource (url, body, extraOptions) {
     const requestOptions = getRequestOptions('POST');
     try {
-        return axios.post(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
+        return http.post(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
         });
     } catch (error) {
@@ -59,7 +60,7 @@ async function postResource (url, body, extraOptions) {
 async function postUnauthenticatedResource (url, body) {
     
     try {
-        return axios.post(url, body).then((response) =>{
+        return http.post(url, body).then((response) =>{
             return response.data;
         });
     } catch (error) {
@@ -72,7 +73,7 @@ async function postUnauthenticatedResource (url, body) {
 async function putResource (url, body, extraOptions) {
     const requestOptions = getRequestOptions('PUT');
     try {
-        return axios.put(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
+        return http.put(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
         });
     } catch (error) {
@@ -85,7 +86,7 @@ async function putResource (url, body, extraOptions) {
 async function deleteResource (url, extraOptions) {
     const requestOptions = getRequestOptions('DELETE');
     try {
-        return axios.delete(url, {...requestOptions, ...extraOptions}).then((response) =>{
+        return http.delete(url, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
         });
     } catch (error) {
