@@ -22,7 +22,7 @@ public class Token {
     @Id
     @Column(name = "id")
     private Long id;
-    @Column(name = "token")
+    @Column(name = "token",unique = true)
     private String token;
     @Column(name = "jwt_token")
     private String jwtToken;

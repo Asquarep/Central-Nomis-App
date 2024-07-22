@@ -102,10 +102,5 @@ public class UserController {
 
     }
 
-    @GetMapping(BASE_VERSION + "/verify-mfa/{mfaToken}")
-    public ResponseEntity<AuthenticationResponse> verifyMfaToken(@PathVariable("mfaToken") String mfaToken) {
-        log.info("Verifying MFA token");
-        return ResponseEntity.ok(userService.verifyMfaToken(mfaToken));
-    }
 
 }

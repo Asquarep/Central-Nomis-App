@@ -60,4 +60,41 @@ public class EmailServiceImpl {
 
 
 
+    @Async
+    public void sendMfaTokenEmail(
+            String to,
+            String userName,
+            EMAILTemplateName emailTemplateName,
+            String  mfaToken,
+            String subject
+
+
+    ) throws MessagingException {
+
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, MULTIPART_MODE_MIXED, UTF_8.name());
+
+            String emailBody = String.format("Hello, %s\n" +
+                    "You have enabled Multi-factor Authentication.use the token below to Verify your MFA. \n" +
+                    "token: " +  mfaToken + "\n" +
+                    "Best regards, \n" +
+                    "Nomis Team", userName,  mfaToken);
+
+            helper.setFrom("testnomiscentral@gmail.com");
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(emailBody);
+
+            mailSender.send(mimeMessage);
+            log.info("MFA  Token sent successfully to {}", to);
+        } catch (MessagingException ex) {
+            log.error("Failed to send token to {}: {}", to, ex.getMessage());
+            throw new MailNotSentException("Mail not sent to " + to);
+        }
+    }
+
+
+
 }

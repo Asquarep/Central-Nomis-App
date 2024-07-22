@@ -92,6 +92,7 @@ public class User extends Audit  {
     @PreUpdate
     private void updateUsername(){
         userName = email;
+//        this.userUuid = UUID.randomUUID();
     }
 
 
