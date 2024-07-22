@@ -36,9 +36,9 @@ const CboProjects = () => {
    },[])
 
    const FetchCboProjectList = () => {
-      apiHelper.getResource(`${url}cbo-projects`)
+      apiHelper.getResource(`${url}cbo-projects/page-query?page=0&size=10000`)
       .then((response) => {
-         setFetchedCboProjectList(response.data)
+         setFetchedCboProjectList(response.content)
       })
       .catch((err) => {
          console.log(err);
@@ -85,54 +85,30 @@ const CboProjects = () => {
    const columns = useMemo(
       () => [
          {
-            accessorKey: 'firstName', //access nested data with dot notation
-            header: 'First Name',
+            accessorKey: 'id', //access nested data with dot notation
+            header: 'ID',
             size: 150,
          },
          {
-            accessorKey: 'lastName',
-            header: 'Last Name',
+            accessorKey: 'cboName',
+            header: 'CBO Name',
             size: 150,
          },
          {
-            accessorKey: 'username', //normal accessorKey
-            header: 'UserName',
+            accessorKey: 'donorName', //normal accessorKey
+            header: 'Donor Name',
             size: 200,
          },
          {
-            accessorKey: 'roles',
-            header: 'User Group',
+            accessorKey: 'implementerName',
+            header: 'Implementer Name',
             size: 150,
-            Cell: ({ cell }) => (
-               <Box
-                  component="span"
-                  sx={(theme) => ({
-                     p: '0.25rem',
-                  })}
-               >
-                  {cell.getValue()?.map((each) => (<Box key={each}>{each}</Box>))}
-               </Box>
-            ),
+            
          },
          {
-            accessorKey: 'enabled',
-            header: 'Status',
-            size: 150,
-            Cell: ({ cell }) => (
-               <Box
-                  component="span"
-                  sx={(theme) => ({
-                     backgroundColor:
-                        cell.getValue() === true ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
-                     borderRadius: '0.25rem',
-                     color: cell.getValue() === true ? '#0B795F' : '#F45B69',
-                     maxWidth: '9ch',
-                     p: '0.25rem',
-                  })}
-               >
-                  {cell.getValue() === true ? 'Enabled' : 'Disabled'}
-               </Box>
-            ),
+            accessorKey: 'description',
+            header: 'Project',
+            size: 150
          }
       ],
       [],

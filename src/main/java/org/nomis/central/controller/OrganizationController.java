@@ -44,7 +44,7 @@ public class OrganizationController {
         return ResponseEntity.ok(organizationService.getAllOrganizations());
     }
 
-    @GetMapping("/hierarchy/{parentOrgUnitId}/{orgUnitLevelId}")
+    @GetMapping(BASE_VERSION + "/hierarchy/{parentOrgUnitId}/{orgUnitLevelId}")
     //  @PreAuthorize("hasAnyAuthority('organisation_unit_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<OrganizationResponse>> getOrganisationUnitSubsetByParentOrganisationUnitIdAndOrganisationUnitLevelId(@PathVariable Long parentOrgUnitId, @PathVariable Long orgUnitLevelId, @PageableDefault(300) Pageable pageable) {
         Page<OrganisationUnitHierarchy> page = organizationService.getOrganisationUnitHierarchies(parentOrgUnitId, orgUnitLevelId, pageable);

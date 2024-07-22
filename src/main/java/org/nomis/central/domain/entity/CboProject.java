@@ -35,7 +35,7 @@ public class CboProject extends Audit {
     private Long implementerId;
     @Basic
     @Column(name = "archived")
-    private Long archived;
+    private int archived;
 
     @Basic
     @Column(name = "description")
