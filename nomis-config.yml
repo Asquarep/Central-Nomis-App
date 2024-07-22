@@ -52,6 +52,6 @@ springdoc:
     swagger-ui:
         path: /swagger-ui.html
         operationsSorter: method
-#logging:
-#    level:
-#        root: debug
+logging:
+    level:
+        root: debug

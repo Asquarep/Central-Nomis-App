@@ -326,7 +326,6 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    @Transactional
     public AuthenticationResponse verifyMfaToken(String mfaToken) {
         log.info("Verifying MFA token: {}", mfaToken);
 
