@@ -76,10 +76,10 @@ public class ApiMapper {
     public UserResponse mapUserToResponse(User user) {
 
         UserResponse response = new UserResponse();
-        OrganisationUnit organisationUnit = organisationUnitRepository.findById(user.getCurrentOrganisationUnitId())
-                .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
+//        OrganisationUnit organisationUnit = organisationUnitRepository.findById(user.getCurrentOrganisationUnitId())
+//                .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
 
-        response.setCurrentOrganisationUnitName(organisationUnit.getName());
+//        response.setCurrentOrganisationUnitName(organisationUnit.getName());
         BeanUtils.copyProperties(user, response);
 
         
@@ -99,11 +99,11 @@ public class ApiMapper {
                 .collect(Collectors.toList());
         response.setPermissions(permissionResponses);
         // Map organisation ids
-        List<Long> organisationResponses = applicationUserOrganisationUnitRepository
-                .findByUserId(user.getId()).stream()
-                        .map(each-> each.getOrganisationUnitId())
-                                .collect(Collectors.toList());
-        response.setOrganisationIds(organisationResponses);
+//        List<Long> organisationResponses = applicationUserOrganisationUnitRepository
+//                .findByUserId(user.getId()).stream()
+//                        .map(each-> each.getOrganisationUnitId())
+//                                .collect(Collectors.toList());
+//        response.setOrganisationIds(organisationResponses);
 
         return response;
     }

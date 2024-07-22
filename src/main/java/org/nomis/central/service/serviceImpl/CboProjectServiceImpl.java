@@ -79,7 +79,7 @@ public class CboProjectServiceImpl implements CboProjectService {
             throw new EntityAlreadyExistException("Cbo Project already exists");
         });
         cboProject.setUid(String.valueOf(UUID.randomUUID()));
-//        cboProject.setArchived(UN_ARCHIVED);
+        cboProject.setArchived(UN_ARCHIVED);
         cboProject = repository.save(cboProject);
 
         return cboProject;

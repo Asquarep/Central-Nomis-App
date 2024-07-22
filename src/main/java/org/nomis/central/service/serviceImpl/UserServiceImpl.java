@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.ApplicationUserCboProject;
 import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
@@ -64,8 +65,8 @@ public class UserServiceImpl implements UserService {
         Set<Role> roles = assignRolesToUser(request);
 
         // Find the organization by its name
-        organisationUnitRepository.findById(request.getOrganisationId())
-                .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
+//        organisationUnitRepository.findById(request.getOrganisationId())
+//                .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
         var user = User.builder()
                 .firstName(request.getFirstName())
@@ -75,13 +76,14 @@ public class UserServiceImpl implements UserService {
                 .email(request.getEmail())
                 .accountLocked(false)
                 .verified(false)
-                .currentOrganisationUnitId(request.getOrganisationId())
+//                .currentOrganisationUnitId(request.getOrganisationId())
                 .roles(roles)// Set the roles
                 .build();
 
         User savedUser = userRepository.save(user);
 
         AssignUserToOrganisation(request, savedUser);
+        AssignUserToCBOProjects();
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
@@ -93,6 +95,8 @@ public class UserServiceImpl implements UserService {
                 .data(userResponse)
                 .build();
     }
+
+
 
     private void checkUserInfoByEmail(RegistrationRequest request) {
         var userOptional = userRepository.findByEmail(request.getEmail());
@@ -204,6 +208,10 @@ public class UserServiceImpl implements UserService {
                 })
                 .collect(Collectors.toSet());
         applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+    }
+
+    private void AssignUserToCBOProjects() {
+//        ApplicationUserCboProject
     }
 
 

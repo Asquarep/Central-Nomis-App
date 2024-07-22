@@ -38,6 +38,7 @@ public class RegistrationRequest{
     private String  organizationName;
     private Long organisationId;
     private List<Long> organisationIds;
+    private List<Long> cboProjectIds;
 
 }
 

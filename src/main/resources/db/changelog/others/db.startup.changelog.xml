@@ -117,7 +117,7 @@
             <column name="cbo_id" type="BIGINT"/>
             <column name="donor_id" type="BIGINT"/>
             <column name="implementer_id" type="BIGINT"/>
-            <column name="archived" type="BIGINT"/>
+            <column name="archived" type="INTEGER"/>
             <column name="description" type="VARCHAR"/>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
             <column name="cbo_uid" type="UUID"/>
