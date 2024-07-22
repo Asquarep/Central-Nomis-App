@@ -1,0 +1,111 @@
+package org.nomis.central.service.serviceImpl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.nomis.central.domain.entity.Donor;
+import org.nomis.central.exception.EntityAlreadyExistException;
+import org.nomis.central.repository.DonorRepository;
+import org.nomis.central.service.DonorService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+@Slf4j
+public class DonorServiceImpl implements DonorService {
+    private final DonorRepository repository;
+    public static final int UN_ARCHIVED = 0;
+    public static final int ARCHIVED = 1;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Donor> findAll() {
+        return repository.findAllByArchivedOrderByIdDesc(UN_ARCHIVED);
+    }
+
+    @Override
+    public Page<Donor> findAll(Pageable pageable) {
+        Page<Donor> entityPage = repository.findAllByArchivedOrderByIdDesc(UN_ARCHIVED, pageable);
+        List<Donor> entities = entityPage.getContent();
+
+        return new PageImpl<>(entities, pageable, entityPage.getTotalElements());
+    }
+
+    @Override
+    public Donor save(Donor entity) {
+        boolean nameExists = repository.nameExists(entity.getName());
+        if (nameExists) {
+            throw new EntityAlreadyExistException("Donor already exixts");
+        }
+        if (StringUtils.isBlank(entity.getCode())) {
+            entity.setCode(UUID.randomUUID().toString());
+        }
+        if (entity.getUid() == null) {
+            entity.setUid(String.valueOf(UUID.randomUUID()));
+        }
+        entity.setArchived(UN_ARCHIVED);
+
+        return repository.save(entity);
+    }
+
+    @Override
+    public List<Donor> save(List<Donor> entities) {
+        Set<Donor> donors = new HashSet<>();
+        entities.forEach(entity -> {
+            boolean nameExists = repository.nameExists(entity.getName());
+            if (!nameExists) {
+                if (StringUtils.isBlank(entity.getCode())) {
+                    entity.setCode(UUID.randomUUID().toString());
+                }
+                entity.setArchived(UN_ARCHIVED);
+                donors.add(entity);
+            }
+        });
+
+        return (List<Donor>) repository.saveAll(donors);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Donor> findById(Long id) {
+        return repository.findById(id);
+    }
+
+    @Override
+    public Donor update(Donor entity, Long id) {
+        Optional<Donor> optional = findById(id);
+        if (optional.isPresent()) {
+            entity.setArchived(UN_ARCHIVED);
+            entity.setId(optional.get().getId());
+            return repository.save(entity);
+        }
+        return null;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        Optional<Donor> donor = repository.findById(id);
+        if (donor.isPresent()) {
+            Donor updateDonor = donor.get();
+            updateDonor.setArchived(ARCHIVED);
+            repository.save(updateDonor);
+        }
+    }
+
+    public Optional<Donor> findByNameAndArchived(String name){
+        return repository.findByNameAndArchived(name, UN_ARCHIVED);
+    }
+
+}

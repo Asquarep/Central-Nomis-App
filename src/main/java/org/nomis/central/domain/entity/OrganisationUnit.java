@@ -54,7 +54,14 @@ public class OrganisationUnit {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private Integer archived;
+
+    @Transient
+    private String parentOrganisationUnitName;
+    @Transient
+    private String parentParentOrganisationUnitName;
+    @Transient
+    private Long householdMaxCount;
 
 
 }

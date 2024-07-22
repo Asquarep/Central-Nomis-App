@@ -14,6 +14,6 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
     Optional<Role> findByCode(String code);
 
-    @Query(value = "SELECT * FROM role WHERE name in (?1) AND archived=0", nativeQuery = true)
-    List<Role> findAllInRolesNames(Set<String> names);
+    @Query(value = "SELECT * FROM role WHERE code in (?1) AND archived=0", nativeQuery = true)
+    List<Role> findAllInRolesCodes(Set<String> codes);
 }

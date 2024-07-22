@@ -40,7 +40,7 @@ public class OrganisationUnitLevel extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived=0;
+    private Integer archived=0;
 
 
 }

@@ -25,4 +25,6 @@ public class UserResponse {
     private String currentOrganisationUnitName;
     private Long currentOrganisationUnitId;
 
+    private Long currentCboProjectId;
+
 }

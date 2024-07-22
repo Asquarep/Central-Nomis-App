@@ -32,7 +32,7 @@ async function getResource (url) {
     }
 }
 
-async function getResourceWithExtraOptions (url, extraOptions) {
+async function getResourceWithExtraOptions(url, extraOptions) {
     const requestOptions = getRequestOptions('GET');
     try {
         return axios.get(url, {...requestOptions, ...extraOptions}).then((response) =>{
