@@ -77,7 +77,7 @@ public class EmailServiceImpl {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, MULTIPART_MODE_MIXED, UTF_8.name());
 
             String emailBody = String.format("Hello, %s\n" +
-                    "You have enabled Multi-factor Authentication.here is your token to activate your account. \n" +
+                    "You have enabled Multi-factor Authentication.use the token below to Verify your MFA. \n" +
                     "token: " +  mfaToken + "\n" +
                     "Best regards, \n" +
                     "Nomis Team", userName,  mfaToken);
@@ -88,9 +88,9 @@ public class EmailServiceImpl {
             helper.setText(emailBody);
 
             mailSender.send(mimeMessage);
-            log.info("Email sent successfully to {}", to);
+            log.info("MFA  Token sent successfully to {}", to);
         } catch (MessagingException ex) {
-            log.error("Failed to send email to {}: {}", to, ex.getMessage());
+            log.error("Failed to send token to {}: {}", to, ex.getMessage());
             throw new MailNotSentException("Mail not sent to " + to);
         }
     }

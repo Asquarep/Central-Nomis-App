@@ -56,11 +56,14 @@ public class UserServiceImpl implements UserService {
     private final ApiMapper apiMapper;
     private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
     private final ApplicationUserRoleRepository applicationUserRoleRepository;
+    private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
 
 
     @Override
     public ApiResponse register(ManagedUserVM request) throws MessagingException {
+
         checkUserInfoByEmail(request);
+
         // Find the roles by their names
         Set<Role> roles = assignRolesToUser(request);
 
@@ -76,14 +79,14 @@ public class UserServiceImpl implements UserService {
                 .email(request.getEmail())
                 .accountLocked(false)
                 .verified(false)
-//                .currentOrganisationUnitId(request.getOrganisationId())
-                .roles(roles)// Set the roles
+                .currentOrganisationUnitId(request.getOrganisationId())
+                .roles(roles)
                 .build();
 
         User savedUser = userRepository.save(user);
 
-        AssignUserToOrganisation(request, savedUser);
-        AssignUserToCBOProjects();
+        //AssignUserToOrganisation(request, savedUser);
+        AssignUserToCBOProjects(request,savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
@@ -97,6 +100,16 @@ public class UserServiceImpl implements UserService {
     }
 
 
+
+
+//    private void checkUserInfoByEmail(String email) {
+//        Optional<User> user= userRepository.findByEmail(email);
+//        if (user.isPresent()){
+//            throw new EntityAlreadyExistException("User already exist");
+//        }
+////        return user;
+//
+//    }
 
     private void checkUserInfoByEmail(RegistrationRequest request) {
         var userOptional = userRepository.findByEmail(request.getEmail());
@@ -179,7 +192,10 @@ public class UserServiceImpl implements UserService {
 
         // Save the user to update roles and details
         User savedUser = userRepository.save(user);
-        AssignUserToOrganisation(request, savedUser);
+
+        //AssignUserToOrganisation(request, savedUser);
+
+        AssignUserToCBOProjects(request,savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
 
@@ -197,21 +213,29 @@ public class UserServiceImpl implements UserService {
     }
 
     // Save all ApplicationUserOrganisationUnits to the repository
-    private void AssignUserToOrganisation(RegistrationRequest request, User user) {
-        // Create and save new ApplicationUserOrganisationUnit entries
-        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId -> {
-                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-                    appUserOrgUnit.setUserId(user.getId());
-                    return appUserOrgUnit;
+//    private void AssignUserToOrganisation(RegistrationRequest request, User user) {
+//        // Create and save new ApplicationUserOrganisationUnit entries
+//        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
+//                .map(orgUnitId -> {
+//                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
+//                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+//                    appUserOrgUnit.setUserId(user.getId());
+//                    return appUserOrgUnit;
+//                })
+//                .collect(Collectors.toSet());
+//        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+//    }
+
+    private void AssignUserToCBOProjects(RegistrationRequest request, User user) {
+        Set<ApplicationUserCboProject> appUserCboProjects = request.getCboProjectIds().stream()
+                .map(cboProjectId-> {
+                    ApplicationUserCboProject applicationUserCboProject = new ApplicationUserCboProject();
+                    applicationUserCboProject.setCboProjectId(cboProjectId);
+                    applicationUserCboProject.setApplicationUserId(user.getId());
+                    return applicationUserCboProject;
                 })
                 .collect(Collectors.toSet());
-        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
-    }
-
-    private void AssignUserToCBOProjects() {
-//        ApplicationUserCboProject
+        applicationUserCboProjectRepository.saveAll(appUserCboProjects);
     }
 
 
