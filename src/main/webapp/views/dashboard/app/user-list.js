@@ -42,6 +42,9 @@ const UserList = () => {
    const handleEdit = (data) => {
       customNavigate("../system-configuration/editUser", data)
    }
+   const handleAssignCboProjects = (data) => {
+      customNavigate("../system-configuration/editUser", data)
+   }
 
    const toggleDeleteModalForRow = (data) => {
       setSelectedRow(data)
@@ -66,6 +69,11 @@ const UserList = () => {
       {
          display: "Edit",
          handleClick: handleEdit,
+         icon: <EditOutlinedIcon/>
+      },
+      {
+         display: "Assign CBO Projects",
+         handleClick: handleAssignCboProjects,
          icon: <EditOutlinedIcon/>
       },
       {

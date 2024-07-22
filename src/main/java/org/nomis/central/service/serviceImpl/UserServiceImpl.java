@@ -232,10 +232,13 @@ public class UserServiceImpl implements UserService {
                     ApplicationUserCboProject applicationUserCboProject = new ApplicationUserCboProject();
                     applicationUserCboProject.setCboProjectId(cboProjectId);
                     applicationUserCboProject.setApplicationUserId(user.getId());
+                    applicationUserCboProject.setApplicationUserByUserId(user);
+                    applicationUserCboProject.setApplicationUserByApplicationUserId(user);
                     return applicationUserCboProject;
                 })
                 .collect(Collectors.toSet());
-        applicationUserCboProjectRepository.saveAll(appUserCboProjects);
+        user.setApplicationUserCboProjectsById(applicationUserCboProjectRepository.saveAll(appUserCboProjects));
+//        applicationUserCboProjectRepository.saveAll(appUserCboProjects);
     }
 
 

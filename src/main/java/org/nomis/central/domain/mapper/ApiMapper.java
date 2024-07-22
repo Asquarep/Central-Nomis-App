@@ -2,11 +2,13 @@ package org.nomis.central.domain.mapper;
 
 import lombok.*;
 import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.ApplicationUserCboProject;
 import org.nomis.central.domain.entity.OrganisationUnit;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.repository.ApplicationUserCboProjectRepository;
 import org.nomis.central.repository.ApplicationUserOrganisationUnitRepository;
 import org.nomis.central.repository.OrganisationUnitRepository;
 import org.springframework.beans.BeanUtils;
@@ -16,12 +18,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.nomis.central.utils.Constants.UN_ARCHIVED;
+
 
 @RequiredArgsConstructor
 @Component
 public class ApiMapper {
     private final OrganisationUnitRepository organisationUnitRepository;
     private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
+    private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
     private final PermissionMapper permissionMapper;
 
 
@@ -104,6 +109,14 @@ public class ApiMapper {
 //                        .map(each-> each.getOrganisationUnitId())
 //                                .collect(Collectors.toList());
 //        response.setOrganisationIds(organisationResponses);
+
+        // Map cboProjects ids
+        List<Long> cboProjectIds = user.getApplicationUserCboProjectsById()
+//                .findAllByApplicationUserIdAndArchivedOrderByIdAsc(user.getId(), UN_ARCHIVED).stream()
+                .stream()
+                        .map(ApplicationUserCboProject::getCboProjectId).distinct()
+                                .collect(Collectors.toList());
+        response.setCboProjectIds(cboProjectIds);
 
         return response;
     }

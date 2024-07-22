@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
-import { Row, Col, Form, InputGroup } from 'react-bootstrap'
+import { Row, Col, Form } from 'react-bootstrap'
 import Card from '../../../components/Card'
-import { Box, Button, FormControl, InputLabel, MenuItem, OutlinedInput, Select, Typography } from '@mui/material'
+import { Box, Button, FormControl, MenuItem, Select, Typography } from '@mui/material'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined'
-import axios from 'axios'
 import { token, url } from '../../../api'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
 import { useLocation } from 'react-router-dom'
+import DualListBox from 'react-dual-listbox'
+import "react-dual-listbox/lib/react-dual-listbox.css";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -38,11 +39,14 @@ const UserAdd = (props) => {
          roles : [],
          permissions : [],
          currentOrganisationUnitName : "",
-         currentOrganisationUnitId : ""
+         currentOrganisationUnitId : "",
+         cboProjectIds: []
      }
    );
    const [organisations, setOrganisations] = useState([]);
+   const [cboProjects, setCboProjects] = useState([]);
    const [organisationsState, setOrganisationsState] = useState([]);
+   const [cboProjectsState, setCboProjectsState] = useState([]);
    const [roles, setRoles] = useState([]);
    const [roleState, setRoleState] = useState([]);
    const [disabled, setDisabled] = useState(false)
@@ -64,6 +68,11 @@ const UserAdd = (props) => {
       const value = e.target.value
       setOrganisationsState(typeof value === 'string' ? value.split(',') : value)
    }
+   const handleChangeCboProjects = (e) => {
+      // const value = e.target.value
+      // setCboProjectsState(typeof value === 'string' ? value.split(',') : value)
+      setCboProjectsState(e)
+   }
 
    const doNavigate = (link) => {
       customNavigate(link)
@@ -73,6 +82,19 @@ const UserAdd = (props) => {
       apiHelper.getResource(`${url}organizations`)
          .then((response) => {
             setOrganisations(response.data)
+         })
+         .catch((err) => {
+            console.log(err);
+         })
+   }
+   const getCboProjects = () => {
+      apiHelper.getResource(`${url}cbo-projects/page-query?page=0&size=10000`)
+         .then((response) => {
+            // setCboProjects(response.content)
+            setCboProjects(Object.entries(response.content).map(([key, value]) => ({
+               label: value.description,
+               value: value.id,
+            })))
          })
          .catch((err) => {
             console.log(err);
@@ -92,10 +114,12 @@ const UserAdd = (props) => {
       setUserData({...state, organisationId: state.currentOrganisationUnitId})
       setRoleState(state?.roles  || [])
       setOrganisationsState(state?.organisationIds || [])
+      setCboProjectsState(state?.cboProjectIds || [])
    }
    useEffect(() => {
       getOrgs()
       getRoles()
+      getCboProjects()
       if (pathname === '/system-configuration/editUser') {
          setCurrentState()
          setIsUpdatePage(true)
@@ -108,13 +132,15 @@ const UserAdd = (props) => {
    }, [])
    
    const handleSubmit = () => {
-      const data = { ...userData, roles: roleState, organisationIds: organisationsState }
+      const data = { ...userData, roles: roleState, cboProjectIds: cboProjectsState }
+      console.log("userData", data);
 
       if (isUpdatePage) {
          apiHelper.putResource(`${url}users/${state.userUuid}`, data, {}
          ).then((response) => {
             goBack()
          }).catch((error) => {
+            
             console.log(error);
          })
       } else {
@@ -189,7 +215,6 @@ const UserAdd = (props) => {
                                  <Form.Group className="col-sm-7 form-group">
                                     <FormControl sx={{ m: 0, width: "100%" }}>
                                        <Form.Label>User Groups</Form.Label>
-                                       {/* <InputLabel id="demo-multiple-name-label">Name</InputLabel> */}
                                        <Select
                                           labelId="demo-multiple-name-label"
                                           id="roles"
@@ -197,7 +222,6 @@ const UserAdd = (props) => {
                                           multiple
                                           value={roleState  || []}
                                           onChange={handleChangeRoles}
-                                          // input={<OutlinedInput label="Name" />}
                                           MenuProps={MenuProps}
                                           placeholder="Select Roles"
                                           sx={{ height: "40px" }}
@@ -206,49 +230,42 @@ const UserAdd = (props) => {
                                           {roles.map((each) => (<MenuItem
                                              key={each.name}
                                              value={each.code}
-                                          // style={getStyles(name, personName, theme)}
                                           >
                                              {each.name}
                                           </MenuItem>))}
                                        </Select>
                                     </FormControl>
                                  </Form.Group>
-                                 <Form.Group className="col-sm-7 form-group">
-                                    <Form.Label>Partner</Form.Label>
-                                    <select
-                                       sx={{ height: "40px", border:'.1px solid #eee' }}
-                                       disabled={disabled} value={userData.organisationId} name='organisationId' id='organisationId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                       <option value={''}>Select Partner</option>
-                                       {organisations.map((each) => (
-                                          <option key={`${each.name}: ${each.id}`} value={each.id}>{each.name}</option>
-                                       ))}
-                                    </select>
-                                 </Form.Group>
-                                 <Form.Group className="col-sm-7 form-group">
+
+                                 <Form.Group className="col-sm-12 form-group">
                                     <FormControl sx={{ m: 0, width: "100%" }}>
-                                       <Form.Label>Organisations</Form.Label>
-                                       {/* <InputLabel id="demo-multiple-name-label">Name</InputLabel> */}
-                                       <Select
+                                       <Form.Label>CBO Projects</Form.Label>
+                                       <DualListBox
+                                          canFilter
+                                          options={cboProjects}
+                                          onChange={handleChangeCboProjects}
+                                          selected={cboProjectsState}
+                                          style={{border: 'solid 1px #014d88', borderRadius: '5px' }}
+                                       />
+                                       {/* <Select
                                           labelId="demo-multiple-name-label"
-                                          id="organisationIds"
-                                          name='organisationIds'
+                                          id="cboProjectIds"
+                                          name='cboProjectIds'
                                           multiple
-                                          value={organisationsState}
-                                          onChange={handleChangeOrgUnits}
-                                          // input={<OutlinedInput label="Name" />}
+                                          value={cboProjectsState}
+                                          onChange={handleChangeCboProjects}
                                           MenuProps={MenuProps}
-                                          placeholder="Select Organisations"
+                                          placeholder="Select CBO Projects"
                                           sx={{ height: "40px", border:'.1px solid #eee'  }}
                                           disabled={disabled}
                                        >
-                                          {organisations.map((each) => (<MenuItem
-                                             key={`${each.id}: ${each.name}`}
+                                          {cboProjects.map((each) => (<MenuItem
+                                             key={`${each.id}: ${each.description}`}
                                              value={each.id}
-                                          // style={getStyles(name, personName, theme)}
                                           >
-                                             {each.name}
+                                             {each.description}
                                           </MenuItem>))}
-                                       </Select>
+                                       </Select> */}
                                     </FormControl>
                                  </Form.Group>
 

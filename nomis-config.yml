@@ -2,8 +2,8 @@ spring:
     datasource:
         driver-class-name: org.postgresql.Driver
         username: postgres
-        password: postgres
-        url: jdbc:postgresql://localhost:5432/nomis
+        password: 12345
+        url: jdbc:postgresql://localhost:5432/nomis_central_test_db
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
