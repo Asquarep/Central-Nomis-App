@@ -21,7 +21,7 @@ const getRequestOptions = (type) => {
     };
 }
 
-async function getResource (url, extraOptions) {
+async function getResource (url) {
     const requestOptions = getRequestOptions('GET');
     try {
         return axios.get(url, requestOptions).then((response) =>{
@@ -32,7 +32,7 @@ async function getResource (url, extraOptions) {
     }
 }
 
-async function getResourceWithExtraOptions (url, extraOptions) {
+async function getResourceWithExtraOptions(url, extraOptions) {
     const requestOptions = getRequestOptions('GET');
     try {
         return axios.get(url, {...requestOptions, ...extraOptions}).then((response) =>{
@@ -69,10 +69,26 @@ async function postUnauthenticatedResource (url, body) {
 
 }
 
-async function putResource (url, options) {
+async function putResource (url, body, extraOptions) {
+    const requestOptions = getRequestOptions('PUT');
+    try {
+        return axios.put(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
+            return response.data;
+        });
+    } catch (error) {
+        console.log(error);
+    }
+
 
 }
 
-async function deleteResource (url, options) {
-
+async function deleteResource (url, extraOptions) {
+    const requestOptions = getRequestOptions('DELETE');
+    try {
+        return axios.delete(url, {...requestOptions, ...extraOptions}).then((response) =>{
+            return response.data;
+        });
+    } catch (error) {
+        console.log(error);
+    }
 }

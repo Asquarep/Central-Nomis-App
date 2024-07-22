@@ -1,11 +1,18 @@
 package org.nomis.central.domain.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
+import org.nomis.central.domain.dto.CboProjectLocationDTO;
 
 @Entity
 @Data
+@Builder
+@RequiredArgsConstructor
+@AllArgsConstructor
 @EqualsAndHashCode
 @Table(name = "cbo_project_location", schema = "public")
 public class CboProjectLocation {
@@ -13,7 +20,7 @@ public class CboProjectLocation {
     @Id
     @Basic
     @Column(name = "id")
-    private long id;
+    private Long id;
     @Basic
     @Column(name = "cbo_project_id")
     private Long cboProjectId;
@@ -38,6 +45,16 @@ public class CboProjectLocation {
     @ManyToOne
     @JoinColumn(name = "organisation_unit_id", referencedColumnName = "id", insertable = false, updatable = false)
     private OrganisationUnit organisationUnitByOrganisationUnitId;
+
+    public static CboProjectLocation fromDto(CboProjectLocationDTO dto){
+        return CboProjectLocation.builder()
+                .id(dto.getId())
+                .cboProjectId(dto.getCboProjectId())
+                .organisationUnitId(dto.getOrganisationUnitId())
+                .archived(dto.getArchived())
+                .uid(String.valueOf(dto.getUid()))
+                .build();
+    }
 
 
 }

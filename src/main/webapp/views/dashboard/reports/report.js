@@ -10,6 +10,7 @@ import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutl
 import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
+import Filter from '../../../utilities/FilterBar';
 
 
 const report = [
@@ -117,6 +118,7 @@ const Report = () => {
                columns={columns}
                data={report}
                tableHeader={'Reports'}
+               extraComponents={<Filter />}
             />
          </Box>
        </>

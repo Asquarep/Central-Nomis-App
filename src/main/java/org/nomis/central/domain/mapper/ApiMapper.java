@@ -7,6 +7,7 @@ import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.repository.ApplicationUserOrganisationUnitRepository;
 import org.nomis.central.repository.OrganisationUnitRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
@@ -20,11 +21,13 @@ import java.util.stream.Collectors;
 @Component
 public class ApiMapper {
     private final OrganisationUnitRepository organisationUnitRepository;
+    private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
     private final PermissionMapper permissionMapper;
 
 
     public static OrganizationResponse mapOrganizationToResponse(OrganisationUnit organization) {
         OrganizationResponse response = new OrganizationResponse();
+        response.setId(organization.getId());
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
         //response.setType(organization.getType());
@@ -84,7 +87,7 @@ public class ApiMapper {
 
         // Map roles using inline lambda expression
         List<String> roleResponses = user.getRoles().stream()
-                .map(Role::getName)
+                .map(Role::getCode)
                 .collect(Collectors.toList());
         response.setRoles(roleResponses);
 
@@ -95,6 +98,12 @@ public class ApiMapper {
                 .map(ApiMapper::mapSimplePermissionToResponse)
                 .collect(Collectors.toList());
         response.setPermissions(permissionResponses);
+        // Map organisation ids
+        List<Long> organisationResponses = applicationUserOrganisationUnitRepository
+                .findByUserId(user.getId()).stream()
+                        .map(each-> each.getOrganisationUnitId())
+                                .collect(Collectors.toList());
+        response.setOrganisationIds(organisationResponses);
 
         return response;
     }

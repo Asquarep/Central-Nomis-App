@@ -123,7 +123,7 @@ public class UserServiceImpl implements UserService {
 
 
 
-    private User getCurrentLoggedInUser() {
+    public User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
@@ -345,11 +345,16 @@ public class UserServiceImpl implements UserService {
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
 
+
         return AuthenticationResponse.builder()
                 .token(savedToken.getJwtToken())
                 .MFAEnabled(true)
                 .build();
     }
+
+//    private AuthenticationResponse getAuthResponse(User user, String authToken){
+//        if (user.)
+//    }
 
 
 

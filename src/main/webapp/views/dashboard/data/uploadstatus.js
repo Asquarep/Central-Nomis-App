@@ -209,7 +209,6 @@ const UploadStatus = () => {
           customRightButtonText={"Upload Files"}
           tableHeader={"Upload Summary"}
           customRightButtonCallBackFunction={(e)=>doNavigate('/data/uploaddata')}
-          extraComponents={false}
         />
       </Box>
     </div>

@@ -1,22 +1,63 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Row, Col, Form, InputGroup } from 'react-bootstrap'
 import Card from '../../../components/Card'
-import { Button } from '@mui/material'
-import { FaEye } from "react-icons/fa"
+import { Box, Button, FormControl, MenuItem, Select, Typography } from '@mui/material'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined'
 import axios from 'axios'
 import { token, url } from '../../../api'
+import { MenuProps } from '../../../utilities/CustomValuesAndFunctions'
+import { apiHelper } from '../../../apiHelpers/apiHelper'
+import { useLocation } from 'react-router-dom'
 
 
 const RolesAdd = () => {
-
-    const [userData, setUserData] = useState();
+    const [userData, setUserData] = useState({
+        name: "",
+        description: "",
+        code: "",
+        permissions: []
+    });
+    const [permissions, setPermissions] = useState([]);
+    const [permissionsState, setPermissionsState] = useState([]);
+    const [disabled, setDisabled] = useState(false);
+    const [isUpdatePage, setIsUpdatePage] = useState(false);
+    const [isViewPage, setIsViewPage] = useState(false);
+    const location = useLocation();
+    const {pathname, state} = location;
 
     const handleChange = (e) => {
-        console.log("is changing");
         setUserData({ ...userData, [e.target.name]: e.target.value })
     }
+
+    const getPermissions = () => {
+        apiHelper.getResource(`${url}permissions`)
+           .then((response) => {
+            setPermissions(response.data)
+           })
+           .catch((err) => {
+              console.log(err);
+           })
+     }
+  
+     function setCurrentState() {
+        setUserData(state)
+        setPermissionsState(state.permissions ? 
+            state.permissions.map((each) => (each.code)) : []
+        )
+     }
+     useEffect(() => {
+        getPermissions()
+        if (pathname === '/system-configuration/editUserGroup') {
+           setCurrentState()
+           setIsUpdatePage(true)
+        } else if (pathname === '/system-configuration/viewUserGroup') {
+           setCurrentState()
+           setDisabled(true)
+           setIsViewPage(true)
+        }
+  
+     }, [])
 
     const customNavigate = useCustomNavigate()
     const doNavigate = (link) => {
@@ -24,28 +65,34 @@ const RolesAdd = () => {
     }
     const handleSubmit = () => {
         console.log(userData);
-        axios.post(`${url}notification/`, userData, 
-            { headers: { "Authorization": `Bearer ${token}` } 
-        }).then((response) => {
-            console.log("response", response);
-            doNavigate("../system-configuration/UserGroups")
-        }).catch((error) => {
-            console.log(error);
-          })
+        const data = {...userData, permissions: permissionsState}
+        if (isUpdatePage) {
+            apiHelper.putResource(`${url}roles/${state.code}`, data, {}
+            ).then((response) => {
+               goBack()
+            }).catch((error) => {
+               console.log(error);
+            })
+         } else {
+            axios.post(`${url}roles`, data, 
+                { headers: { "Authorization": `Bearer ${token}` } 
+            }).then((response) => {
+                doNavigate("../system-configuration/UserGroups")
+            }).catch((error) => {
+                console.log(error);
+            })
+        }
         doNavigate("../system-configuration/UserGroups")
     }
     const goBack = () => {
         doNavigate("../system-configuration/UserGroups")
-        console.log(userData);
     }
 
-    // const [showPassword, setShowPassword] = useState(false);
-    // const [passwordFieldShow, setPasswordFieldShow] = useState('password')
+    const handleChangePrivileges = (e) => {
+        const value = e.target.value
+        setPermissionsState(typeof value === 'string' ? value.split(',') : value)
+     }
 
-    // const toggleShowPassword = (value) => {
-    //    setShowPassword(value);
-    //    setPasswordFieldShow(value ? 'text' : 'password')
-    // }
 
     return (
         <>
@@ -55,9 +102,19 @@ const RolesAdd = () => {
                         <Card>
                             <Card.Header className="d-flex justify-content-between">
                                 <div className="header-title">
-                                    <h4 className="card-title">Create New User Role </h4>
-                                    <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user role details below</p>
+                                    {/* <h4 className="card-title">Create New User Role</h4>
+                                    <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user role details below</p> */}
+                                    {isUpdatePage && <h4 className="card-title">Edit User Role</h4>}
+                                    {isViewPage && <h4 className="card-title">View Role Details</h4>}
+                                    {(!isUpdatePage && !isViewPage) && <h4 className="card-title">Create New User Role</h4>}
+                                    {!isViewPage && <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user role details below</p>}
                                 </div>
+                                <Box onClick={() => goBack()} sx={{ boxShadow: 'none', display: "flex", justifyContent: "flex-start", marginX: "10px", cursor: 'pointer' }}>
+                                    <ArrowBackIosNewOutlinedIcon />
+                                    <Typography fontWeight={600}>
+                                        Back
+                                    </Typography>
+                                </Box>
                             </Card.Header>
                             <Card.Body>
                                 <div className="new-user-info">
@@ -65,58 +122,52 @@ const RolesAdd = () => {
                                         <div className="row">
                                             <Form.Group className="col-md-8 form-group">
                                                 <Form.Label htmlFor="name">Name Of User Role</Form.Label>
-                                                <Form.Control name='name' onChange={handleChange} type="text" id="name" placeholder="name of user role" />
+                                                <Form.Control value={userData.name} disabled={disabled} name='name' onChange={handleChange} type="text" id="name" placeholder="name of user role" />
                                             </Form.Group>
                                             <Form.Group className="col-md-8 form-group">
                                                 <Form.Label htmlFor="description">Description</Form.Label>
-                                                <Form.Control as="textarea" rows={3} name='description' onChange={handleChange} id="description" placeholder="enter brief description of the role" />
-                                            </Form.Group>
-
-                                            <Form.Group className="col-sm-8 form-group">
-                                                <Form.Label>Implementing Partner</Form.Label>
-                                                <select name='implementingPartner' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                                    <option value={''}>Select Implementing Partner</option>
-                                                    <option value={'DEC'}>DEC</option>
-                                                    <option value={'USAID'}>USAID</option>
-                                                    <option value={'Data.Fi'}>Data.Fi</option>
-                                                    <option value={'Guest User'}>Guest User</option>
-                                                    <option value={'Super Admin'}>Super Admin</option>
-                                                </select>
+                                                <Form.Control value={userData.description} disabled={disabled} as="textarea" rows={3} name='description' onChange={handleChange} id="description" placeholder="enter brief description of the role" />
                                             </Form.Group>
                                             <Form.Group className="col-sm-8 form-group">
-                                                <Form.Label>User Privileges</Form.Label>
-                                                <select name='permissionNames' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                                    <option value={''}>Select Implementing Partner</option>
-                                                    <option value={'DEC'}>DEC</option>
-                                                    <option value={'USAID'}>USAID</option>
-                                                    <option value={'Data.Fi'}>Data.Fi</option>
-                                                    <option value={'Guest User'}>Guest User</option>
-                                                    <option value={'Super Admin'}>Super Admin</option>
-                                                </select>
+                                                <FormControl sx={{ m: 0, width: "100%" }}>
+                                                    <Form.Label>User Privileges</Form.Label>
+                                                    <Select
+                                                        labelId="demo-multiple-name-label"
+                                                        id="permissions"
+                                                        name='permissions'
+                                                        multiple
+                                                        value={permissionsState}
+                                                        onChange={handleChangePrivileges}
+                                                        MenuProps={MenuProps}
+                                                        placeholder="Select Permissions"
+                                                        sx={{ height: "40px", border: '.1px solid #eee' }}
+                                                        disabled={disabled}
+                                                    >
+                                                        {permissions.map((each) => (<MenuItem
+                                                            key={`${each.code}: ${each.name}`}
+                                                            value={each.code}
+                                                        >
+                                                            {each.name}
+                                                        </MenuItem>))}
+                                                    </Select>
+                                                </FormControl>
                                             </Form.Group>
                                         </div>
-
-                                        <br />
-                                        <br />
-                                        <br />
-
-
-                                        <Button
-                                            //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                                        <br /> <br /> <br />
+                                        {!isViewPage && <Button
                                             startIcon={null}
                                             sx={{ bgcolor: '#fff', color: '#0B795F', marginX: '20px', border: '2px solid #0B795F' }}
                                             onClick={() => goBack()}
                                         >
                                             Cancel
-                                        </Button>
-                                        <Button
-                                            //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
+                                        </Button>}
+                                        {!isViewPage && <Button
                                             startIcon={null}
                                             sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
                                             onClick={handleSubmit}
                                         >
-                                            Add New Role
-                                        </Button>
+                                            {isUpdatePage ? 'Update Role': 'Add New Role'}
+                                        </Button>}
                                     </form>
                                 </div>
                             </Card.Body>

@@ -1,11 +1,6 @@
 import axios from "axios";
 import { url, token } from "../api";
 import { apiHelper } from "./apiHelper";
-import useCustomNavigate from "../utilities/useCustomNavigate";
-
-// const currentUserSubject = new BehaviorSubject(JSON.parse(localStorage.getItem('currentUser')));
-
-//const currentUserPermissions = localStorage.getItem('currentUser_Permission') ? new BehaviorSubject(JSON.parse(localStorage.getItem('currentUser_Permission'))) : null;
 
 export const authentication = {
     login,
@@ -25,7 +20,6 @@ const getRequestOptions = (type) => {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
          },
-        // body: requestBody
     };
 }
 
@@ -35,10 +29,11 @@ async function login(body, remember) {
     await apiHelper
     .postUnauthenticatedResource(`${url}authenticate`, body)
     .then(async (response) => {
-        localStorage.setItem('jwt', response.token);
+        const token = response.token
+        localStorage.setItem('jwt', token);
         await axios.get(`${url}users/account`, { 
             'Content-Type': 'application/json',
-            headers: { Authorization: `Bearer ${response.token}` }
+            headers: { Authorization: `Bearer ${token}` }
          }).then(async (res) => {
             user = res.data
             localStorage.setItem('currentUser_Permission', JSON.stringify(res.data.permissions));
@@ -58,11 +53,7 @@ async function login(body, remember) {
 function logout(history) {
 
             localStorage.clear();
-            // you can also like localStorage.removeItem('Token');
             window.location.href = "/auth/sign-in";
-            // console.log(history)
-            // history.push('/login');
-             // remove user from local storage to log user out
 }
 
 function getCurrentUserRole() {
@@ -94,30 +85,27 @@ function getCurrentUser(){
 async function fetchMe(){
     // const requestOptions = getRequestOptions("GET")
     const user = 
-
-    apiHelper
+    await apiHelper
         .getResource(`${url}users/account`, {})
         .then((response) => {
-            console.log(response);
+            // console.log(response);
             localStorage.setItem('currentUser_Permission', JSON.stringify(response.permissions));
             localStorage.setItem('currentUser_details', JSON.stringify(response));
-            return response.data;
+            return response;
         })
         .catch((error) => {
             // console.log("was error");
             return null;
         });
-
         return user;
 }
 async function getCurrentUserDetails(){
     const currentUser = JSON.parse(localStorage.getItem("currentUser_details"))
 
-    if (currentUser !== null || currentUser !== undefined) {
+    if (currentUser !== null && currentUser !== undefined) {
         return currentUser
     } else {
     const user = await fetchMe()
-    console.log(user);
         return user
     }
 }

@@ -120,7 +120,6 @@ const Beneficiary = () => {
             // customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}
             // customRightButtonText={"Add User"}
             tableHeader={"Beneficiaries Enrolled"}
-            extraComponents={false}
           />
         </Box>
       </div>
