@@ -88,12 +88,12 @@ public class User extends Audit  {
     @Transient
     private String fullName = firstName + " " + lastName;
 
-    @PrePersist
-    @PreUpdate
-    private void updateUsername(){
-        userName = email;
-//        this.userUuid = UUID.randomUUID();
-    }
+//    @PrePersist
+//    @PreUpdate
+//    private void updateUsername(){
+//        userName = email;
+////        this.userUuid = UUID.randomUUID();
+//    }
 
 
 

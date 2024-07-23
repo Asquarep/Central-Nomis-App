@@ -9,6 +9,7 @@ import { apiHelper } from '../../../apiHelpers/apiHelper'
 import { useLocation } from 'react-router-dom'
 import DualListBox from 'react-dual-listbox'
 import "react-dual-listbox/lib/react-dual-listbox.css";
+import { toast } from 'react-toastify'
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -133,11 +134,11 @@ const UserAdd = (props) => {
    
    const handleSubmit = () => {
       const data = { ...userData, roles: roleState, cboProjectIds: cboProjectsState }
-      console.log("userData", data);
 
       if (isUpdatePage) {
          apiHelper.putResource(`${url}users/${state.userUuid}`, data, {}
          ).then((response) => {
+            toast.success(response.message || "User Updated Successfully")
             goBack()
          }).catch((error) => {
             
@@ -146,6 +147,7 @@ const UserAdd = (props) => {
       } else {
          apiHelper.postResource(`${url}users/register`, data, {}
          ).then((response) => {
+            toast.success(response.message || "User Created Successfully")
             goBack()
          }).catch((error) => {
             console.log(error);

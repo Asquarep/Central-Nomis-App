@@ -81,6 +81,7 @@ public class ApiMapper {
     public UserResponse mapUserToResponse(User user) {
 
         UserResponse response = new UserResponse();
+        response.setUsername(user.getUserName());
 //        OrganisationUnit organisationUnit = organisationUnitRepository.findById(user.getCurrentOrganisationUnitId())
 //                .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
 

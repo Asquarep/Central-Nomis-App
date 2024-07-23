@@ -8,7 +8,9 @@ import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
 import { url } from '../../../api'
-import CustomDeleteModal from '../../../utilities/CustomDeleteModal';
+import CustomConfirmationModal from '../../../utilities/CustomConfirmationModal';
+import { toast } from 'react-toastify';
+import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 
 
 const UserList = () => {
@@ -20,10 +22,16 @@ const UserList = () => {
 
    const [fetchedUserList, setFetchedUserList] = useState([]);
    const [selectedRow, setSelectedRow] = useState();
-   const [openDeleteModal, setOpenDeleteModal] = useState();
+   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+   const [openActivateModal, setOpenActivateModal] = useState(false);
 
    const toggleDeleteModal = () => {
       setOpenDeleteModal(!openDeleteModal)
+      FetchUserList()
+   }
+   const toggleActivateModal = () => {
+      setOpenActivateModal(!openActivateModal)
+      FetchUserList()
    }
    useEffect(()=> {
       FetchUserList()
@@ -45,15 +53,31 @@ const UserList = () => {
    const handleAssignCboProjects = (data) => {
       customNavigate("../system-configuration/editUser", data)
    }
+   const handleActivateDeactivateUser = (data) => {
+      apiHelper.putResource(`${url}users/activation/${selectedRow.userUuid}`)
+      .then((res) => {
+         toast.success(res.message || `Successfully Activated User`)
+         toggleActivateModal()
+      })
+   }
 
    const toggleDeleteModalForRow = (data) => {
       setSelectedRow(data)
       toggleDeleteModal()
       
    }
+   const toggleActivateModalForRow = (data) => {
+      setSelectedRow(data)
+      toggleActivateModal()
+      
+   }
 
    const handleDelete = () => {
       apiHelper.deleteResource(`${url}users/${selectedRow.userUuid}`)
+      .then((res) => {
+         toast.success(res.message || `Successfully Deleted User`)
+         toggleDeleteModal()
+      })
    }
 
    const handleView = (data) => {
@@ -72,9 +96,9 @@ const UserList = () => {
          icon: <EditOutlinedIcon/>
       },
       {
-         display: "Assign CBO Projects",
-         handleClick: handleAssignCboProjects,
-         icon: <EditOutlinedIcon/>
+         display: "Activate / Deactivate User",
+         handleClick: toggleActivateModalForRow,
+         icon: <CheckOutlinedIcon/>
       },
       {
          display: "Delete",
@@ -117,7 +141,7 @@ const UserList = () => {
             ),
          },
          {
-            accessorKey: 'enabled',
+            accessorKey: 'verified',
             header: 'Status',
             size: 150,
             Cell: ({ cell }) => (
@@ -142,11 +166,17 @@ const UserList = () => {
 
    return (
       <>
-         <CustomDeleteModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
+         <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
             showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete User'}
             modalBodyText={`Are you sure you want to delete the user ${selectedRow?.firstName} ${selectedRow?.lastName}. \n
             This action cannot be undone once completed.`} successButtonText={`Delete User`}
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete} modalCancelButtonCallBack={toggleDeleteModal}
+            />
+         <CustomConfirmationModal showModal={openActivateModal} toggleModal={toggleActivateModal}
+            showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete User'}
+            modalBodyText={`Are you sure you want to ${selectedRow?.verified === false ? "activate" : "deactivate"} the user ${selectedRow?.firstName} ${selectedRow?.lastName} ?`} 
+            successButtonText={`${selectedRow?.verified === false ? "Activate User" : "Deactivate User"} `}
+            cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleActivateDeactivateUser} modalCancelButtonCallBack={toggleActivateModal}
             />
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
