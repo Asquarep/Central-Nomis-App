@@ -38,6 +38,11 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static org.nomis.central.utils.Constants.ACTIVATED;
+import static org.nomis.central.utils.Constants.ARCHIVED;
+import static org.nomis.central.utils.Constants.DEACTIVATED;
+import static org.nomis.central.utils.Constants.UN_ARCHIVED;
+
 
 @Service
 @Slf4j
@@ -154,11 +159,11 @@ public class UserServiceImpl implements UserService {
     public ApiResponse deleteUser(UUID userUuId) {
         User user = checkUserInfoByUuid(userUuId);
         // Archive the user and revoke roles
-        user.setArchived(2);
+        user.setArchived(ARCHIVED);
         user.setVerified(false); // Disable the user
 
         User saveUser = userRepository.save(user);
-        log.info("User achieve successfully {}", saveUser.getFirstName());
+        log.info("User {} archived successfully ", saveUser.getFirstName());
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -479,9 +484,10 @@ public class UserServiceImpl implements UserService {
     public ApiResponse AccountActivation(UUID userId) {
 
         return userRepository.findByUserUuid(userId).map(user -> {
-            user.setArchived(user.getArchived() == 0 ? 1 : 0);
-            userRepository.save(user);
-            String message = user.getArchived() == 1 ? "account activated." : "account deactivated.";
+            user.setArchived(user.getArchived() == ACTIVATED ? DEACTIVATED : ACTIVATED);
+
+            User savedUser = userRepository.save(user);
+            String message = savedUser.getArchived() == ACTIVATED ? "User account activated." : "User account deactivated.";
 
             return ApiResponse.builder()
                     .statusCode(String.valueOf(HttpStatus.OK.value()))

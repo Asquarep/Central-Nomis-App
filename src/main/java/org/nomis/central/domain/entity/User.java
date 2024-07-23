@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.nomis.central.utils.Constants.DEACTIVATED;
+
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -83,7 +85,7 @@ public class User extends Audit  {
 
     @Basic
     @Column(name = "archived")
-    private int archived = 0;
+    private int archived = DEACTIVATED;
 
     @Transient
     private String fullName = firstName + " " + lastName;

@@ -141,7 +141,7 @@ const UserList = () => {
             ),
          },
          {
-            accessorKey: 'verified',
+            accessorKey: 'archived',
             header: 'Status',
             size: 150,
             Cell: ({ cell }) => (
@@ -149,14 +149,14 @@ const UserList = () => {
                   component="span"
                   sx={(theme) => ({
                      backgroundColor:
-                        cell.getValue() === true ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
+                        cell.getValue() === 1 ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
                      borderRadius: '0.25rem',
-                     color: cell.getValue() === true ? '#0B795F' : '#F45B69',
+                     color: cell.getValue() === 1 ? '#0B795F' : '#F45B69',
                      maxWidth: '9ch',
                      p: '0.25rem',
                   })}
                >
-                  {cell.getValue() === true ? 'Enabled' : 'Disabled'}
+                  {cell.getValue() === 1 ? 'Enabled' : 'Disabled'}
                </Box>
             ),
          }
