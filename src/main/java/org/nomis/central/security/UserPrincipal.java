@@ -1,5 +1,6 @@
 package org.nomis.central.security;
 
+import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -7,6 +8,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.security.Principal;
 import java.util.Collection;
+
+import static org.nomis.central.utils.Constants.ARCHIVED;
+import static org.nomis.central.utils.Constants.DEACTIVATED;
 
 public class UserPrincipal implements UserDetails, Principal {
 
@@ -17,7 +21,7 @@ public class UserPrincipal implements UserDetails, Principal {
         this.user = user;
         String[] permissions = user.getRoles().stream()
                 .flatMap(role -> role.getPermissions().stream())
-                .map(permission -> permission.getCode())
+                .map(Permission::getCode)
                 .toArray(String[]::new);
         this.authorities = AuthorityUtils.createAuthorityList(permissions);
     }
@@ -59,6 +63,10 @@ public class UserPrincipal implements UserDetails, Principal {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public boolean isVerified() {
+        return user.isVerified() && user.getArchived() != DEACTIVATED && user.getArchived() != ARCHIVED;
     }
 
     @Override

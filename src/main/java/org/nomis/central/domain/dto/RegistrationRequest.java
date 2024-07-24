@@ -21,8 +21,8 @@ public class RegistrationRequest{
     @NotEmpty(message = "last name is required")
     @NotBlank(message = "last name is required")
     private String  lastName;
-
-
+    @NotBlank(message = "user name is required")
+    private String  username;
     @NotEmpty(message = "email is required")
     @Email(message = "email is invalid")
     @Email(regexp = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
@@ -37,7 +37,8 @@ public class RegistrationRequest{
     @NotBlank(message = "organization is required")
     private String  organizationName;
     private Long organisationId;
-    private List<Long> organisationIds;
+    //private List<Long> organisationIds;
+    private List<Long> cboProjectIds;
 
 }
 

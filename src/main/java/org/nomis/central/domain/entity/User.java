@@ -1,15 +1,14 @@
 package org.nomis.central.domain.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.nomis.central.utils.Constants.UN_ARCHIVED;
+
 @Entity
-@ToString
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "application_user", schema = "public")
@@ -46,8 +45,13 @@ public class User extends Audit  {
     @Column(name = "current_cbo_project_id")
     private Long currentCboProjectId;
     @Basic
-    @Column(name = "enabled")
-    private boolean enabled;
+    @Column(name = "verified")
+    private boolean verified;
+
+    @Basic
+    @Column(name = "mfa_enabled")
+    private boolean MFAEnabled;
+
     @Basic
     @Column(name = "account_locked")
     private boolean accountLocked;
@@ -60,7 +64,7 @@ public class User extends Audit  {
     private UUID userUuid;
 
     @OneToMany(mappedBy = "applicationUserByApplicationUserId")
-    private Collection<ApplicationUserCboProject> applicationUserCboProjects;
+    private Collection<ApplicationUserCboProject> applicationUserCboProjectsById;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -70,13 +74,9 @@ public class User extends Audit  {
     private Set<Role> roles;
 
     @OneToMany(mappedBy = "userByUserId")
-    @JsonIgnore
-    @ToString.Exclude
-    private Collection<ApplicationUserRole> applicationUserRoles;
+    private Collection<ApplicationUserRole> applicationUserRolesById;
 
     @OneToMany(mappedBy = "applicationUserByUserId"/*, cascade = CascadeType.PERSIST*/)
-    @JsonIgnore
-    @ToString.Exclude
     private Collection<ApplicationUserOrganisationUnit> applicationUserOrganisationUnits;
 
     @Basic
@@ -85,15 +85,18 @@ public class User extends Audit  {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private int archived = UN_ARCHIVED;
 
     @Transient
     private String fullName = firstName + " " + lastName;
 
-    @PrePersist
-    @PreUpdate
-    private void updateUsername(){
-        userName = email;
-    }
+//    @PrePersist
+//    @PreUpdate
+//    private void updateUsername(){
+//        userName = email;
+////        this.userUuid = UUID.randomUUID();
+//    }
+
+
 
 }

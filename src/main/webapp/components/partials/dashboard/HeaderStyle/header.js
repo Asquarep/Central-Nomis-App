@@ -41,17 +41,20 @@ const Header = memo((props) => {
     const headerNavbar = useSelector(SettingSelector.header_navbar)
 
     useEffect( ()=> {
-      //  authentication.getCurrentUserDetails()
-      // .then((response) => {
-      //   setLoggedInUser(response)
-      // })
-      // .catch((error) => {
+
+       authentication.getCurrentUserDetails()
+      .then((response) => {
+        setLoggedInUser(response)
+      })
+      .catch((error) => {
+        console.log("error", error);
         
-      // })
-      if (currentUser !== null && currentUser !== undefined) {
-        setLoggedInUser(currentUser)
-      }
-    },[currentUser])
+      })
+      // if (currentUser !== null && currentUser !== undefined) {
+      //   setLoggedInUser(currentUser)
+      // }
+    },[])
+    // },[currentUser])
 
     const logout = () => {
       authentication.logout()
@@ -443,7 +446,7 @@ const Header = memo((props) => {
                       className="theme-color-pink-img img-fluid avatar avatar-50 avatar-rounded"
                     />
                     <div className="caption ms-3 d-none d-md-block ">
-                      <h6 className="mb-0 caption-title">{loggedInUser ? `${loggedInUser.firstName} ${loggedInUser.firstName}` : 'John Doe'}</h6>
+                      <h6 className="mb-0 caption-title">{loggedInUser ? `${loggedInUser.firstName} ${loggedInUser.lastName}` : 'John Doe'}</h6>
                       <p className="mb-0 caption-sub-title">SI</p>
                     </div>
                   </Dropdown.Toggle>

@@ -1,26 +1,79 @@
 import React, { useEffect, useState } from 'react'
-import { Row, Col, Form, InputGroup } from 'react-bootstrap'
+import { Row, Col, Form } from 'react-bootstrap'
 import Card from '../../../components/Card'
-import { Box, Button, Typography } from '@mui/material'
-import { FaEye } from "react-icons/fa"
+import { Box, Button, FormControl, MenuItem, Select, Typography } from '@mui/material'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined'
-import axios from 'axios'
 import { token, url } from '../../../api'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
+import { useLocation } from 'react-router-dom'
+import DualListBox from 'react-dual-listbox'
+import "react-dual-listbox/lib/react-dual-listbox.css";
+import { toast } from 'react-toastify'
 
+const ITEM_HEIGHT = 48;
+const ITEM_PADDING_TOP = 8;
+const MenuProps = {
+   PaperProps: {
+      style: {
+         maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
+         width: 250,
+      },
+   },
+};
 
-const UserAdd = () => {
-
-   const [userData, setUserData] = useState();
+//  const roles2 = [{name: 'hello'},{name:'hey'}]
+const UserAdd = (props) => {
+   
+   const location = useLocation();
+   const {pathname, state} = location;
+   const [userData, setUserData] = useState(
+      {
+         id : 0,
+         firstName : "",
+         lastName : "",
+         username : "",
+         email : "",
+         phoneNumber : "",
+         enabled : null,
+         userUuid : "",
+         roles : [],
+         permissions : [],
+         currentOrganisationUnitName : "",
+         currentOrganisationUnitId : "",
+         cboProjectIds: []
+     }
+   );
    const [organisations, setOrganisations] = useState([]);
+   const [cboProjects, setCboProjects] = useState([]);
+   const [organisationsState, setOrganisationsState] = useState([]);
+   const [cboProjectsState, setCboProjectsState] = useState([]);
    const [roles, setRoles] = useState([]);
+   const [roleState, setRoleState] = useState([]);
+   const [disabled, setDisabled] = useState(false)
+   const [isViewPage, setIsViewPage] = useState(false)
+   const [isUpdatePage, setIsUpdatePage] = useState(false)
 
    const handleChange = (e) => {
-      console.log("is changing");
       setUserData({ ...userData, [e.target.name]: e.target.value })
    }
    const customNavigate = useCustomNavigate();
+
+   const handleChangeRoles = (e) => {
+      const value = e.target.value
+      setRoleState(typeof value === 'string' ? value.split(',') : value)
+   }
+
+
+   const handleChangeOrgUnits = (e) => {
+      const value = e.target.value
+      setOrganisationsState(typeof value === 'string' ? value.split(',') : value)
+   }
+   const handleChangeCboProjects = (e) => {
+      // const value = e.target.value
+      // setCboProjectsState(typeof value === 'string' ? value.split(',') : value)
+      setCboProjectsState(e)
+   }
 
    const doNavigate = (link) => {
       customNavigate(link)
@@ -28,58 +81,84 @@ const UserAdd = () => {
 
    const getOrgs = () => {
       apiHelper.getResource(`${url}organizations`)
-      .then((response) => {
-         setOrganisations(response)
-      })
-      .catch((err) => {
-         console.log(err);
-      })
-      // axios.get(`${url}organizations`
-      // ).then((response) => {
-      //    setOrganisations(response.data.data)
-      // })
+         .then((response) => {
+            setOrganisations(response.data)
+         })
+         .catch((err) => {
+            console.log(err);
+         })
+   }
+   const getCboProjects = () => {
+      apiHelper.getResource(`${url}cbo-projects/page-query?page=0&size=10000`)
+         .then((response) => {
+            // setCboProjects(response.content)
+            setCboProjects(Object.entries(response.content).map(([key, value]) => ({
+               label: value.description,
+               value: value.id,
+            })))
+         })
+         .catch((err) => {
+            console.log(err);
+         })
    }
    const getRoles = () => {
       apiHelper.getResource(`${url}roles`)
-      .then((response) => {
-         setRoles(response)
-      })
-      .catch((err) => {
-         console.log(err);
-      })
+         .then((response) => {
+            setRoles(response.data)
+         })
+         .catch((err) => {
+            console.log(err);
+         })
    }
 
+   function setCurrentState() {
+      setUserData({...state, organisationId: state.currentOrganisationUnitId})
+      setRoleState(state?.roles  || [])
+      setOrganisationsState(state?.organisationIds || [])
+      setCboProjectsState(state?.cboProjectIds || [])
+   }
    useEffect(() => {
       getOrgs()
       getRoles()
+      getCboProjects()
+      if (pathname === '/system-configuration/editUser') {
+         setCurrentState()
+         setIsUpdatePage(true)
+      }else if (pathname === '/system-configuration/viewUser') {
+         setCurrentState()
+         setDisabled(true)
+         setIsViewPage(true)
+      }
+
    }, [])
-
+   
    const handleSubmit = () => {
+      const data = { ...userData, roles: roleState, cboProjectIds: cboProjectsState }
 
-      console.log(userData);
-      axios.post(`${url}users/register`, userData
-
-      ).then((response) => {
-         console.log("response", response);
-         doNavigate("../system-configuration/userList")
-      }).catch((error) => {
-         console.log(error);
-      })
-      doNavigate("../system-configuration/userList")
+      if (isUpdatePage) {
+         apiHelper.putResource(`${url}users/${state.userUuid}`, data, {}
+         ).then((response) => {
+            toast.success(response.message || "User Updated Successfully")
+            goBack()
+         }).catch((error) => {
+            
+            console.log(error);
+         })
+      } else {
+         apiHelper.postResource(`${url}users/register`, data, {}
+         ).then((response) => {
+            toast.success(response.message || "User Created Successfully")
+            goBack()
+         }).catch((error) => {
+            console.log(error);
+         })
+      }
    }
+
    const goBack = () => {
       doNavigate("../system-configuration/userList")
-      console.log(userData);
    }
 
-
-   // const [showPassword, setShowPassword] = useState(false);
-   // const [passwordFieldShow, setPasswordFieldShow] = useState('password')
-
-   // const toggleShowPassword = (value) => {
-   //    setShowPassword(value);
-   //    setPasswordFieldShow(value ? 'text' : 'password')
-   // }
 
    return (
       <>
@@ -89,15 +168,17 @@ const UserAdd = () => {
                   <Card>
                      <Card.Header className="d-flex justify-content-between">
                         <div className="header-title">
-                           <h4 className="card-title">Add New User</h4>
-                           <p style={{ fontSize: "12", marginTop: '20px' }}>Enter new user details below</p>
+                           {isUpdatePage && <h4 className="card-title">Edit User Details</h4>}
+                           {isViewPage && <h4 className="card-title">View User Details</h4>}
+                           {(!isUpdatePage && !isViewPage) && <h4 className="card-title">Add New User</h4>}
+                           {!isViewPage && <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user details below</p>}
                         </div>
-                        <Box onClick={()=> goBack()} sx={{ boxShadow: 'none', display: "flex", justifyContent: "flex-start", marginX: "10px", cursor: 'pointer' }}>
-                        <ArrowBackIosNewOutlinedIcon />
-                        <Typography fontWeight={600}>
-                            Back
-                        </Typography>
-                    </Box>
+                        <Box onClick={() => goBack()} sx={{ boxShadow: 'none', display: "flex", justifyContent: "flex-start", marginX: "10px", cursor: 'pointer' }}>
+                           <ArrowBackIosNewOutlinedIcon />
+                           <Typography fontWeight={600}>
+                              Back
+                           </Typography>
+                        </Box>
                      </Card.Header>
                      <Card.Body>
                         <div className="new-user-info">
@@ -105,61 +186,92 @@ const UserAdd = () => {
                               <div className="row">
                                  <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="firstName">First Name:</Form.Label>
-                                    <Form.Control name='firstName' onChange={handleChange} type="text" id="firstName" placeholder="Enter First Name" />
+                                    <Form.Control disabled={disabled} value={userData.firstName} name='firstName' onChange={handleChange} type="text" id="firstName" placeholder="Enter First Name" />
                                  </Form.Group>
                                  <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="lastName">Last Name:</Form.Label>
-                                    <Form.Control name='lastName' onChange={handleChange} type="text" id="lastName" placeholder="Last Name" />
+                                    <Form.Control disabled={disabled} value={userData.lastName} name='lastName' onChange={handleChange} type="text" id="lastName" placeholder="Last Name" />
                                  </Form.Group>
                                  <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="username">Username</Form.Label>
-                                    <Form.Control name='username' onChange={handleChange} type="text" id="username" placeholder="username" />
+                                    <Form.Control disabled={disabled} value={userData.username} name='username' onChange={handleChange} type="text" id="username" placeholder="username" />
                                  </Form.Group>
                                  <Form.Group className="col-md-4 form-group">
                                     <Form.Label htmlFor="phoneNumber">Phone Number</Form.Label>
-                                    <Form.Control name='phoneNumber' onChange={handleChange} type="text" id="phoneNumber" placeholder="Phone Number" />
+                                    <Form.Control disabled={disabled} value={userData.phoneNumber} name='phoneNumber' onChange={handleChange} type="text" id="phoneNumber" placeholder="Phone Number" />
                                  </Form.Group>
                                  <Form.Group className="col-md-4  form-group">
                                     <Form.Label htmlFor="email">Email:</Form.Label>
-                                    <Form.Control name='email' onChange={handleChange} type="email" id="email" placeholder="Email" />
+                                    <Form.Control disabled={disabled} value={userData.email} name='email' onChange={handleChange} type="email" id="email" placeholder="Email" />
                                  </Form.Group>
-                                 <Row className='col-md-12 row new-user-info' style={{ marginLeft: '0px', paddingLeft: '0px', paddingRight: '0px', marginRight: '0px' }}>
+                                 {!isViewPage && <Row className='col-md-12 row new-user-info' style={{ marginLeft: '0px', paddingLeft: '0px', paddingRight: '0px', marginRight: '0px' }}>
                                     <Form.Group className="col-md-4 form-group">
                                        <Form.Label htmlFor="password">Password</Form.Label>
-                                       <Form.Control name='password' onChange={handleChange} type="password" id="password" placeholder="Password" />
+                                       <Form.Control disabled={disabled} value={userData.password} name='password' onChange={handleChange} type="password" id="password" placeholder="Password" />
                                     </Form.Group>
                                     <Form.Group className="col-md-4 form-group">
                                        <Form.Label htmlFor="confirmPassword">Confirm Password</Form.Label>
-                                       <Form.Control name='confirmPassword' onChange={handleChange} type="password" id="confirmPassword" placeholder="Confirm Password" />
+                                       <Form.Control disabled={disabled} value={userData.confirmPassword} name='confirmPassword' onChange={handleChange} type="password" id="confirmPassword" placeholder="Confirm Password" />
                                     </Form.Group>
-                                 </Row>
+                                 </Row>}
                                  <Form.Group className="col-sm-7 form-group">
-                                    <Form.Label>User Group</Form.Label>
-                                    <select name='userGroup' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                       <option value={''}>Select USer Group</option>
-                                       {roles.map((each) => (
-                                          <option value={each.name}>{each.name}</option>
-                                       ))}
-                                       {/* <option value={'DEC'}>DEC</option>
-                                       <option value={'USAID'}>USAID</option>
-                                       <option value={'Data.Fi'}>Data.Fi</option>
-                                       <option value={'Guest User'}>Guest User</option>
-                                       <option value={'Super Admin'}>Super Admin</option> */}
-                                    </select>
+                                    <FormControl sx={{ m: 0, width: "100%" }}>
+                                       <Form.Label>User Groups</Form.Label>
+                                       <Select
+                                          labelId="demo-multiple-name-label"
+                                          id="roles"
+                                          name='roles'
+                                          multiple
+                                          value={roleState  || []}
+                                          onChange={handleChangeRoles}
+                                          MenuProps={MenuProps}
+                                          placeholder="Select Roles"
+                                          sx={{ height: "40px" }}
+                                          disabled={disabled}
+                                       >
+                                          {roles.map((each) => (<MenuItem
+                                             key={each.name}
+                                             value={each.code}
+                                          >
+                                             {each.name}
+                                          </MenuItem>))}
+                                       </Select>
+                                    </FormControl>
                                  </Form.Group>
-                                 <Form.Group className="col-sm-7 form-group">
-                                    <Form.Label>Organisation</Form.Label>
-                                    <select name='organization' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
-                                       <option value={''}>Select Organisation</option>
-                                       {organisations.map((each) => (
-                                          <option value={each.name}>{each.name}</option>
-                                       ))}
-                                       {/* <option value={'USAID'}>USAID</option>
-                                       <option value={'Data.Fi'}>Data.Fi</option>
-                                       <option value={'Guest User'}>Guest User</option>
-                                       <option value={'Super Admin'}>Super Admin</option> */}
-                                    </select>
+
+                                 <Form.Group className="col-sm-12 form-group">
+                                    <FormControl sx={{ m: 0, width: "100%" }}>
+                                       <Form.Label>CBO Projects</Form.Label>
+                                       <DualListBox
+                                          canFilter
+                                          options={cboProjects}
+                                          onChange={handleChangeCboProjects}
+                                          selected={cboProjectsState}
+                                          style={{border: 'solid 1px #014d88', borderRadius: '5px' }}
+                                       />
+                                       {/* <Select
+                                          labelId="demo-multiple-name-label"
+                                          id="cboProjectIds"
+                                          name='cboProjectIds'
+                                          multiple
+                                          value={cboProjectsState}
+                                          onChange={handleChangeCboProjects}
+                                          MenuProps={MenuProps}
+                                          placeholder="Select CBO Projects"
+                                          sx={{ height: "40px", border:'.1px solid #eee'  }}
+                                          disabled={disabled}
+                                       >
+                                          {cboProjects.map((each) => (<MenuItem
+                                             key={`${each.id}: ${each.description}`}
+                                             value={each.id}
+                                          >
+                                             {each.description}
+                                          </MenuItem>))}
+                                       </Select> */}
+                                    </FormControl>
                                  </Form.Group>
+
+                                 
 
                               </div>
 
@@ -175,14 +287,15 @@ const UserAdd = () => {
                               >
                                  Cancel
                               </Button>
-                              <Button
+                              {!isViewPage && <Button
                                  //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                                  startIcon={null}
                                  sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
                                  onClick={handleSubmit}
+                                 disabled={disabled}
                               >
-                                 Add New User
-                              </Button>
+                                 {isUpdatePage ? 'Update User' : 'Add New User'}
+                              </Button>}
                            </form>
                         </div>
                      </Card.Body>

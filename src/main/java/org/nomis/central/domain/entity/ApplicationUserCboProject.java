@@ -1,15 +1,24 @@
 package org.nomis.central.domain.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
 @Entity
 @EqualsAndHashCode(callSuper = false)
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "application_user_cbo_project", schema = "public")
 public class ApplicationUserCboProject extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
-    private long id;
+    private Long id;
 
     @Basic
     @Column(name = "application_user_id")

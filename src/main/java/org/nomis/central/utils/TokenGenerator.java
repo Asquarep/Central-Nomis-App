@@ -11,11 +11,11 @@ import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
-public class TokenGenerator {
+public class   TokenGenerator {
 
     private final TokenRepository tokenRepository;
 
-    public Object generateAndSaveActivationToken(User user) {
+    public Token generateAndSaveActivationToken(User user) {
         String generateToken = generateActivationCode(4);
         var token = Token.builder()
                 .token(generateToken)
@@ -24,8 +24,23 @@ public class TokenGenerator {
                 .user(user)
                 .build();
         tokenRepository.save(token);
-        return generateToken;
+        return token;
     }
+
+
+
+//    public Token generateAndSaveMFAToken(User user, String jwtToken) {
+//        String generateToken = generateActivationCode(4);
+//        var token = Token.builder()
+//                .token(generateToken)
+//                .createdAt(LocalDateTime.now())
+//                .expiredAt(LocalDateTime.now().plusMinutes(20))
+//                .user(user)
+//                .jwtToken(jwtToken)
+//                .build();
+//        tokenRepository.save(token);
+//        return token;
+//    }
 
     public String generateActivationCode(int length) {
         String characters = "0123456789";

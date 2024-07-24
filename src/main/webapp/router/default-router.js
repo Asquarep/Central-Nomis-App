@@ -49,9 +49,10 @@ import Enrollment from '../views/dashboard/beneficiaries/enrollment';
 import Beneficiary from '../views/dashboard/beneficiaries/beneficiary';
 import UploadStatus from '../views/dashboard/data/uploadstatus';
 import UploadData from '../views/dashboard/data/uploaddata';
-import UserGroups from '../views/dashboard/app/user-group';
+import UserGroups from '../views/dashboard/app/RolesList';
 import Report from '../views/dashboard/reports/report';
 import Organization from '../views/dashboard/organizations/organization';
+import CboProjects from '../views/dashboard/cboProjects/CboProjects';
 import NewOrganization from '../views/dashboard/organizations/new-organization';
 import Account from '../views/dashboard/accounts/account';
 import Setting from '../views/dashboard/settings/setting';
@@ -173,7 +174,23 @@ export const DefaultRouter = [
                 element: <UserAdd />
             },
             {
+                path: 'system-configuration/editUser',
+                element: <UserAdd />
+            },
+            {
+                path: 'system-configuration/viewUser',
+                element: <UserAdd />
+            },
+            {
                 path: 'system-configuration/createUserGroup',
+                element: <RolesAdd />
+            },
+            {
+                path: 'system-configuration/viewUserGroup',
+                element: <RolesAdd />
+            },
+            {
+                path: 'system-configuration/editUserGroup',
                 element: <RolesAdd />
             },
             {
@@ -209,8 +226,12 @@ export const DefaultRouter = [
                 element: <Report />
             },
             {
-                path: 'system-configuration/organizations/organization',
+                path: 'system-configuration/organisations',
                 element: <Organization />
+            },
+            {
+                path: 'system-configuration/cbo-projects',
+                element: <CboProjects />
             },
             {
                 path: 'new-organization',

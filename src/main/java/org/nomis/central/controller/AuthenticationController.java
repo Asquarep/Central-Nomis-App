@@ -3,6 +3,7 @@ package org.nomis.central.controller;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.domain.dto.AuthenticationResponse;
 import org.nomis.central.service.UserService;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Slf4j
 @RequiredArgsConstructor
 public class AuthenticationController {
     private final UserService userService;
@@ -22,11 +24,15 @@ public class AuthenticationController {
     }
 
     @GetMapping(BASE_VERSION + "/activate-account/{token}")
-    public void activateAccount(@PathVariable("token") String token) throws MessagingException {
-        userService.activateAccount(token);
-
+    public ResponseEntity<AuthenticationResponse> activateAccount(@PathVariable("token") String token) throws MessagingException {
+        return ResponseEntity.ok(userService.verifyAccount(token));
     }
 
+    @GetMapping(BASE_VERSION + "/verify-mfa/{mfaToken}")
+    public ResponseEntity<AuthenticationResponse> verifyMfaToken(@PathVariable("mfaToken") String mfaToken) {
+        log.info("Verifying MFA token");
+        return ResponseEntity.ok(userService.verifyMfaToken(mfaToken));
+    }
 
 
 }

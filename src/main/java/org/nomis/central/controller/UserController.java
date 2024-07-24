@@ -5,13 +5,13 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.UserResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.UUID;
 
@@ -73,4 +73,35 @@ public class UserController {
     public ResponseEntity<ApiResponse> deleteUser(@PathVariable UUID userUuid) {
         return ResponseEntity.ok( userService.deleteUser(userUuid));
     }
+
+
+    @PutMapping(BASE_VERSION + "/activation/{userUuid}")
+    public ResponseEntity<ApiResponse> activateAndDeactivateAccount(@PathVariable("userUuid") UUID userUuid) {
+        ApiResponse apiResponse = userService.AccountActivation(userUuid);
+        return new ResponseEntity<>(apiResponse, HttpStatus.valueOf(Integer.parseInt(apiResponse.getStatusCode())));
+    }
+
+    @PatchMapping(BASE_VERSION + "/change-password/{userUuid}")
+    public ResponseEntity<ApiResponse> changePassword(@PathVariable("userUuid") UUID userUuid,@RequestBody ChangePasswordRequest request) {
+        return ResponseEntity.ok(userService.changePassword(userUuid,request));
+    }
+
+    @PostMapping(BASE_VERSION + "/forgot-password")
+    public ResponseEntity<ApiResponse> forgotPassword(@RequestBody EmailRequest request) throws MessagingException {
+        return ResponseEntity.ok(userService.forgotPassword(request));
+
+    }
+
+    @PostMapping(BASE_VERSION + "/reset-password")
+    public ResponseEntity<ApiResponse> resetPassword(@RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.ok(userService.resetPassword(request));
+    }
+
+    @PostMapping(BASE_VERSION + "/enable-mfa")
+    public ResponseEntity<ApiResponse> enableMfa() {
+        return ResponseEntity.ok(userService.enableMfaForCurrentUser());
+
+    }
+
+
 }

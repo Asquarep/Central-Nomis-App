@@ -15,12 +15,22 @@ const SignIn = () => {
 
 
   const handleSubmit = () => {
-    const loginResponse = authentication.login(userData, true)
-    if (!loginResponse) {
-      doNavigate("/verify-page");
-  } else {
-      doNavigate("/dashboard");
-  }
+    authentication.login(userData, true)
+    .then((loginResponse) => {
+      if (loginResponse.isVerified === false) {
+        doNavigate("/verify-page");
+        return;
+      } 
+      
+      if(loginResponse.mfaenabled === true) {
+        doNavigate("/mfa-verify");
+      } else {
+        doNavigate("/dashboard");
+      }
+
+    }).catch((error) => {
+
+    })
   }
 
   const handleChange = (e) => {

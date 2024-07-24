@@ -36,11 +36,10 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
+
         if (roleRepository.findByName(roleRequest.getName()).isPresent()) {
             throw new EntityAlreadyExistException("Role with name " + roleRequest.getName() + " already exists");
         }
-
-        log.info("Role Request: {}", roleRequest);
 
         validatePermissions(roleRequest);
 
@@ -165,7 +164,7 @@ public class RoleServiceImpl implements RoleService {
         }
 
         List<RoleResponse> roleResponses = roles.stream()
-                .map(role -> apiMapper.mapRoleToResponse(role))
+                .map(apiMapper::mapRoleToResponse)
                 .collect(Collectors.toList());
 
         return ApiResponse.builder()

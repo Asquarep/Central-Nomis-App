@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router-dom";
 
-const useCustomNavigate = (url) => {
+const useCustomNavigate = () => {
     const navigate = useNavigate()
     const confirmAccess = true;
 
-    const customNavigate = (path) => {
+    const customNavigate = (path, stateData) => {
       if (confirmAccess) {
-        navigate(path);
+        navigate(path, {state: stateData});
       } else {
         navigate('/dashboard');
       }

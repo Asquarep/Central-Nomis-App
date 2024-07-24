@@ -33,7 +33,7 @@ public class ApplicationCodeset extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived;
+    private Integer archived;
 
 
 }

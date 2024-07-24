@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import static org.springframework.http.HttpStatus.*;
 
 
+@Getter
 public enum ErrorCodes {
 
     NO_Code(0,NOT_IMPLEMENTED,"No code"),
@@ -18,11 +19,8 @@ public enum ErrorCodes {
     ;
 
 
-    @Getter
     private final int code;
-    @Getter
     private final String description;
-    @Getter
     private final HttpStatus httpStatusCode;
 
     ErrorCodes(int code,HttpStatus httpStatusCode, String description) {

@@ -137,7 +137,7 @@ public class JwtService {
 
     private String getPermissionsFromClaims(Claims claims){
         //Get all user roles
-        List<Role> roles = roleRepository.findAllInRolesNames(Arrays.stream(claims.get(AUTHORITIES_KEY).toString().split(","))
+        List<Role> roles = roleRepository.findAllInRolesCodes(Arrays.stream(claims.get(AUTHORITIES_KEY).toString().split(","))
                 .collect(Collectors.toSet()));
         String permits="";
         //Get all user permissions

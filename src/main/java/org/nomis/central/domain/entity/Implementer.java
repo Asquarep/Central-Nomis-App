@@ -1,20 +1,29 @@
 package org.nomis.central.domain.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import org.nomis.central.domain.dto.ImplementerDTO;
 
 import java.util.Collection;
 
 @Entity
 @Data
+@Builder
+@RequiredArgsConstructor
+@AllArgsConstructor
+//@NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "implementer", schema = "public", catalog = "nomis")
 public class Implementer extends Audit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
-    private long id;
+    private Long id;
     @Basic
     @Column(name = "name")
     private String name;
@@ -25,7 +34,7 @@ public class Implementer extends Audit {
     @Column(name = "code")
     private String code;
     @Basic
-    @Column(name = "uid", insertable = false, updatable = false)
+    @Column(name = "uid")
     private String uid;
     @Basic
     @Column(name = "mechanism")
@@ -38,7 +47,19 @@ public class Implementer extends Audit {
 
     @Basic
     @Column(name = "archived")
-    private int archived=0;
+    private Integer archived=0;
+
+    public static Implementer fromDto(ImplementerDTO dto){
+        return Implementer.builder()
+                .id(dto.getId())
+                .name(dto.getName())
+                .description(dto.getDescription())
+                .code(dto.getCode())
+                .uid(String.valueOf(dto.getUid()))
+                .mechanism(dto.getMechanism())
+                .mechanismId(dto.getMechanismId())
+                .build();
+    }
 
 
 }

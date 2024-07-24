@@ -48,7 +48,8 @@
             <column name="current_cbo_project_id" type="BIGINT"/>
             <column name="date_created" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="account_locked" type="BOOLEAN"/>
-            <column name="enabled" type="BOOLEAN"/>
+            <column name="verified" type="BOOLEAN"/>
+            <column name="mfa_enabled" type="BOOLEAN"/>
             <column name="archived" type="INTEGER"/>
             <column name="created_by" type="VARCHAR(255)"/>
             <column name="date_modified" type="TIMESTAMP WITHOUT TIME ZONE"/>
@@ -116,7 +117,7 @@
             <column name="cbo_id" type="BIGINT"/>
             <column name="donor_id" type="BIGINT"/>
             <column name="implementer_id" type="BIGINT"/>
-            <column name="archived" type="BIGINT"/>
+            <column name="archived" type="INTEGER"/>
             <column name="description" type="VARCHAR"/>
             <column defaultValueComputed="uuid_generate_v4()" name="uid" type="UUID"/>
             <column name="cbo_uid" type="UUID"/>
@@ -438,6 +439,7 @@
                 <constraints nullable="false"/>
             </column>
             <column name="expired_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
+            <column name="jwt_token" type="VARCHAR"/>
             <column name="validated_at" type="TIMESTAMP WITHOUT TIME ZONE"/>
             <column name="user_id" type="BIGINT">
                 <constraints nullable="false"/>

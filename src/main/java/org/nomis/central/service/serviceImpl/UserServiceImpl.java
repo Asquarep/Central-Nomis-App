@@ -8,14 +8,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.AuthenticationResponse;
-import org.nomis.central.domain.dto.RegistrationRequest;
-import org.nomis.central.domain.dto.UserResponse;
-import org.nomis.central.domain.entity.ApplicationUserOrganisationUnit;
+import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.ApplicationUserCboProject;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.Token;
 import org.nomis.central.domain.entity.User;
+import org.nomis.central.security.UserPrincipal;
 import org.nomis.central.service.email.EMAILTemplateName;
 import org.nomis.central.service.email.EmailServiceImpl;
 import org.nomis.central.exception.*;
@@ -30,18 +28,19 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.stream.Collectors;
+
+import static org.nomis.central.utils.Constants.ACTIVATED;
+import static org.nomis.central.utils.Constants.ARCHIVED;
+import static org.nomis.central.utils.Constants.DEACTIVATED;
+import static org.nomis.central.utils.Constants.UN_ARCHIVED;
 
 
 @Service
@@ -61,17 +60,20 @@ public class UserServiceImpl implements UserService {
     private final ApiMapper apiMapper;
     private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
     private final ApplicationUserRoleRepository applicationUserRoleRepository;
+    private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
 
 
     @Override
     public ApiResponse register(ManagedUserVM request) throws MessagingException {
+
         checkUserInfoByEmail(request);
+
         // Find the roles by their names
         Set<Role> roles = assignRolesToUser(request);
 
         // Find the organization by its name
-        organisationUnitRepository.findById(request.getOrganisationId())
-                .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
+//        organisationUnitRepository.findById(request.getOrganisationId())
+//                .orElseThrow(() -> new EntityNotFoundException("Error: Organization is not found."));
 
         var user = User.builder()
                 .firstName(request.getFirstName())
@@ -79,20 +81,22 @@ public class UserServiceImpl implements UserService {
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phoneNumber(request.getPhoneNumber())
                 .email(request.getEmail())
+                .userName(request.getUsername())
                 .accountLocked(false)
-                .enabled(false)
+                .archived(UN_ARCHIVED)
+                .verified(false)
                 .currentOrganisationUnitId(request.getOrganisationId())
-                .roles(roles)// Set the roles
+                .roles(roles)
                 .build();
 
         User savedUser = userRepository.save(user);
 
-        AssignUserToOrganisation(request, savedUser);
+        //AssignUserToOrganisation(request, savedUser);
+        AssignUserToCBOProjects(request,savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(savedUser);
 
-        // TODO sendValidationEmail(user);
-        sendValidationEmail(savedUser);
+        sendEmail(savedUser, EMAILTemplateName.ACTIVATE_ACCOUNT, request.getPassword(), "Account Activation");
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.ACCEPTED.value()))
@@ -100,6 +104,18 @@ public class UserServiceImpl implements UserService {
                 .data(userResponse)
                 .build();
     }
+
+
+
+
+//    private void checkUserInfoByEmail(String email) {
+//        Optional<User> user= userRepository.findByEmail(email);
+//        if (user.isPresent()){
+//            throw new EntityAlreadyExistException("User already exist");
+//        }
+////        return user;
+//
+//    }
 
     private void checkUserInfoByEmail(RegistrationRequest request) {
         var userOptional = userRepository.findByEmail(request.getEmail());
@@ -123,30 +139,32 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse getCurrentUserDetails() {
+        User user = getCurrentLoggedInUser();
+
+        return apiMapper.mapUserToResponse(user);
+    }
+
+
+
+    public User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
         log.info("Current user login: {}", currentUsername);
 
-        User user = userRepository.findByEmailWithRoles(currentUsername)
+        return userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
 
-        return apiMapper.mapUserToResponse(user);
     }
 
     @Transactional
     public ApiResponse deleteUser(UUID userUuId) {
         User user = checkUserInfoByUuid(userUuId);
+        // Archive the user and revoke roles
+        user.setArchived(ARCHIVED);
+        user.setVerified(false); // Disable the user
 
-        // Delete ApplicationUserOrganisationUnit entries related to the user
-        applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
-
-        // Hypothetical method to delete roles associated with the user
-        deleteUserRoles(user);
-
-        // Delete the user
-        userRepository.delete(user);
-
-        log.info("User and all related entities deleted successfully: {}", userUuId);
+        User saveUser = userRepository.save(user);
+        log.info("User {} archived successfully ", saveUser.getFirstName());
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
@@ -154,13 +172,6 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
-
-    private void deleteUserRoles(User user) {
-        // Clear the roles associated with the user
-        user.getRoles().clear();
-        // Save the user to persist changes
-        userRepository.save(user);
-    }
 
 
     @Override
@@ -187,7 +198,10 @@ public class UserServiceImpl implements UserService {
 
         // Save the user to update roles and details
         User savedUser = userRepository.save(user);
-        AssignUserToOrganisation(request, savedUser);
+
+        //AssignUserToOrganisation(request, savedUser);
+
+        AssignUserToCBOProjects(request,savedUser);
 
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
 
@@ -199,23 +213,38 @@ public class UserServiceImpl implements UserService {
     }
 
     private User checkUserInfoByUuid(UUID userUuId) {
-        User user = userRepository.findByUserUuid(userUuId)
+        return userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found with userUuId: " + userUuId));
-        return user;
+
     }
 
     // Save all ApplicationUserOrganisationUnits to the repository
-    private void AssignUserToOrganisation(RegistrationRequest request, User user) {
-        // Create and save new ApplicationUserOrganisationUnit entries
-        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
-                .map(orgUnitId -> {
-                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
-                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
-                    appUserOrgUnit.setUserId(user.getId());
-                    return appUserOrgUnit;
+//    private void AssignUserToOrganisation(RegistrationRequest request, User user) {
+//        // Create and save new ApplicationUserOrganisationUnit entries
+//        Set<ApplicationUserOrganisationUnit> appUserOrgUnits = request.getOrganisationIds().stream()
+//                .map(orgUnitId -> {
+//                    ApplicationUserOrganisationUnit appUserOrgUnit = new ApplicationUserOrganisationUnit();
+//                    appUserOrgUnit.setOrganisationUnitId(orgUnitId);
+//                    appUserOrgUnit.setUserId(user.getId());
+//                    return appUserOrgUnit;
+//                })
+//                .collect(Collectors.toSet());
+//        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+//    }
+
+    private void AssignUserToCBOProjects(RegistrationRequest request, User user) {
+        Set<ApplicationUserCboProject> appUserCboProjects = request.getCboProjectIds().stream()
+                .map(cboProjectId-> {
+                    ApplicationUserCboProject applicationUserCboProject = new ApplicationUserCboProject();
+                    applicationUserCboProject.setCboProjectId(cboProjectId);
+                    applicationUserCboProject.setApplicationUserId(user.getId());
+                    applicationUserCboProject.setApplicationUserByUserId(user);
+                    applicationUserCboProject.setApplicationUserByApplicationUserId(user);
+                    return applicationUserCboProject;
                 })
                 .collect(Collectors.toSet());
-        applicationUserOrganisationUnitRepository.saveAll(appUserOrgUnits);
+        user.setApplicationUserCboProjectsById(applicationUserCboProjectRepository.saveAll(appUserCboProjects));
+//        applicationUserCboProjectRepository.saveAll(appUserCboProjects);
     }
 
 
@@ -224,7 +253,7 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
-        log.info("User found: {}", user);
+
 
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
         log.info("User response: {}", userResponse);
@@ -250,7 +279,7 @@ public class UserServiceImpl implements UserService {
             throw  new EntityNotFoundException("No users found");
         }
         List<UserResponse> userResponses = users.stream()
-                .map(user -> apiMapper.mapUserToResponse(user))
+                .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
         log.info("Users response: {}", userResponses);
@@ -263,22 +292,220 @@ public class UserServiceImpl implements UserService {
     }
 
 
+
+/*
+
     @Override
     public AuthenticationResponse authenticate(LoginVM loginVM) {
+        // Authenticate the user with the provided email and password
         var auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginVM.getEmail(),
                         loginVM.getPassword()
                 )
         );
+
+        var userPrincipal = (UserPrincipal) auth.getPrincipal();
+        var user = userPrincipal.getUser();
+        if (user.isVerified()){
+
+            var claims = new HashMap<String, Object>();
+            var jwtToken = jwtService.generateToken(claims, userPrincipal);
+
+            String mfaToken = tokenGenerator.generateActivationCode(4);
+            // Save the generated tokens
+            saveToken(mfaToken, jwtToken, user);
+
+            // If MFA is not enabled, proceed to generate a JWT token for the user
+            if (user.isMFAEnabled()) {
+                try {
+
+                    sendMfaToken(user,mfaToken);
+
+                } catch (MessagingException e) {
+
+                    throw new EntityNotFoundException("Failed to send MFA token");
+                }
+                return AuthenticationResponse.builder()
+                        .token(null) // No JWT token yet since MFA verification is required
+                        .MFAEnabled(user.isMFAEnabled())
+                        .isVerified(user.isVerified())
+                        .build();
+            }
+
+
+
+            // Return a response with the generated JWT token and indicate that MFA is not enabled
+            return AuthenticationResponse.builder()
+                    .token(jwtToken)
+                    .MFAEnabled(false)
+                    .isVerified(user.isVerified())
+                    .build();
+        } else {
+            String verifyToken = tokenGenerator.generateActivationCode(4);
+
+            try {
+                sendMfaToken(user,verifyToken);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+
+            return AuthenticationResponse.builder()
+                    .token(null)
+                    .MFAEnabled(user.isMFAEnabled())
+                    .isVerified(user.isVerified())
+                    .build();
+        }
+    }
+*/
+
+    @Override
+    public AuthenticationResponse authenticate(LoginVM loginVM) {
+        // Authenticate the user with the provided email and password
+        var auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginVM.getEmail(),
+                        loginVM.getPassword()
+                )
+        );
+
+        var userPrincipal = (UserPrincipal) auth.getPrincipal();
+        var user = userPrincipal.getUser();
         var claims = new HashMap<String, Object>();
-        UserDetails user = (UserDetails) auth.getPrincipal();
-//        claims.put("fullName", user.getFullName());
-        var jwtToken = jwtService.generateToken(claims, user);
+        var jwtToken = jwtService.generateToken(claims, userPrincipal);
+        boolean shouldSendToken = !user.isVerified() || user.isMFAEnabled();
+        try {
+            sendAndSaveToken(user, shouldSendToken, jwtToken);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
+        }
+        return AuthenticationResponse.builder()
+                .token(shouldSendToken ? null : jwtToken)
+                .MFAEnabled(user.isMFAEnabled())
+                .isVerified(user.isVerified())
+                .build();
+    }
+
+    private void sendAndSaveToken(User user, boolean sendToken, String jwtToken) throws MessagingException {
+        if (sendToken) {
+            String mfaToken = tokenGenerator.generateActivationCode(4);
+            sendMfaToken(user, mfaToken);
+
+            Token token = Token.builder()
+                    .jwtToken(jwtToken)
+                    .token(mfaToken)
+                    .createdAt(LocalDateTime.now())
+                    .expiredAt(LocalDateTime.now().plusMinutes(20))
+                    .user(user)
+                    .build();
+
+            tokenRepository.save(token);
+        }
+    }
+
+
+    private void saveToken(String generatedToken,String jwtToken, User user) {
+        var token = new Token();
+        token.setToken(generatedToken);
+        token.setCreatedAt(LocalDateTime.now());
+        token.setExpiredAt(LocalDateTime.now().plusMinutes(20)); // adjust expiration as needed
+        token.setUser(user);
+        token.setJwtToken(jwtToken);
+        tokenRepository.save(token);
+    }
+
+
+    private void sendMfaToken(User user, String mfaToken) throws MessagingException {
+        sendMfaToUser(user, EMAILTemplateName.ENABLE_MFA, "Enable MFA", mfaToken);
+    }
+
+
+    private void sendMfaToUser(User user, EMAILTemplateName templateName, String subject, String mfaToken) throws MessagingException {
+        emailService.sendMfaTokenEmail(
+                user.getEmail(),
+                user.getLastName(),
+                templateName,
+                mfaToken, // Pass the MFA token
+                subject
+        );
+    }
+
+
+    @Override
+    public AuthenticationResponse verifyMfaToken(String mfaToken) {
+        log.info("Verifying MFA token: {}", mfaToken);
+
+        Token savedToken = tokenRepository.findByToken(mfaToken)
+                .orElseThrow(() -> new EntityNotFoundException("Invalid MFA Token"));
+
+
+        if (savedToken.getValidatedAt() != null) {
+            throw new EntityNotFoundException("Token has already been used.");
+        }
+
+        if (savedToken.getExpiredAt().isBefore(LocalDateTime.now())) {
+            throw new EntityNotFoundException("Invalid or expired MFA Token");
+        }
+
+        // Invalidate the MFA token after use
+        savedToken.setValidatedAt(LocalDateTime.now());
+        tokenRepository.save(savedToken);
+
 
         return AuthenticationResponse.builder()
-                .token(jwtToken)
+                .token(savedToken.getJwtToken())
+                .MFAEnabled(true)
                 .build();
+    }
+
+//    private AuthenticationResponse getAuthResponse(User user, String authToken){
+//        if (user.)
+//    }
+
+
+
+
+//    @Override
+//    public AuthenticationResponse authenticate(LoginVM loginVM) {
+//        var auth = authenticationManager.authenticate(
+//                new UsernamePasswordAuthenticationToken(
+//                        loginVM.getEmail(),
+//                        loginVM.getPassword()
+//                )
+//        );
+//
+//        var claims = new HashMap<String, Object>();
+//        UserDetails user = (UserDetails) auth.getPrincipal();
+////        claims.put("fullName", user.getFullName());
+//        var jwtToken = jwtService.generateToken(claims, user);
+//
+//        return AuthenticationResponse.builder()
+//                .token(jwtToken)
+//                .build();
+//    }
+//
+
+
+    @Transactional
+    @Override
+    public ApiResponse enableMfaForCurrentUser() {
+        try {
+            User currentUser = getCurrentLoggedInUser();
+            currentUser.setMFAEnabled(true);
+            userRepository.save(currentUser);
+
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message("Multi-factor authentication enabled successfully")
+                    .build();
+        }catch (Exception e){
+
+            // Handle exceptions and return an error response
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR.value()))
+                    .message("An error occurred while enabling MFA: " + e.getMessage())
+                    .build();
+        }
     }
 
 
@@ -286,8 +513,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void activateAccount(String token) {
-
+    public AuthenticationResponse verifyAccount(String token) {
+        //find the token
         Token savedToken = tokenRepository.findByToken(token).orElseThrow( ()->
                 new EntityNotFoundException("Invalid Token"));
         // if token is expired
@@ -295,29 +522,144 @@ public class UserServiceImpl implements UserService {
            // sendValidationEmail(savedToken.getUser());
             throw  new EntityNotFoundException("token has expired. A new token has been sent to the same email address");
         }
+        //find, verify, and save the user
         var user = userRepository.findById(savedToken.getUser().getId()).orElseThrow(
                 ()-> new EntityNotFoundException("user Not found"));
-        user.setEnabled(true);
-        userRepository.save(user);
+        user.setVerified(true);
+        User savedUser = userRepository.save(user);
+
+        // return jwt from the token found
         savedToken.setValidatedAt(LocalDateTime.now());
         tokenRepository.save(savedToken);
 
+        return AuthenticationResponse.builder()
+                .isVerified(savedUser.isVerified())
+                .MFAEnabled(savedUser.isMFAEnabled())
+                .token(savedToken.getJwtToken())
+                .build();
     }
 
 
-    private void sendValidationEmail(User user) throws MessagingException {
-        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
-        //send email
+
+    private void sendEmail(User user, EMAILTemplateName templateName, String password, String subject) throws MessagingException {
+//        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
 
         emailService.sendEmail(
                 user.getEmail(),
-                user.getFullName(),
-                EMAILTemplateName.ACTIVATE_ACCOUNT,
-                (String) newToken,
-                "Account_Activation"
+                user.getLastName(),
+                templateName,
+                password,
+                subject
         );
+    }
+
+
+    @Transactional
+    public ApiResponse AccountActivation(UUID userId) {
+
+        return userRepository.findByUserUuid(userId).map(user -> {
+            user.setArchived(user.getArchived() == ACTIVATED ? DEACTIVATED : ACTIVATED);
+
+            User savedUser = userRepository.save(user);
+            String message = savedUser.getArchived() == ACTIVATED ? "User account activated." : "User account deactivated.";
+
+            return ApiResponse.builder()
+                    .statusCode(String.valueOf(HttpStatus.OK.value()))
+                    .message(message)
+                    .build();
+
+        }).orElse(
+                ApiResponse.builder()
+                        .statusCode(String.valueOf(HttpStatus.NOT_FOUND.value()))
+                        .message("User not found.")
+                        .build()
+                );
+    }
+
+    @Override
+    public ApiResponse changePassword(UUID userUuid,ChangePasswordRequest request) {
+
+        User currentLoggedInUser = getCurrentLoggedInUser();
+        log.info("Current logged in user: {}", currentLoggedInUser);
+
+        if(!currentLoggedInUser.getUserUuid().equals(userUuid)){
+            log.info("Current logged in userid: {} {}", currentLoggedInUser.getUserUuid() , userUuid);
+            throw new IllegalArgumentException("Current logged in user does not have the right permissions to update this user's password.");
         }
 
+        // Check if the current password is correct
+        if (!passwordEncoder.matches(request.getCurrentPassword(), currentLoggedInUser.getPassword())) {
+            throw new EntityNotFoundException("Current password entered does not match saved password.");
+        }
+
+        // Check if the new passwords match
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new EntityNotFoundException("New passwords do not match");
+        }
+
+        // Update password
+        currentLoggedInUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(currentLoggedInUser);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Password changed successfully")
+                .build();
+    }
+
+
+    @Override
+    public  ApiResponse forgotPassword(EmailRequest request) throws MessagingException {
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        var token = tokenGenerator.generateAndSaveActivationToken(user);
+        log.info("generated token {}", token);
+
+        sendEmail(user, EMAILTemplateName.FORGOT_PASSWORD, null, "Password Reset");
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("A password reset token has been sent to  this email")
+                .build();
+    }
+
+    @Transactional
+    @Override
+    public ApiResponse resetPassword(ForgotPasswordRequest request) {
+
+        Token savedToken = tokenRepository.findByToken(
+                request.getToken()).orElseThrow(() -> new EntityNotFoundException("Invalid Token"));
+
+        if (savedToken.getValidatedAt() != null) {
+            throw new IllegalArgumentException("Token has already been used.");
+        }
+
+        if (LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
+            throw new EntityNotFoundException("Token has expired. A new token has been sent to the same email address.");
+        }
+
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new EntityNotFoundException("New passwords do not match");
+        }
+
+        User user = userRepository.findById(
+                savedToken.getUser().getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+
+        userRepository.save(user);
+
+        savedToken.setValidatedAt(LocalDateTime.now());
+
+        tokenRepository.save(savedToken);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.OK.value()))
+                .message("Password reset successfully")
+                .build();
+    }
 
 
 }

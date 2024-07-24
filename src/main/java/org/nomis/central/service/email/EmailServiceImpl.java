@@ -29,7 +29,7 @@ public class EmailServiceImpl {
             String to,
             String userName,
             EMAILTemplateName emailTemplateName,
-            String activationCode,
+            String password,
             String subject
 
     ) throws MessagingException {
@@ -40,10 +40,10 @@ public class EmailServiceImpl {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, MULTIPART_MODE_MIXED, UTF_8.name());
 
             String emailBody = String.format("Hello, %s\n" +
-                    "You are signing up on NOMIS Central Repository. here is your token to activate your account. \n" +
-                    "token = " + activationCode + "\n" +
+                    "You are signing up on NOMIS Central Repository. Here is your username and password to access your account. \n" +
+                    "username = " + userName + "\n" + "password = " + password + "\n" +
                     "Best regards, \n" +
-                    "Nomis Team", userName, activationCode);
+                    "Nomis Team", userName, password);
 
             helper.setFrom("testnomiscentral@gmail.com");
             helper.setTo(to);
@@ -57,5 +57,44 @@ public class EmailServiceImpl {
             throw new MailNotSentException("Mail not sent to " + to);
         }
     }
+
+
+
+    @Async
+    public void sendMfaTokenEmail(
+            String to,
+            String userName,
+            EMAILTemplateName emailTemplateName,
+            String  mfaToken,
+            String subject
+
+
+    ) throws MessagingException {
+
+
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, MULTIPART_MODE_MIXED, UTF_8.name());
+
+            String emailBody = String.format("Hello, %s\n" +
+                    "You have enabled Multi-factor Authentication.use the token below to Verify your MFA. \n" +
+                    "token: " +  mfaToken + "\n" +
+                    "Best regards, \n" +
+                    "Nomis Team", userName,  mfaToken);
+
+            helper.setFrom("testnomiscentral@gmail.com");
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(emailBody);
+
+            mailSender.send(mimeMessage);
+            log.info("MFA  Token sent successfully to {}", to);
+        } catch (MessagingException ex) {
+            log.error("Failed to send token to {}: {}", to, ex.getMessage());
+            throw new MailNotSentException("Mail not sent to " + to);
+        }
+    }
+
+
 
 }
