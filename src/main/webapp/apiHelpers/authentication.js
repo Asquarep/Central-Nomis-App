@@ -26,28 +26,38 @@ const getRequestOptions = (type) => {
 async function login(body, remember) {
     // const requestOptions = getRequestOptions('POST')
     let user;
+    let loginResponse;
     await apiHelper
-    .postUnauthenticatedResource(`${url}authenticate`, body)
-    .then(async (response) => {
-        const token = response.token
+    .postUnauthenticatedResource(`${url}authenticate`, body).then((res) => {
+        loginResponse = res
+        const token = res.token
         localStorage.setItem('jwt', token);
-        await axios.get(`${url}users/account`, { 
-            'Content-Type': 'application/json',
-            headers: { Authorization: `Bearer ${token}` }
-         }).then(async (res) => {
-            user = res.data
-            localStorage.setItem('currentUser_Permission', JSON.stringify(res.data.permissions));
-            localStorage.setItem('currentUser_details', JSON.stringify(res.data));
-         }).catch((error) => {
-            console.log(error);
-         })
+        return loginResponse
+    })
+    .then(async (response) => {
+        if (response.token !== null) {
+            const token = response.token
+            localStorage.setItem('jwt', token);
+            await axios.get(`${url}users/account`, { 
+                'Content-Type': 'application/json',
+                headers: { Authorization: `Bearer ${token}` }
+            }).then(async (res) => {
+                user = res.data
+                localStorage.setItem('currentUser_Permission', JSON.stringify(res.data.permissions));
+                localStorage.setItem('currentUser_details', JSON.stringify(res.data));
+            }).catch((error) => {
+                console.log(error);
+            })
+        }
         // user = await fetchMe();
-        return user.enabled;
+        // return user?.isVerified || user?.mfaenabled;
+        return loginResponse;
     }).catch((error) => {
         console.log(error);
     });
     
-    return user?.enabled;
+    // return user?.isVerified || user?.mfaenabled;
+    return loginResponse;
 }
 
 function logout(history) {

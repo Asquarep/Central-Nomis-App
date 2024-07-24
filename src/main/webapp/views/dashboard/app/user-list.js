@@ -149,14 +149,14 @@ const UserList = () => {
                   component="span"
                   sx={(theme) => ({
                      backgroundColor:
-                        cell.getValue() === 1 ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
+                        cell.getValue() === 0 ? 'rgb(100, 167, 11, 0.2)' : 'rgb(244, 91, 105, 0.2)',
                      borderRadius: '0.25rem',
-                     color: cell.getValue() === 1 ? '#0B795F' : '#F45B69',
+                     color: cell.getValue() === 0 ? '#0B795F' : '#F45B69',
                      maxWidth: '9ch',
                      p: '0.25rem',
                   })}
                >
-                  {cell.getValue() === 1 ? 'Enabled' : 'Disabled'}
+                  {cell.getValue() === 0 ? 'Enabled' : 'Disabled'}
                </Box>
             ),
          }
@@ -173,9 +173,9 @@ const UserList = () => {
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete} modalCancelButtonCallBack={toggleDeleteModal}
             />
          <CustomConfirmationModal showModal={openActivateModal} toggleModal={toggleActivateModal}
-            showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete User'}
-            modalBodyText={`Are you sure you want to ${selectedRow?.verified === false ? "activate" : "deactivate"} the user ${selectedRow?.firstName} ${selectedRow?.lastName} ?`} 
-            successButtonText={`${selectedRow?.verified === false ? "Activate User" : "Deactivate User"} `}
+            showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={`${selectedRow?.archived === 0 ? "Deactivate User" : "Activate User"} `}
+            modalBodyText={`Are you sure you want to ${selectedRow?.archived === 0 ? "deactivate" : "activate"} the user ${selectedRow?.firstName} ${selectedRow?.lastName} ?`} 
+            successButtonText={`${selectedRow?.archived === 0 ? "Deactivate User" : "Activate User"} `}
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleActivateDeactivateUser} modalCancelButtonCallBack={toggleActivateModal}
             />
          <Box sx={{ paddingY: '20px' }}>

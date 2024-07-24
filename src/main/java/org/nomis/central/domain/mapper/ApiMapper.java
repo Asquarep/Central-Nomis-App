@@ -27,7 +27,7 @@ public class ApiMapper {
     private final OrganisationUnitRepository organisationUnitRepository;
     private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
-    private final PermissionMapper permissionMapper;
+//    private final PermissionMapper permissionMapper;
 
 
     public static OrganizationResponse mapOrganizationToResponse(OrganisationUnit organization) {
@@ -52,7 +52,7 @@ public class ApiMapper {
         response.setCode(role.getCode());
 
         Set<PermissionResponse> permissionResponses = role.getPermissions().stream()
-                .map(permissionMapper::permissionToPermissionResponse)
+                .map(PermissionResponse::fromEntity)
                 .collect(Collectors.toSet());
 
         response.setPermissions(permissionResponses);

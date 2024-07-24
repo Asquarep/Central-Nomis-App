@@ -6,7 +6,7 @@ import { toast } from "react-toastify";
 
 
 const http = axios.create({
-    baseURL : url 
+    // baseURL : url 
 })
 
 http.interceptors.response.use(
@@ -15,8 +15,12 @@ http.interceptors.response.use(
     },
     error => {
         const { data: responseData, status = 400 } = error.response;
-        const { message } = responseData
-        toast.error(message || `Error: ${error.message}`);
+        if (responseData.error || responseData.errorDescription) {
+            toast.error(`Error: ${responseData.error}` || `Error: ${responseData?.errorDescription}`);
+        } else {
+            const { message } = responseData
+            toast.error(message || `Error: ${error.message}`);
+        }
     }
 );
 

@@ -8,6 +8,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import static org.nomis.central.utils.Constants.ARCHIVED;
+import static org.nomis.central.utils.Constants.DEACTIVATED;
 
 
 @Service
@@ -21,7 +23,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                     .findByEmail(userName)
                     .orElseThrow(()-> new UsernameNotFoundException("not found"));
 
-            if (user.getArchived() == 2 || user.getArchived() == 1 || !user.isVerified()) {
+            if (user.getArchived() == DEACTIVATED || user.getArchived() == ARCHIVED) {
                 throw new UsernameNotFoundException("User is archived or disabled");
             }
             return new UserPrincipal(user);

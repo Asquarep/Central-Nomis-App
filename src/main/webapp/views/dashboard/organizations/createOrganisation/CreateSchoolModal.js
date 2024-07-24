@@ -13,6 +13,9 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
         name: '',
         description: ''
     })
+    const [donorList, setDonorList] = useState([])
+    const [ipList, setIpList] = useState([])
+    const [cboList, setCboList] = useState([])
 
     const [states, setStates] = useState([])
     const [lgas, setLgas] = useState([])
@@ -26,7 +29,7 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
     //Get States from selected country
     const  GetStateByCountryId=() =>{
         async function getStateByCountryId() {
-            apiHelper.getResource(`${url}organisation-units/hierarchy/1/2`)
+            apiHelper.getResource(`${url}organizations/hierarchy/1/2?page=0&size=10000`)
             .then((response)=> {
                 const stateList = response;
                 setStates(stateList);       
@@ -106,6 +109,11 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
 
         toggleModal()
     }
+
+    useEffect(()=> {
+        GetStateByCountryId()
+
+    }, [])
     return (
         <>
             <Modal
@@ -134,7 +142,7 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
                                             <Form.Label>State</Form.Label>
                                             <select
                                                 sx={{ height: "40px", border:'.1px solid #eee' }}
-                                                 value={data.stateId} name='stateId' id='stateId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
+                                                 value={data.stateId} name='stateId' id='stateId' onChange={GetLGAs} className="selectpicker form-control" data-style="py-0">
                                                 <option value={''}>Select State</option>
                                                 {states.map((each) => (
                                                     <option key={`${each.name}: ${each.id}`} value={each.id}>{each.name}</option>
@@ -150,7 +158,7 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
                                             <Form.Label>State</Form.Label>
                                             <select
                                                 sx={{ height: "40px", border:'.1px solid #eee' }}
-                                                value={data.stateId} name='lgaId' id='lgaId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
+                                                value={data.lgaId} name='lgaId' id='lgaId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
                                                 <option value={''}>Select LGA</option>
                                                 {lgas.map((each) => (
                                                     <option key={`${each.name}: ${each.id}`} value={each.id}>{each.name}</option>
