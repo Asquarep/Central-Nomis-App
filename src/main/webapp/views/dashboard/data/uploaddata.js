@@ -15,9 +15,14 @@ import Stack from "@mui/material/Stack";
 import FileCopyIcon from "@mui/icons-material/FileCopy";
 import { Button, Form } from "react-bootstrap";
 import useCustomNavigate from "../../../utilities/useCustomNavigate";
+import showToast from "../../../utilities/CustomToast";
 
 const UploadData = () => {
-  
+
+
+  const handleConfirms = () => {
+    showToast("Hello there now", "top-end");
+  }
 
   const [fileName, setFileName] = useState('');
   const [description, setDescription] = useState('');
@@ -138,6 +143,13 @@ const UploadData = () => {
           onClick={handleConfirm}
         >
           Confirm
+        </Button>
+        <Button
+          variant="secondary"
+          style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E"  }}
+          onClick={handleConfirms}
+        >
+          Confirms
         </Button>
       </div>
     </Box>
