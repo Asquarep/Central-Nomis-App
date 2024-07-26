@@ -540,13 +540,12 @@ public class UserServiceImpl implements UserService {
     }
 
 
-
     private void sendEmail(User user, EMAILTemplateName templateName, String password, String subject) throws MessagingException {
 //        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
 
         emailService.sendEmail(
                 user.getEmail(),
-                user.getLastName(),
+                user.getUserName(),
                 templateName,
                 password,
                 subject

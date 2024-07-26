@@ -86,9 +86,14 @@ public class WebMvcConfigurerImpl implements WebMvcConfigurer {
             }
         }
 
+
         private boolean isIgnored(String path) {
-            return ignoredPaths.contains(path);
+            return ignoredPaths.stream().anyMatch(path::startsWith);
         }
+
+//        private boolean isIgnored(String path) {
+//            return ignoredPaths.contains(path);
+//        }
 
         private boolean isHandled(String path) {
             String extension = StringUtils.getFilenameExtension(path);
