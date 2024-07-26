@@ -1,5 +1,5 @@
 import axios from "axios";
-import { url, token } from "../api";
+import { url, token, setToken } from "../api";
 import { apiHelper } from "./apiHelper";
 
 export const authentication = {
@@ -32,11 +32,13 @@ async function login(body, remember) {
         loginResponse = res
         const token = res.token
         localStorage.setItem('jwt', token);
-        return loginResponse
+        setToken(token)
+        return res
     })
     .then(async (response) => {
         if (response.token !== null) {
             const token = response.token
+            setToken(token)
             localStorage.setItem('jwt', token);
             await axios.get(`${url}users/account`, { 
                 'Content-Type': 'application/json',

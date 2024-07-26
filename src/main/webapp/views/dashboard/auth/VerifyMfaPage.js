@@ -35,7 +35,7 @@ const VerifyMfaPage = () => {
         const otpToSend = otp.join('')
   
         if (isOtpComplete) {
-          apiHelper.getResource(`${url}activate-account/${otpToSend}`)
+          apiHelper.getResource(`${url}verify-mfa/${otpToSend}`)
           .then((res) => {
               const token = res.token
               localStorage.setItem('jwt', token);

@@ -1,4 +1,4 @@
-import { token } from "../api";
+import { getToken, token } from "../api";
 import http from "../settings/interceptor";
 
 
@@ -16,6 +16,7 @@ const getRequestOptions = (type) => {
         headers: { 
             'Content-Type': 'application/json',
             "Authorization": `Bearer ${token}`
+            // "Authorization": `Bearer ${getToken()}`
          },
         // body: requestBody
     };
