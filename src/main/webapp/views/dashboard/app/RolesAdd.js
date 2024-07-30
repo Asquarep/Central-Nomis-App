@@ -74,9 +74,8 @@ const RolesAdd = () => {
                console.log(error);
             })
          } else {
-            axios.post(`${url}roles`, data, 
-                { headers: { "Authorization": `Bearer ${token}` } 
-            }).then((response) => {
+            apiHelper.postResource(`${url}roles`, data, {})
+            .then((response) => {
                 doNavigate("../system-configuration/UserGroups")
             }).catch((error) => {
                 console.log(error);

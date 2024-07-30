@@ -1,5 +1,6 @@
 package org.nomis.central.config;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -35,7 +36,7 @@ public class WebMvcConfigurerImpl implements WebMvcConfigurer {
         registry.addResourceHandler("/webjars/**")
                 .addResourceLocations("classpath:/META-INF/resources/webjars/");
         registry.addResourceHandler("/resources/**")
-                .addResourceLocations("/resources/");
+                .addResourceLocations("/resources/**");
     }
 
     private class PushStateResourceResolver implements ResourceResolver {
@@ -44,7 +45,7 @@ public class WebMvcConfigurerImpl implements WebMvcConfigurer {
         private List<String> ignoredPaths = Arrays.asList("api");
 
         @Override
-        public Resource resolveResource(jakarta.servlet.http.HttpServletRequest request, String requestPath, List<? extends Resource> locations, ResourceResolverChain chain) {
+        public Resource resolveResource(HttpServletRequest request, String requestPath, List<? extends Resource> locations, ResourceResolverChain chain) {
             return resolve(requestPath, locations);
         }
 

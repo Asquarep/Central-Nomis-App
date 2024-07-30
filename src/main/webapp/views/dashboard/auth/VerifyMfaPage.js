@@ -5,7 +5,7 @@ import Card from "../../../components/Card";
 
 import coat from "../../../assets/images/coat3.png";
 import { apiHelper } from "../../../apiHelpers/apiHelper";
-import { url } from "../../../api";
+import { setToken, url } from "../../../api";
 import { toast } from "react-toastify";
 
 const VerifyMfaPage = () => {
@@ -38,7 +38,7 @@ const VerifyMfaPage = () => {
           apiHelper.getResource(`${url}verify-mfa/${otpToSend}`)
           .then((res) => {
               const token = res.token
-              localStorage.setItem('jwt', token);
+              setToken(token)
             navigate("/dashboard");
           })
         } else {

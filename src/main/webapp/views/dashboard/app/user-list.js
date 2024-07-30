@@ -34,8 +34,6 @@ const UserList = () => {
       FetchUserList()
    }
    useEffect(()=> {
-      console.log("token", token);
-      console.log("tokenFromCookie", getToken());
       FetchUserList()
    },[])
 

@@ -17,7 +17,6 @@ const SignIn = () => {
   const handleSubmit = () => {
     authentication.login(userData, true)
     .then((loginResponse) => {
-      console.log("loginResponse", loginResponse);
       if (loginResponse.isVerified === false) {
         doNavigate("/verify-page");
         return;
