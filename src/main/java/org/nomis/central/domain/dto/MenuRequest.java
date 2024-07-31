@@ -1,11 +1,10 @@
 package org.nomis.central.domain.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.nomis.central.domain.entity.Menu;
 
+import javax.validation.constraints.NotBlank;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -14,9 +13,11 @@ import java.util.UUID;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class MenuRequest {
 
     private Long id;
+    @NotBlank(message = "name is mandatory")
     private String name;
 
     private String state;

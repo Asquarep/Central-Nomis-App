@@ -49,7 +49,7 @@ public class RoleServiceImpl implements RoleService {
 
         validatePermissions(roleRequest);
 
-        Set<Menu> menus = getMenusById(roleRequest.getMenus());
+        HashSet<Menu> menus = getMenusById(roleRequest.getMenus());
 
         Role role = new Role();
         role.setName(roleRequest.getName());
@@ -73,17 +73,18 @@ public class RoleServiceImpl implements RoleService {
     }
 
 
-    private Set<Menu> getMenusById(List<Menu> menus) {
+    private HashSet<Menu> getMenusById(List<Menu> menus) {
         HashSet<Menu> menuList = new HashSet<>();
-        menus.forEach(menu -> {
+        menus.forEach(menu ->{
             Menu menu1 = menuRepository.findByIdAndArchived(menu.getId(), UN_ARCHIVED).orElse(new Menu());
-            while (menu1 != null && menu1.getId() != null) {
+            while(menu1 != null && menu1.getId() != null){
                 menuList.add(menu1);
                 menu1 = menu1.getParent();
             }
         });
         return menuList;
     }
+
 
     @Override
     public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
