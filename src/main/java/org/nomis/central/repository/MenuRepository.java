@@ -8,6 +8,7 @@ import java.util.Optional;
 
 
 public interface MenuRepository  extends JpaRepository<Menu, Long> {
+    Optional<Menu> findByIdAndArchived(Long id, int archive);
 
     List<Menu> findAllByArchivedAndParentIdOrderByIdDesc(int archived, Integer parentId);
 

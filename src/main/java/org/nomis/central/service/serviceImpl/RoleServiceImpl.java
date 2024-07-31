@@ -5,22 +5,27 @@ import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.RoleRequest;
 import org.nomis.central.domain.dto.RoleResponse;
+import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.domain.mapper.ApiMapper;
+import org.nomis.central.repository.MenuRepository;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.service.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.nomis.central.service.serviceImpl.ImplementerServiceImpl.UN_ARCHIVED;
 
 
 @Service
@@ -33,6 +38,7 @@ public class RoleServiceImpl implements RoleService {
     private final UserRepository userRepository;
     private Set<Permission> permissions;
     private final ApiMapper apiMapper;
+    private final MenuRepository menuRepository;
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
@@ -43,11 +49,15 @@ public class RoleServiceImpl implements RoleService {
 
         validatePermissions(roleRequest);
 
+        Set<Menu> menus = getMenusById(roleRequest.getMenus());
+
         Role role = new Role();
         role.setName(roleRequest.getName());
         role.setCode(roleRequest.getName().replace(" ", "_"));
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
+        role.setMenu(menus);
+        role.setArchived(UN_ARCHIVED);
 
         Role savedRole = roleRepository.save(role);
         log.info("Role Saved: {}", savedRole);
@@ -60,6 +70,19 @@ public class RoleServiceImpl implements RoleService {
                 .data(roleResponse)
                 .build();
 
+    }
+
+
+    private Set<Menu> getMenusById(List<Menu> menus) {
+        HashSet<Menu> menuList = new HashSet<>();
+        menus.forEach(menu -> {
+            Menu menu1 = menuRepository.findByIdAndArchived(menu.getId(), UN_ARCHIVED).orElse(new Menu());
+            while (menu1 != null && menu1.getId() != null) {
+                menuList.add(menu1);
+                menu1 = menu1.getParent();
+            }
+        });
+        return menuList;
     }
 
     @Override
