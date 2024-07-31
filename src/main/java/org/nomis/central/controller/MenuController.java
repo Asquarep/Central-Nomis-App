@@ -23,7 +23,8 @@ public class MenuController {
 
 
     @PostMapping(BASE_VERSION + "/save")
-    public ResponseEntity<ApiResponse> saveMemu(MenuRequest request){
+    //@PreAuthorize("hasAnyAuthority('admin_write', 'admin_read', 'admin_delete', 'all_permission')")
+    public ResponseEntity<ApiResponse> saveMemu(@Valid @RequestBody MenuRequest request){
         return ResponseEntity.ok(menuService.saveMenu(request));
     }
 
