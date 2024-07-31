@@ -47,5 +47,6 @@ public class MenuRequest {
     private String parentName;
 
     private Integer parentId;
+
     private Set<Menu> subs = new TreeSet<>();
 }
