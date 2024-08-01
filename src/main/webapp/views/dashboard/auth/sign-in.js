@@ -17,8 +17,13 @@ const SignIn = () => {
   const handleSubmit = () => {
     authentication.login(userData, true)
     .then((loginResponse) => {
-      if (!loginResponse) {
+      if (loginResponse.isVerified === false) {
         doNavigate("/verify-page");
+        return;
+      } 
+      
+      if(loginResponse.mfaenabled === true) {
+        doNavigate("/mfa-verify");
       } else {
         doNavigate("/dashboard");
       }

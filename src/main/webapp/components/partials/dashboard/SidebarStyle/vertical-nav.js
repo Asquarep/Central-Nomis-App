@@ -561,6 +561,43 @@ const VerticalNav = memo((props) => {
           <Accordion.Collapse eventKey="sidebar-auth">
             <ul className="sub-nav">
               <li className="nav-item">
+                <Link
+                  className={`${
+                    location.pathname === "/auth/sign-up" ? "active" : ""
+                  } nav-link`}
+                  to="#"
+                  style={{ backgroundColor: "#0C795E", color: "#fff" }}
+                  onClick={(e) =>
+                    navigate("../system-configuration/menu-managements")
+                  }
+                >
+                  <i className="icon" style={{ color: "#fff" }}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="10"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <g>
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="8"
+                          fill="currentColor"
+                        ></circle>
+                      </g>
+                    </svg>
+                  </i>
+                  <i className="sidenav-mini-icon" style={{ color: "#fff" }}>
+                    {" "}
+                    M{" "}
+                  </i>
+                  <span className="item-name" style={{ color: "#fff" }}>
+                      Menu Management
+                  </span>
+                </Link>
+              </li>
+              <li className="nav-item">
                 {/* <Link
                     className={`${
                       location.pathname === "/auth/sign-in" ? "active" : ""

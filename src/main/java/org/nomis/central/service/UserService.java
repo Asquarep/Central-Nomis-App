@@ -16,7 +16,7 @@ public interface UserService {
 
     AuthenticationResponse authenticate(LoginVM loginVM);
 
-    void verifyAccount(String token) throws MessagingException;
+    AuthenticationResponse verifyAccount(String token) throws MessagingException;
 
     ApiResponse findByUserUuId(UUID userUuId);
 

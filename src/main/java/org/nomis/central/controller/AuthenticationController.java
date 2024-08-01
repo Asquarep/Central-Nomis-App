@@ -24,9 +24,8 @@ public class AuthenticationController {
     }
 
     @GetMapping(BASE_VERSION + "/activate-account/{token}")
-    public void activateAccount(@PathVariable("token") String token) throws MessagingException {
-        userService.verifyAccount(token);
-
+    public ResponseEntity<AuthenticationResponse> activateAccount(@PathVariable("token") String token) throws MessagingException {
+        return ResponseEntity.ok(userService.verifyAccount(token));
     }
 
     @GetMapping(BASE_VERSION + "/verify-mfa/{mfaToken}")

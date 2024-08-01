@@ -8,14 +8,14 @@ import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
 import { url } from '../../../api'
-import CustomDeleteModal from '../../../utilities/CustomDeleteModal';
+import CustomConfirmationModal from '../../../utilities/CustomConfirmationModal';
 import CreateCboProjectModal from './CreateCboProjectModal'
 
 
 const CboProjects = () => {
     const [createModal, setCreateModal] = useState(false)
    const customNavigate = useCustomNavigate();
-   const doNavigate = (link) => {
+   const doNavigate = (link) => { 
       console.log(link);
       customNavigate(link);
    }
@@ -116,7 +116,7 @@ const CboProjects = () => {
 
    return (
       <>
-         <CustomDeleteModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
+         <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
             showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete CBO Project'}
             modalBodyText={`Are you sure you want to delete the CBO Project ${selectedRow?.name} ${selectedRow?.lastName}. \n
             This action cannot be undone once completed.`} successButtonText={`Delete User`}

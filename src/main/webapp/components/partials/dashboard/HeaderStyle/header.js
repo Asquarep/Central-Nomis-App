@@ -44,7 +44,6 @@ const Header = memo((props) => {
 
        authentication.getCurrentUserDetails()
       .then((response) => {
-        console.log("Current User", response);
         setLoggedInUser(response)
       })
       .catch((error) => {

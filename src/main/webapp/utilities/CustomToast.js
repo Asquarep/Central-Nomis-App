@@ -8,7 +8,7 @@ const showToast = (title, status, position='center') => {
     position: position,
     title: title,
     icon: icon,
-    showConfirmButton: true,
+    showConfirmButton: status === "error",
     // timer: 4000,
     showCloseButton: true,
     timerProgressBar: false,

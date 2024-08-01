@@ -1,9 +1,9 @@
 import axios from "axios";
 // import useCustomToast from "../utilities/CustomToast";
-// import 'react-toastify/dist/ReactToastify.css';
+import 'react-toastify/dist/ReactToastify.css';
 import { url } from "../api";
-// import { toast } from "react-toastify";
-import showToast from "../utilities/CustomToast";
+import { toast } from "react-toastify";
+// import showToast from "../utilities/CustomToast";
 
 
 const http = axios.create({
@@ -16,8 +16,12 @@ http.interceptors.response.use(
     },
     error => {
         const { data: responseData, status = 400 } = error.response;
-        const { message } = responseData
-        showToast(message || `Error: ${error.message}`);
+        if (responseData.error || responseData.errorDescription) {
+            toast.error(`Error: ${responseData.error}` || `Error: ${responseData?.errorDescription}`);
+        } else {
+            const { message } = responseData
+            toast.error(message || `Error: ${error.message}`);
+        }
     }
 );
 

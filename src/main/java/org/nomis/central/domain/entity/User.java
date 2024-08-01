@@ -6,6 +6,8 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 
+import static org.nomis.central.utils.Constants.UN_ARCHIVED;
+
 @Entity
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -83,17 +85,17 @@ public class User extends Audit  {
 
     @Basic
     @Column(name = "archived")
-    private int archived = 0;
+    private int archived = UN_ARCHIVED;
 
     @Transient
     private String fullName = firstName + " " + lastName;
 
-    @PrePersist
-    @PreUpdate
-    private void updateUsername(){
-        userName = email;
-//        this.userUuid = UUID.randomUUID();
-    }
+//    @PrePersist
+//    @PreUpdate
+//    private void updateUsername(){
+//        userName = email;
+////        this.userUuid = UUID.randomUUID();
+//    }
 
 
 

@@ -2,14 +2,21 @@ package org.nomis.central.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.nomis.central.domain.dto.PermissionRequest;
+import org.nomis.central.domain.dto.PermissionResponse;
 
 import java.util.Collection;
 import java.util.Set;
 
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor@NoArgsConstructor
 @Entity
 @Table(name = "permission")
 public class Permission extends Audit {
@@ -37,5 +44,12 @@ public class Permission extends Audit {
     @Basic
     @Column(name = "archived")
     private Integer archived =0;
+
+    public static Permission fromDto(PermissionRequest permissionRequest){
+        return Permission.builder()
+                .description(permissionRequest.getDescription())
+                .name(permissionRequest.getName())
+                .build();
+    }
 
 }

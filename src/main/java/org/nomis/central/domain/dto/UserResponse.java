@@ -27,5 +27,6 @@ public class UserResponse {
     private Long currentOrganisationUnitId;
 
     private Long currentCboProjectId;
+    private int archived;
 
 }

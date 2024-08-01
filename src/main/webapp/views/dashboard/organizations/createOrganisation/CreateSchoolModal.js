@@ -13,6 +13,9 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
         name: '',
         description: ''
     })
+    const [donorList, setDonorList] = useState([])
+    const [ipList, setIpList] = useState([])
+    const [cboList, setCboList] = useState([])
 
     const [states, setStates] = useState([])
     const [lgas, setLgas] = useState([])
@@ -26,7 +29,7 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
     //Get States from selected country
     const  GetStateByCountryId=() =>{
         async function getStateByCountryId() {
-            apiHelper.getResource(`${url}organisation-units/hierarchy/1/2`)
+            apiHelper.getResource(`${url}organizations/hierarchy/1/2?page=0&size=10000`)
             .then((response)=> {
                 const stateList = response;
                 setStates(stateList);       
@@ -106,6 +109,11 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
 
         toggleModal()
     }
+
+    useEffect(()=> {
+        GetStateByCountryId()
+
+    }, [])
     return (
         <>
             <Modal
@@ -131,39 +139,39 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
                                     <Row>
                                     <Col md={6}>
                                         <Form.Group>
-                                            <Form.Label>State</Form.Label>
+                                            <Form.Label>State <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                             <select
                                                 sx={{ height: "40px", border:'.1px solid #eee' }}
-                                                 value={data.stateId} name='stateId' id='stateId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
+                                                 value={data.stateId} name='stateId' id='stateId' onChange={GetLGAs} className="selectpicker form-control" data-style="py-0">
                                                 <option value={''}>Select State</option>
                                                 {states.map((each) => (
                                                     <option key={`${each.name}: ${each.id}`} value={each.id}>{each.name}</option>
                                                 ))}
                                             </select>
                                             {errors?.stateId !== "" ? (
-                                                <span className={classes.error}>{errors?.stateId}</span>
+                                                <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.stateId}</span>
                                             ) : ""}
                                         </Form.Group>
                                     </Col>
                                     <Col md={6}>
                                         <Form.Group>
-                                            <Form.Label>State</Form.Label>
+                                            <Form.Label>LGA <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                             <select
                                                 sx={{ height: "40px", border:'.1px solid #eee' }}
-                                                value={data.stateId} name='lgaId' id='lgaId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
+                                                value={data.lgaId} name='lgaId' id='lgaId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
                                                 <option value={''}>Select LGA</option>
                                                 {lgas.map((each) => (
                                                     <option key={`${each.name}: ${each.id}`} value={each.id}>{each.name}</option>
                                                 ))}
                                             </select>
                                             {errors?.lgaId !== "" ? (
-                                                <span className={classes.error}>{errors?.lgaId}</span>
+                                                <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.lgaId}</span>
                                             ) : ""}
                                         </Form.Group>
                                     </Col>
                                     <Col md={12}>
                                         <Form.Group>
-                                            <Form.Label>School Name</Form.Label>
+                                            <Form.Label>School Name <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                             <Form.Control
                                                 type='text'
                                                 as={'input'}
@@ -174,14 +182,14 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
                                                 onChange={(e) => handleChange(e)}
                                             />
                                             {errors?.name !== "" ? (
-                                                <span className={classes.error}>{errors?.name}</span>
+                                                <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.name}</span>
                                             ) : ""}
                                         </Form.Group>
                                     </Col>
 
                                     <Col md={12}>
                                         <Form.Group>
-                                            <Form.Label>School Address</Form.Label>
+                                            <Form.Label>School Address <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                             <Form.Control
                                                 type='textarea'
                                                 as={'textarea'}
@@ -193,13 +201,13 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
 
                                             />
                                             {errors?.address !== "" ? (
-                                                <span className={classes.error}>{errors?.address}</span>
+                                                <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.address}</span>
                                             ) : ""}
                                         </Form.Group>
                                     </Col>
                                     <Col md={12}>
                                         <Form.Group>
-                                            <Form.Label>School Type</Form.Label>
+                                            <Form.Label>School Type <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                             <Form.Control
                                                 type='text'
                                                 as={'input'}
@@ -211,7 +219,7 @@ const CreateSchoolModal = ({ showModal, editData, toggleModal }) => {
 
                                             />
                                             {errors?.type !== "" ? (
-                                                <span className={classes.error}>{errors?.type}</span>
+                                                <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.type}</span>
                                             ) : ""}
                                         </Form.Group>
                                     </Col>

@@ -10,4 +10,5 @@ import lombok.*;
 public class AuthenticationResponse {
     private String token;
     private Boolean MFAEnabled;
+    private Boolean isVerified;
 }

@@ -9,6 +9,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.security.Principal;
 import java.util.Collection;
 
+import static org.nomis.central.utils.Constants.ARCHIVED;
+import static org.nomis.central.utils.Constants.DEACTIVATED;
+
 public class UserPrincipal implements UserDetails, Principal {
 
     private final User user;
@@ -63,7 +66,7 @@ public class UserPrincipal implements UserDetails, Principal {
     }
 
     public boolean isVerified() {
-        return user.isVerified() && user.getArchived() != 2 && user.getArchived() != 1;
+        return user.isVerified() && user.getArchived() != DEACTIVATED && user.getArchived() != ARCHIVED;
     }
 
     @Override

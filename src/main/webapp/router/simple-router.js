@@ -13,7 +13,8 @@ import Error500 from '../views/dashboard/errors/error500'
 import Maintenance from '../views/dashboard/errors/maintenance'
 
 // verify user
-import VerifyPage from '../views/dashboard/auth/verify-page'
+import VerifyEmailPage from '../views/dashboard/auth/VerifyEmailPage'
+import VerifyMfaPage from '../views/dashboard/auth/VerifyMfaPage'
 
 // const SimpleRouter = () => {
 //     return (
@@ -75,6 +76,10 @@ export const SimpleRouter = [
     }, 
     {
         path: 'verify-page',
-        element: <VerifyPage />
+        element: <VerifyEmailPage />
+    }, 
+    {
+        path: 'mfa-verify',
+        element: <VerifyMfaPage />
     },
 ]

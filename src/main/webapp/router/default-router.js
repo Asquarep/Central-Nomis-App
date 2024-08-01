@@ -57,6 +57,8 @@ import NewOrganization from '../views/dashboard/organizations/new-organization';
 import Account from '../views/dashboard/accounts/account';
 import Setting from '../views/dashboard/settings/setting';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
+import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
+
 
 
 export const DefaultRouter = [
@@ -244,6 +246,10 @@ export const DefaultRouter = [
             {
                 path: 'system-configuration/setting',
                 element: <Setting />
+            },
+            {
+                path: 'system-configuration/menu-managements',
+                element: <MenuManagements />
             },
         ]
     }

@@ -82,25 +82,25 @@ return (
                         <Row>
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label>Name</Form.Label>
+                                    <Form.Label>Name <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                     <Form.Control
                                         type='text'
                                         as={'input'}
                                         name='name'
                                         id='name'
-                                        placeholder='Donor Name'
+                                        placeholder='Implementer Name'
                                         value={data?.name}
                                         onChange={(e) => handleChange(e)}
                                     />
                                     {errors?.name !== "" ? (
-                                        <span className={classes.error}>{errors?.name}</span>
+                                        <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.name}</span>
                                     ) : ""}
                                 </Form.Group>
                             </Col>
 
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label>Description  (Address/Phone Number/Email)</Form.Label>
+                                    <Form.Label>Description  (Address/Phone Number/Email) <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                     <Form.Control
                                         type='textarea'
                                         as={'textarea'}
@@ -112,7 +112,7 @@ return (
 
                                     />
                                     {errors?.description !== "" ? (
-                                        <span className={classes.error}>{errors?.description}</span>
+                                        <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.description}</span>
                                     ) : ""}
                                 </Form.Group>
                             </Col>
