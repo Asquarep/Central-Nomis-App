@@ -27,7 +27,7 @@ import static org.nomis.central.service.serviceImpl.ImplementerServiceImpl.UN_AR
 public class MenuServiceImpl implements MenuService {
 
     private final MenuRepository menuRepository;
-    private final UserService userService;
+    private final UserServiceImpl userService;
 
     private final static String ALL_PERMISSION = "all_permission";
 
@@ -82,13 +82,12 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<MenuRequest> getAllMenus(Boolean withChild) {
-        Set<String> permissions = userService.getUserWithRoles()
-                .map(user -> user.getRoles().stream()
+        Set<String> permissions = userService.getCurrentLoggedInUser().getRoles().stream()
                         .flatMap(role -> role.getPermissions().stream())
                         .filter(permission -> permission.getArchived() == 0)
                         .map(Permission::getName)
-                        .collect(Collectors.toSet()))
-                .orElse(Collections.emptySet());
+                        .collect(Collectors.toSet());
+//                .orElse(Collections.emptySet());
 
         if (withChild) {
             return menuRepository.findAllByArchivedOrderByPositionAsc(UN_ARCHIVED).stream()
@@ -120,11 +119,10 @@ public class MenuServiceImpl implements MenuService {
     }
 
     private Set<Menu> filterMenuByCurrentUser() {
-        return userService.getUserWithRoles()
-                .map(user -> user.getRoles().stream()
+        return userService.getCurrentLoggedInUser().getRoles().stream()
                         .flatMap(role -> role.getMenu().stream())
-                        .collect(Collectors.toSet()))
-                .orElse(Collections.emptySet());
+                        .collect(Collectors.toSet());
+//                .orElse(Collections.emptySet());
     }
 
     private Comparator<MenuRequest> comparePositionAndId() {
