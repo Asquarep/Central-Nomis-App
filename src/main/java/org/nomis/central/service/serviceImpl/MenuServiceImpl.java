@@ -9,7 +9,7 @@ import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.MenuRepository;
 import org.nomis.central.service.MenuService;
-import org.nomis.central.service.UserService;
+
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
