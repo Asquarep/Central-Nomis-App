@@ -44,4 +44,7 @@ public class Role {
     @Column(name = "archived")
     private int archived=0;
 
+    @ManyToMany(cascade = CascadeType.PERSIST)
+    private Set<Menu> menu;
+
 }

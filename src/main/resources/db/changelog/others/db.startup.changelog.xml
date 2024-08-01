@@ -288,6 +288,7 @@
             <column name="code" type="VARCHAR(255)"/>
         </createTable>
     </changeSet>
+
     <changeSet author="ilozue.chukwuemeka" id="1720792741871-17">
         <createTable tableName="role">
             <column autoIncrement="true" name="id" type="BIGINT">
@@ -303,6 +304,7 @@
             <column name="code" type="VARCHAR"/>
         </createTable>
     </changeSet>
+
     <changeSet author="ilozue.chukwuemeka" id="1720792741871-18">
         <createIndex indexName="idx_application_codeset_codeset_group" tableName="application_codeset">
             <column name="codeset_group"/>

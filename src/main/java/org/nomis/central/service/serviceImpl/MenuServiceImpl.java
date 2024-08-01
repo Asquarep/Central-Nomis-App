@@ -1,0 +1,215 @@
+package org.nomis.central.service.serviceImpl;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.MenuRequest;
+import org.nomis.central.domain.entity.Menu;
+import org.nomis.central.domain.entity.Permission;
+import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.repository.MenuRepository;
+import org.nomis.central.service.MenuService;
+import org.nomis.central.service.UserService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static org.nomis.central.service.serviceImpl.ImplementerServiceImpl.UN_ARCHIVED;
+
+
+
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class MenuServiceImpl implements MenuService {
+
+    private final MenuRepository menuRepository;
+    private final UserService userService;
+
+    private final static String ALL_PERMISSION = "all_permission";
+
+
+
+    @Override
+    public ApiResponse saveMenu(MenuRequest request) {
+
+        Optional<Menu> byNameAndParentId = menuRepository.findByNameAndParentId(request.getName(), request.getParentId());
+        byNameAndParentId.ifPresent(menu -> {
+            throw new EntityNotFoundException(request.getParentId() + "parent with name already exist" + request.getName());
+
+        });
+
+        Menu menu = toMenu(request);
+
+        menuRepository.save(menu);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.CREATED.value()))
+                .message("Menu saved successfully")
+                .data(menu)
+                .build();
+    }
+
+
+
+    @Override
+    public ApiResponse updateMenu(Long id,MenuRequest request) {
+
+        menuRepository.findById(id).orElseThrow(()-> new EntityNotFoundException( "id"+ id));
+
+        if(request.getParentId() != null) {
+
+            if (Objects.equals(request.getId(), Long.valueOf(request.getParentId()))) {
+                throw new EntityNotFoundException("Menu is the Same as Parent");
+            }
+        }
+
+        Menu menu = toMenu(request);
+        menu.setId(id); menu.setId(id);
+
+        menuRepository.save(menu);
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.CREATED.value()))
+                .message("Menu saved successfully")
+                .data(menu)
+                .build();
+    }
+
+
+    @Override
+    public List<MenuRequest> getAllMenus(Boolean withChild) {
+        Set<String> permissions = userService.getUserWithRoles()
+                .map(user -> user.getRoles().stream()
+                        .flatMap(role -> role.getPermissions().stream())
+                        .filter(permission -> permission.getArchived() == 0)
+                        .map(Permission::getName)
+                        .collect(Collectors.toSet()))
+                .orElse(Collections.emptySet());
+
+        if (withChild) {
+            return menuRepository.findAllByArchivedOrderByPositionAsc(UN_ARCHIVED).stream()
+                    .map(menu -> {
+                        MenuRequest menuDTO = toMenuDTO(menu, null, true);
+                        if (menu.getParent() != null) {
+                            menuDTO.setParentName(menu.getParent().getName());
+                        }
+                        return menuDTO;
+                    })
+                    .sorted(comparePositionAndId())
+                    .collect(Collectors.toList());
+        }
+
+        Set<Menu> menus = filterMenuByCurrentUser();
+
+        return menuRepository.findAllByArchivedAndParentIdOrderByPositionAsc(UN_ARCHIVED, null).stream()
+                .map(menu -> {
+                    boolean includeChildren = permissions.contains(ALL_PERMISSION);
+                    MenuRequest menuDTO = toMenuDTO(menu, includeChildren ? null : menus, includeChildren);
+                    if (menu.getParent() != null) {
+                        menuDTO.setParentName(menu.getParent().getName());
+                    }
+                    return menuDTO;
+                })
+                .filter(menuDTO -> menuDTO.getId() != null)
+                .sorted(comparePositionAndId())
+                .collect(Collectors.toList());
+    }
+
+    private Set<Menu> filterMenuByCurrentUser() {
+        return userService.getUserWithRoles()
+                .map(user -> user.getRoles().stream()
+                        .flatMap(role -> role.getMenu().stream())
+                        .collect(Collectors.toSet()))
+                .orElse(Collections.emptySet());
+    }
+
+    private Comparator<MenuRequest> comparePositionAndId() {
+        // Compare by first position and then id
+        return Comparator.comparing(MenuRequest::getPosition)
+                .thenComparing(MenuRequest::getId);
+    }
+
+
+    @Override
+    public List<MenuRequest> getAllMenusByParentId(Integer parentId) {
+        if(parentId == 0) parentId = null;
+        return menuRepository.findAllByArchivedAndParentIdOrderByIdDesc(UN_ARCHIVED, parentId).stream().
+                map(menu -> {
+                    MenuRequest menuDTO =  toMenuDTO(menu, null, true);
+                    Menu parent = menu.getParent();
+                    if(parent != null)menuDTO.setParentName(parent.getName());
+                    return menuDTO;
+                }).collect(Collectors.toList());
+    }
+
+
+    public void delete(Long id){
+
+        Menu menu = menuRepository.findById(id)
+                .orElseThrow(()-> new EntityNotFoundException("id " + id));
+
+        if(!menu.getSubs().isEmpty()){
+            throw new EntityNotFoundException( "Sub menus ,This has sub menus reassign or delete them");
+        }
+        menuRepository.delete(menu);
+    }
+
+
+    public Menu toMenu(MenuRequest menuDTO) {
+        if (menuDTO == null) {
+            return null;
+        }
+        Menu menu = new Menu();
+        BeanUtils.copyProperties(menuDTO, menu);
+
+        if (menuDTO.getSubs() != null) {
+            menu.setSubs(new HashSet<>(menuDTO.getSubs()));
+        }
+
+        return menu;
+    }
+
+
+    public MenuRequest toMenuDTO(Menu menu, Set<Menu> menus, Boolean withChild) {
+        if ( menu == null ) {
+            return null;
+        }
+
+
+        MenuRequest menuDTO = new MenuRequest();
+        BeanUtils.copyProperties(menu, menuDTO);
+        Set<Menu> menuSet = new HashSet<>();
+
+        boolean found = false;
+        if(withChild){
+            Set<Menu> set1 = menu.getSubs();
+            if ( set1 != null ) {
+                menuDTO.setSubs(new HashSet<>(set1) );
+            }
+            return menuDTO;
+        } else {
+            if (menus != null && !menus.isEmpty()) {
+                for (Menu menu1 : menus) {
+                    menu.getSubs().forEach(menu2 -> {
+                        if (Objects.equals(menu2.getId(), menu1.getId())) {
+                            menuSet.add(menu2);
+                        }
+                    });
+                    if (Objects.equals(menu1.getId(), menu.getId())) {
+                        found = true;
+                    }
+                }
+            }
+            if(found){
+                menuDTO.setSubs(menuSet);
+                return menuDTO;
+            }
+        }
+
+        return new MenuRequest();
+    }
+}
