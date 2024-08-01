@@ -3,9 +3,11 @@ package org.nomis.central.domain.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 @Entity
 @Data
+@ToString
 @EqualsAndHashCode
 @Table(name = "application_user_role", schema = "public", catalog = "nomis")
 @IdClass(ApplicationUserRolePK.class)
