@@ -18,5 +18,9 @@ public interface MenuRepository  extends JpaRepository<Menu, Long> {
 
     Optional<Menu> findByNameAndParentId(String name, Integer parentId);
 
+    List<Menu> findAllByArchivedOrderByIdDesc(int archived);
+
+    Optional<Menu> findByName(String name);
+
 
 }
