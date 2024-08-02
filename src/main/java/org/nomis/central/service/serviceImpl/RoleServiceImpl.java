@@ -49,7 +49,8 @@ public class RoleServiceImpl implements RoleService {
 
         validatePermissions(roleRequest);
 
-        HashSet<Menu> menus = getMenusById(roleRequest.getMenus());
+        // Fetch menus with current persistence context
+        Set<Menu> menus = getMenusById(roleRequest.getMenuIds());
 
         Role role = new Role();
         role.setName(roleRequest.getName());
@@ -59,8 +60,10 @@ public class RoleServiceImpl implements RoleService {
         role.setMenu(menus);
         role.setArchived(UN_ARCHIVED);
 
+
         Role savedRole = roleRepository.save(role);
         log.info("Role Saved: {}", savedRole);
+
 
         RoleResponse roleResponse = apiMapper.mapRoleToResponse(savedRole);
 
@@ -73,17 +76,37 @@ public class RoleServiceImpl implements RoleService {
     }
 
 
-    private HashSet<Menu> getMenusById(List<Menu> menus) {
-        HashSet<Menu> menuList = new HashSet<>();
-        menus.forEach(menu ->{
-            Menu menu1 = menuRepository.findByIdAndArchived(menu.getId(), UN_ARCHIVED).orElse(new Menu());
-            while(menu1 != null && menu1.getId() != null){
-                menuList.add(menu1);
-                menu1 = menu1.getParent();
+    private Set<Menu>getMenusById(List<Long> menuIds) {
+        Set<Menu> menuList = new HashSet<>();
+        menuIds.forEach(menuId -> {
+            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElseThrow(
+                    () -> new EntityNotFoundException("Menu not found with id: " + menuId));
+            while (menu != null && menu.getId() != null) {
+
+                Menu finalMenu = menu;
+                Menu managedMenu = menuRepository.findById(menu.getId()).orElseThrow(
+                        () -> new EntityNotFoundException("Menu not found with id: " + finalMenu.getId()));
+                menuList.add(managedMenu);
+                menu = managedMenu.getParent();
             }
         });
         return menuList;
     }
+
+
+//    private HashSet<Menu> getMenusById(List<Long> menuIds) {
+//        HashSet<Menu> menuList = new HashSet<>();
+//        menuIds.forEach(menuId -> {
+//            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElse(new Menu());
+//            while (menu != null && menu.getId() != null) {
+//                menuList.add(menu);
+//                menu = menu.getParent();
+//            }
+//        });
+//        return menuList;
+//    }
+
+
 
 
     @Override

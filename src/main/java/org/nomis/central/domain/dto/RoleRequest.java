@@ -16,5 +16,5 @@ public class RoleRequest {
     private String name;
     private String description;
     private Set<String> permissions;
-    private List<Menu> menus;
+    private List<Long> menuIds;
 }
