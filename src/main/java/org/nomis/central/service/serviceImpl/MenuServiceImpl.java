@@ -150,7 +150,7 @@ public class MenuServiceImpl implements MenuService {
         Menu menu = menuRepository.findById(id)
                 .orElseThrow(()-> new EntityNotFoundException("id " + id));
 
-        if(!menu.getSubs().isEmpty()){
+        if(!menu.getChildren().isEmpty()){
             throw new EntityNotFoundException( "Sub menus ,This has sub menus reassign or delete them");
         }
         menuRepository.delete(menu);
@@ -164,8 +164,8 @@ public class MenuServiceImpl implements MenuService {
         Menu menu = new Menu();
         BeanUtils.copyProperties(menuDTO, menu);
 
-        if (menuDTO.getSubs() != null) {
-            menu.setSubs(new HashSet<>(menuDTO.getSubs()));
+        if (menuDTO.getChildren() != null) {
+            menu.setChildren(new HashSet<>(menuDTO.getChildren()));
         }
 
         return menu;
@@ -184,15 +184,15 @@ public class MenuServiceImpl implements MenuService {
 
         boolean found = false;
         if(withChild){
-            Set<Menu> set1 = menu.getSubs();
+            Set<Menu> set1 = menu.getChildren();
             if ( set1 != null ) {
-                menuDTO.setSubs(new HashSet<>(set1) );
+                menuDTO.setChildren(new HashSet<>(set1) );
             }
             return menuDTO;
         } else {
             if (menus != null && !menus.isEmpty()) {
                 for (Menu menu1 : menus) {
-                    menu.getSubs().forEach(menu2 -> {
+                    menu.getChildren().forEach(menu2 -> {
                         if (Objects.equals(menu2.getId(), menu1.getId())) {
                             menuSet.add(menu2);
                         }
@@ -203,7 +203,7 @@ public class MenuServiceImpl implements MenuService {
                 }
             }
             if(found){
-                menuDTO.setSubs(menuSet);
+                menuDTO.setChildren(menuSet);
                 return menuDTO;
             }
         }

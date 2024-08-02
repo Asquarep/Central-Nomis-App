@@ -4,7 +4,6 @@ import lombok.*;
 import org.nomis.central.domain.entity.Menu;
 
 import javax.validation.constraints.NotBlank;
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -20,7 +19,7 @@ public class MenuRequest {
     @NotBlank(message = "name is mandatory")
     private String name;
 
-    private String state;
+    private String label;
 
     private int archived=0;
 
@@ -48,5 +47,5 @@ public class MenuRequest {
 
     private Integer parentId;
 
-    private Set<Menu> subs = new TreeSet<>();
+    private Set<Menu> children = new TreeSet<>();
 }

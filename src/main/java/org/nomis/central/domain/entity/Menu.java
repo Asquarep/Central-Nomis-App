@@ -24,7 +24,7 @@ public class Menu {
 
     private String name;
 
-    private String state;
+    private String label;
 
     private int archived=0;
 
@@ -56,5 +56,5 @@ public class Menu {
     private Integer parentId;
 
     @OneToMany(mappedBy = "parent", fetch = FetchType.LAZY)
-    private Set<Menu> subs = new TreeSet<>();
+    private Set<Menu> children = new TreeSet<>();
 }
