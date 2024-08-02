@@ -458,6 +458,13 @@ public class UserServiceImpl implements UserService {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public Optional<User> getUserWithRoles() {
+        return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
+    }
+
+
 //    private AuthenticationResponse getAuthResponse(User user, String authToken){
 //        if (user.)
 //    }
@@ -540,13 +547,11 @@ public class UserServiceImpl implements UserService {
     }
 
 
-
     private void sendEmail(User user, EMAILTemplateName templateName, String password, String subject) throws MessagingException {
-//        var newToken = tokenGenerator.generateAndSaveActivationToken(user);
-
+        
         emailService.sendEmail(
                 user.getEmail(),
-                user.getLastName(),
+                user.getUserName(),
                 templateName,
                 password,
                 subject

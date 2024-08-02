@@ -64,6 +64,7 @@ public class UserController {
     }
 
     @PostMapping(BASE_VERSION + "/register")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<ApiResponse> register(@RequestBody  @Valid ManagedUserVM Request) throws MessagingException {
         return ResponseEntity.ok(userService.register(Request));
     }

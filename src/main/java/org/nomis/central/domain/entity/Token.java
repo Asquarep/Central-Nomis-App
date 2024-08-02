@@ -14,11 +14,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "token")
 public class Token {
-    @SequenceGenerator(
-            name = "token_id_seq",
-            sequenceName = "token_id_seq",
-            allocationSize = 1)
-    @GeneratedValue(generator = "token_id_seq", strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     @Column(name = "id")
     private Long id;

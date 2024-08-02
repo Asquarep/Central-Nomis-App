@@ -1,4 +1,4 @@
-import { token } from "../api";
+import { getToken, token } from "../api";
 import http from "../settings/interceptor";
 
 
@@ -10,19 +10,19 @@ export const apiHelper = {
     deleteResource
 };
 
-const getRequestOptions = (type) => {
+const getRequestOptions = async (type) => {
+    const jwtToken = getToken()
     return {
         method: type,
         headers: { 
             'Content-Type': 'application/json',
-            "Authorization": `Bearer ${token}`
+            "Authorization": `Bearer ${jwtToken}`
          },
-        // body: requestBody
     };
 }
 
 async function getResource (url) {
-    const requestOptions = getRequestOptions('GET');
+    const requestOptions = await getRequestOptions('GET');
     try {
         return http.get(url, requestOptions).then((response) =>{
             return response.data;
@@ -44,7 +44,7 @@ async function getResourceWithExtraOptions(url, extraOptions) {
 }
 
 async function postResource (url, body, extraOptions) {
-    const requestOptions = getRequestOptions('POST');
+    const requestOptions = await getRequestOptions('POST');
     try {
         return http.post(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;
@@ -70,7 +70,7 @@ async function postUnauthenticatedResource (url, body) {
 }
 
 async function putResource (url, body, extraOptions) {
-    const requestOptions = getRequestOptions('PUT');
+    const requestOptions = await getRequestOptions('PUT');
     try {
         return http.put(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
             return response.data;

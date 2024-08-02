@@ -1,0 +1,22 @@
+{
+  "statusCode": "200",
+  "message": "User found",
+  "data": {
+    "id": 1,
+    "firstName": "John",
+    "lastName": "Doe",
+    "username": null,
+    "email": "john.doe@nomis-central.org",
+    "phoneNumber": "08012345678",
+    "enabled": true,
+    "userUuid": "64edc476-1731-4501-864b-9b953088e4a9",
+    "roles": [
+      "User"
+    ],
+    "permissions": [
+      "All permissions"
+    ],
+    "currentOrganisationUnitName": "Nigeria",
+    "currentOrganisationUnitId": 1
+  }
+}

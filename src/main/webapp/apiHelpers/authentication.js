@@ -1,5 +1,5 @@
 import axios from "axios";
-import { url, token } from "../api";
+import { url, token, setToken, getToken, removeToken } from "../api";
 import { apiHelper } from "./apiHelper";
 
 export const authentication = {
@@ -14,11 +14,12 @@ export const authentication = {
 
 
 const getRequestOptions = (type) => {
+    const jwtToken = getToken()
     return  {
         method: type,
         headers: { 
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${jwtToken}`
          },
     };
 }
@@ -32,11 +33,13 @@ async function login(body, remember) {
         loginResponse = res
         const token = res.token
         localStorage.setItem('jwt', token);
-        return loginResponse
+        setToken(token)
+        return res
     })
     .then(async (response) => {
         if (response.token !== null) {
             const token = response.token
+            setToken(token)
             localStorage.setItem('jwt', token);
             await axios.get(`${url}users/account`, { 
                 'Content-Type': 'application/json',
@@ -63,7 +66,8 @@ async function login(body, remember) {
 function logout(history) {
 
             localStorage.clear();
-            window.location.href = "/auth/sign-in";
+            removeToken()
+            window.location.href = "/";
 }
 
 function getCurrentUserRole() {
