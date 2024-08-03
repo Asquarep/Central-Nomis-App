@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Box } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
@@ -8,6 +8,8 @@ import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import CustomConfirmationModal from "../../../utilities/CustomConfirmationModal";
 import CreateMenuManagementModal from './CreateMenuManagementModal';
+import { apiHelper } from '../../../apiHelpers/apiHelper';
+import { url } from '../../../api'
  
 
 const MenuManagements = () => {
@@ -19,10 +21,15 @@ const MenuManagements = () => {
       customNavigate(link);
    }
 
+   useEffect(() => {
+      fetchAllMenuList()
+   },[])
+
    const toggleCreateModal = () => {
       setCreateModal(!createModal)
    }
 
+   const [fetchAllMenu, setFetchAllMenu] = useState([])
    const [selectedRow, setSelectedRow] = useState();
    const [openDeleteModal, setOpenDeleteModal] = useState();
 
@@ -30,24 +37,53 @@ const MenuManagements = () => {
       setOpenDeleteModal(!openDeleteModal)
    }
 
+   const fetchAllMenuList = () => {
+      apiHelper.getResource(`${url}menu/all`)
+      .then((response) => {
+         setFetchAllMenu(response)
+      })
+      .catch((error) => {
+         console.log(error)
+      })
+   }
+
+
+   const handleEdit = (data) => {
+      customNavigate("../system-configuration/editUser", data)
+   }
+
+   const handleDelete = () => {
+      apiHelper.deleteResource(`${url}menu/${selectedRow.id}`)
+   }
+
+   const handleView = (data) => {
+      customNavigate("../system-configuration/viewUser", data)
+   }
+
+   const toggleDeleteModalForRow = (data) => {
+      setSelectedRow(data)
+      toggleDeleteModal()
+      
+   }
 
    const menuItems = [
       {
          display: "View",
-         // handleClick: handleView,
+         handleClick: handleView,
          icon: <FaEye/>
       },
       {
          display: "Edit",
-         // handleClick: handleEdit,
+         handleClick: handleEdit,
          icon: <EditOutlinedIcon/>
       },
       {
          display: "Delete",
-         // handleClick: toggleDeleteModalForRow,
+         handleClick: toggleDeleteModalForRow,
          icon: <DeleteForeverOutlinedIcon/>
       },
 ]
+
 
    const columns = useMemo(
       () => [
@@ -57,7 +93,7 @@ const MenuManagements = () => {
          //    size: 150,
          // },
          {
-            accessorKey: 'menuName',
+            accessorKey: 'name',
             header: 'Name',
             size: 150,
          },
@@ -82,19 +118,20 @@ const MenuManagements = () => {
             showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete Menu Management'}
             modalBodyText={`Are you sure you want to delete Menu ${selectedRow?.name} ${selectedRow?.lastName}. \n
             This action cannot be undone once completed.`} successButtonText={`Delete User`}
-            cancelButtonText={'Cancel'}  modalCancelButtonCallBack={toggleDeleteModal}
+            cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete}  modalCancelButtonCallBack={toggleDeleteModal}
             />
-            <CreateMenuManagementModal showModal={createModal} toggleModal={toggleCreateModal}  />
+            <CreateMenuManagementModal showModal={createModal} toggleModal={toggleCreateModal} refetch={fetchAllMenuList} />
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
                columns={columns}
-               data={menuItems}
+               data={fetchAllMenu}
                customRightButton={true}
                customRightButtonIcon={<AddOutlinedIcon />}
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
                customRightButtonCallBackFunction={(e)=>toggleCreateModal()}
                customRightButtonText={'Add Menu'}
                tableHeader={'Menu Management'}
+               actionMenuItems={menuItems}
             />
          </Box>
        </>
