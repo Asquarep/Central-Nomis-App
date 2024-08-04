@@ -57,4 +57,11 @@ public class Menu {
 
     @OneToMany(mappedBy = "parent", fetch = FetchType.LAZY)
     private Set<Menu> children = new TreeSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "role_menu",
+            joinColumns = @JoinColumn(name = "menu_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id"))
+    private Set<Role> roles;
 }

@@ -44,7 +44,10 @@ public class Role {
     @Column(name = "archived")
     private int archived=0;
 
-    @ManyToMany(cascade = CascadeType.PERSIST)
+    @ManyToMany(mappedBy = "roles")
+    @JsonIgnore
     private Set<Menu> menu;
+
+
 
 }

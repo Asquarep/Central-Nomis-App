@@ -55,7 +55,13 @@ public class ApiMapper {
                 .map(PermissionResponse::fromEntity)
                 .collect(Collectors.toSet());
 
+        Set<MenuResponse> menus = role.getMenu().stream()
+                .map(MenuResponse::fromEntity)
+                .collect(Collectors.toSet());
+
+
         response.setPermissions(permissionResponses);
+        response.setMenus(menus);
 
         return response;
     }

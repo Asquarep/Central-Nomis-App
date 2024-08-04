@@ -2,7 +2,9 @@ package org.nomis.central.service.serviceImpl;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jetbrains.annotations.NotNull;
 import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.RegistrationRequest;
 import org.nomis.central.domain.dto.RoleRequest;
 import org.nomis.central.domain.dto.RoleResponse;
 import org.nomis.central.domain.entity.Menu;
@@ -50,7 +52,7 @@ public class RoleServiceImpl implements RoleService {
         validatePermissions(roleRequest);
 
         // Fetch menus with current persistence context
-        Set<Menu> menus = getMenusById(roleRequest.getMenuIds());
+        Set<Menu> menus = assignMenuRole(roleRequest.getMenuIds());
 
         Role role = new Role();
         role.setName(roleRequest.getName());
@@ -74,6 +76,22 @@ public class RoleServiceImpl implements RoleService {
                 .build();
 
     }
+
+
+    @NotNull
+    private Set<Menu> assignMenuRole(List<Long>menuId) {
+        Set<Menu> menus = menuId.stream()
+                .map(id -> menuRepository.findById(id)
+                        .orElseThrow(() -> new EntityNotFoundException("Error: menus code is not found:" + id)))
+                .collect(Collectors.toSet());
+        log.info("menus found: {}", menus);
+        return menus;
+    }
+
+
+
+
+
 
 
     private Set<Menu>getMenusById(List<Long> menuIds) {

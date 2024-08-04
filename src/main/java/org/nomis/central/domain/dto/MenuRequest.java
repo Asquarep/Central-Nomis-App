@@ -2,6 +2,7 @@ package org.nomis.central.domain.dto;
 
 import lombok.*;
 import org.nomis.central.domain.entity.Menu;
+import org.nomis.central.domain.entity.Permission;
 
 import javax.validation.constraints.NotBlank;
 import java.util.Set;
@@ -48,4 +49,8 @@ public class MenuRequest {
     private Integer parentId;
 
     private Set<Menu> children = new TreeSet<>();
+
+
+
+
 }

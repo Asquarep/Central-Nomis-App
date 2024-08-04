@@ -17,4 +17,5 @@ public class RoleResponse {
     private String description;
     private String code;
     private Set<PermissionResponse> permissions;
+    private Set<MenuResponse> menus;
 }
