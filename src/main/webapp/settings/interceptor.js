@@ -1,10 +1,9 @@
 import axios from "axios";
 // import useCustomToast from "../utilities/CustomToast";
 import 'react-toastify/dist/ReactToastify.css';
-import { url } from "../api";
 import { toast } from "react-toastify";
 // import showToast from "../utilities/CustomToast";
-
+import { authentication } from '../apiHelpers/authentication';
 
 const http = axios.create({
     // baseURL : url 
@@ -15,7 +14,12 @@ http.interceptors.response.use(
         return response;
     },
     error => {
-        const { data: responseData, status = 400 } = error.response;
+        console.log("error here", error);
+        const { data: responseData, status } = error.response;
+        if (status == 401) {
+            authentication.logout()
+            toast.error(`Error: Invalid Token`);
+        }
         if (responseData.error || responseData.errorDescription) {
             toast.error(`Error: ${responseData.error}` || `Error: ${responseData?.errorDescription}`);
         } else {

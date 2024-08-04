@@ -7,7 +7,7 @@ import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import CustomConfirmationModal from "../../../utilities/CustomConfirmationModal";
-import CreateMenuManagementModal from './CreateMenuManagementModal';
+import CreateMenuModal from './CreateMenuModal';
 import { apiHelper } from '../../../apiHelpers/apiHelper';
 import { url } from '../../../api'
  
@@ -29,7 +29,7 @@ const MenuManagements = () => {
       setCreateModal(!createModal)
    }
 
-   const [fetchAllMenu, setFetchAllMenu] = useState([])
+   const [allMenu, setAllMenu] = useState([])
    const [selectedRow, setSelectedRow] = useState();
    const [openDeleteModal, setOpenDeleteModal] = useState();
 
@@ -40,7 +40,7 @@ const MenuManagements = () => {
    const fetchAllMenuList = () => {
       apiHelper.getResource(`${url}menu/all`)
       .then((response) => {
-         setFetchAllMenu(response)
+         setAllMenu(response)
       })
       .catch((error) => {
          console.log(error)
@@ -103,8 +103,14 @@ const MenuManagements = () => {
             size: 200,
          },
          {
-            accessorKey: 'children',
-            header: 'Children',
+            accessorKey: 'icon',
+            header: 'Icon',
+            size: 150,
+            
+         },
+         {
+            accessorKey: 'iconSource',
+            header: 'Icon Source',
             size: 150,
             
          },
@@ -120,11 +126,11 @@ const MenuManagements = () => {
             This action cannot be undone once completed.`} successButtonText={`Delete User`}
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete}  modalCancelButtonCallBack={toggleDeleteModal}
             />
-            <CreateMenuManagementModal showModal={createModal} toggleModal={toggleCreateModal} refetch={fetchAllMenuList} />
+            <CreateMenuModal parentMenuData={allMenu} showModal={createModal} toggleModal={toggleCreateModal} refetch={fetchAllMenuList} />
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
                columns={columns}
-               data={fetchAllMenu}
+               data={allMenu}
                customRightButton={true}
                customRightButtonIcon={<AddOutlinedIcon />}
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
