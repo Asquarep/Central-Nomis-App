@@ -15,7 +15,7 @@ import CreateCboProjectModal from './CreateCboProjectModal'
 const CboProjects = () => {
     const [createModal, setCreateModal] = useState(false)
    const customNavigate = useCustomNavigate();
-   const doNavigate = (link) => {
+   const doNavigate = (link) => { 
       console.log(link);
       customNavigate(link);
    }

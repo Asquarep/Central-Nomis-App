@@ -34,7 +34,7 @@ const CreateCboModal = ({ showModal, editData, toggleModal }) => {
         temp.description = data.description
             ? ""
             : "Description  is required";
-        temp.description = data.code
+        temp.code = data.code
             ? ""
             : "Code  is required";
         setErrors({
@@ -91,7 +91,7 @@ return (
                         <Row>
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label>Name</Form.Label>
+                                    <Form.Label>Name <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                     <Form.Control
                                         type='text'
                                         as={'input'}
@@ -102,13 +102,13 @@ return (
                                         onChange={(e) => handleChange(e)}
                                     />
                                     {errors?.name !== "" ? (
-                                        <span className={classes.error}>{errors?.name}</span>
+                                        <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.name}</span>
                                     ) : ""}
                                 </Form.Group>
                             </Col>
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label>CBO Code</Form.Label>
+                                    <Form.Label>CBO Code <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                     <Form.Control
                                         type='text'
                                         as={'input'}
@@ -119,14 +119,14 @@ return (
                                         onChange={(e) => handleChange(e)}
                                     />
                                     {errors?.code !== "" ? (
-                                        <span className={classes.error}>{errors?.code}</span>
+                                        <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.code}</span>
                                     ) : ""}
                                 </Form.Group>
                             </Col>
 
                             <Col md={12}>
                                 <Form.Group>
-                                    <Form.Label>Description  (Address/Phone Number/Email)</Form.Label>
+                                    <Form.Label>Description  (Address/Phone Number/Email) <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                     <Form.Control
                                         type='textarea'
                                         as={'textarea'}
@@ -138,7 +138,7 @@ return (
 
                                     />
                                     {errors?.description !== "" ? (
-                                        <span className={classes.error}>{errors?.description}</span>
+                                        <span className={classes.error} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.description}</span>
                                     ) : ""}
                                 </Form.Group>
                             </Col>

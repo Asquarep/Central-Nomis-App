@@ -182,7 +182,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
 
                                         <Col md={6}>
                                             <Form.Group>
-                                                <Form.Label>Project Name</Form.Label>
+                                                <Form.Label>Project Name <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 <Form.Control
                                                     type='text'
                                                     as={'input'}
@@ -193,14 +193,14 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     onChange={(e) => handleChange(e)}
                                                 />
                                                 {errors?.description !== "" ? (
-                                                    <span className={classes.error}>{errors?.description}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.description}</span>
                                                 ) : ""}
                                             </Form.Group>
                                         </Col>
 
                                         <Col md={6}>
                                             <Form.Group>
-                                                <Form.Label>Donor</Form.Label>
+                                                <Form.Label>Donor <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 <select
                                                     sx={{ height: "40px", border: '.1px solid #eee' }}
                                                     value={data.donorId} name='donorId' id='donorId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
@@ -210,13 +210,13 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     ))}
                                                 </select>
                                                 {errors?.donorId !== "" ? (
-                                                    <span className={classes.error}>{errors?.donorId}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.donorId}</span>
                                                 ) : ""}
                                             </Form.Group>
                                         </Col>
                                         <Col md={6}>
                                             <Form.Group>
-                                                <Form.Label>Implementing Partner</Form.Label>
+                                                <Form.Label>Implementing Partner <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 <select
                                                     sx={{ height: "40px", border: '.1px solid #eee' }}
                                                     value={data.implementerId} name='implementerId' id='implementerId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
@@ -226,13 +226,13 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     ))}
                                                 </select>
                                                 {errors?.implementerId !== "" ? (
-                                                    <span className={classes.error}>{errors?.implementerId}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.implementerId}</span>
                                                 ) : ""}
                                             </Form.Group>
                                         </Col>
                                         <Col md={6}>
                                             <Form.Group>
-                                                <Form.Label>CBO</Form.Label>
+                                                <Form.Label>CBO <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 <select
                                                     sx={{ height: "40px", border: '.1px solid #eee' }}
                                                     value={data.cboId} name='cboId' id='cboId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
@@ -242,7 +242,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     ))}
                                                 </select>
                                                 {errors?.donorId !== "" ? (
-                                                    <span className={classes.error}>{errors?.donorId}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.donorId}</span>
                                                 ) : ""}
                                             </Form.Group>
                                         </Col>
@@ -250,7 +250,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
 
                                         <Col md={6}>
                                             <Form.Group>
-                                                <Form.Label>State</Form.Label>
+                                                <Form.Label>State <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 <select
                                                     sx={{ height: "40px", border: '.1px solid #eee' }}
                                                     value={data.stateId} name='stateId' id='stateId' onChange={GetLGAs} className="selectpicker form-control" data-style="py-0">
@@ -260,7 +260,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     ))}
                                                 </select>
                                                 {errors?.stateId !== "" ? (
-                                                    <span className={classes.error}>{errors?.stateId}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.stateId}</span>
                                                 ) : ""}
                                             </Form.Group>
                                         </Col>
@@ -268,7 +268,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                             <Form.Group>
                                             <FormControl sx={{ m: 0, width: "100%" }}>
 
-                                                <Form.Label>LGA</Form.Label>
+                                                <Form.Label>LGA <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                                                 {/* <select
                                                 sx={{ height: "40px", border:'.1px solid #eee' }}
                                                 value={data.lgaId} name='lgaId' id='lgaId' onChange={handleChange} className="selectpicker form-control" data-style="py-0">
@@ -299,7 +299,7 @@ const CreateCboProjectModal = ({ showModal, toggleModal, editData, refetch }) =>
                                                     </MenuItem>))}
                                                 </Select>
                                                 {errors?.organisationUnitIds !== "" ? (
-                                                    <span className={classes.error}>{errors?.organisationUnitIds}</span>
+                                                    <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.organisationUnitIds}</span>
                                                 ) : ""}
                                             </FormControl>
                                             </Form.Group>

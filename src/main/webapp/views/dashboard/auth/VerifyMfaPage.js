@@ -99,7 +99,7 @@ const VerifyMfaPage = () => {
                       Multi-Factor Authentication
                     </h2>
                     <p className="cnf-mail mb-4 text-center">
-                      We've sent a code to user@email.com
+                      We have sent you a code to your email
                     </p>
                     <Form>
                       {/* <Row className="mb-3" style={{ gap: "0.5rem" }}>

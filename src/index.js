@@ -14,8 +14,6 @@ import Index from "./main/webapp/views/dashboard/auth/sign-in";
 import { IndexRouters } from "./main/webapp/router";
 import { SimpleRouter } from "./main/webapp/router/simple-router";
 import { DefaultRouter } from "./main/webapp/router/default-router";
-import { ToastContainer } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
 
 const router = createBrowserRouter(
   [
@@ -35,7 +33,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <Provider store={store}>
       <App>
         <RouterProvider router={router}></RouterProvider>
-        <ToastContainer />
       </App>
     </Provider>
   </React.StrictMode>

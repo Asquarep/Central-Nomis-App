@@ -11,6 +11,7 @@ import PictureAsPdfIcon from '@mui/icons-material/PictureAsPdf';
 import MatTablePage from '../../../utilities/MatTablePage'
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import Filter from '../../../utilities/FilterBar';
+import SearchBar from '../../../utilities/ReportSearch';
 
 
 const report = [
@@ -111,6 +112,15 @@ const Report = () => {
         ],
         [],
      );
+
+     const ExtraComponents = () => {
+      return (
+         <div>
+            <Filter />
+            <SearchBar />
+         </div>
+      )
+     }
     return(
        <>
          <Box sx={{ paddingY: '20px' }}>
@@ -118,7 +128,7 @@ const Report = () => {
                columns={columns}
                data={report}
                tableHeader={'Reports'}
-               extraComponents={<Filter />}
+               extraComponents={<ExtraComponents />}
             />
          </Box>
        </>

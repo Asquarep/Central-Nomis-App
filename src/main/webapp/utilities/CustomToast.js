@@ -1,21 +1,24 @@
-import { toast, Slide } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import Swal from "sweetalert2";
 
-const useCustomToast = () => {
+const showToast = (title, status, position='center') => {
+  const icon = status === "success" ? "success" : "error";
+//   const progressBarColor = status === "success" ? "green" : "red";
 
-    const showToast = ({ message, position = "top-right", delay = 3000, isStatic = false }) => {
-        toast(message,{
-            position: position,
-            autoClose: delay,
-            hideProgressBar: isStatic,
-            closeOnClick: !isStatic,
-            pauseOnHover: true,
-            transition: Slide
-        })
-    }
+  Swal.fire({
+    position: position,
+    title: title,
+    icon: icon,
+    showConfirmButton: status === "error",
+    // timer: 4000,
+    showCloseButton: true,
+    timerProgressBar: false,
+    // didOpen: (toast) => {
+    //   const progressBar = toast.querySelector(".swal2-timer-progress-bar");
+    //   if (progressBar) {
+    //     progressBar.style.backgroundColor = progressBarColor;
+    //   }
+    // },
+  });
+};
 
-    return showToast
-
-}
-
-export default useCustomToast;
+export default showToast;
