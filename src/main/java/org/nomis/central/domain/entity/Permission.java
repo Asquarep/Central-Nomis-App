@@ -34,7 +34,7 @@ public class Permission extends Audit {
     @Column(name = "code", updatable = false)
     private String code;
 
-    @OneToMany(mappedBy = "permissionByPermissionId")
+    @ManyToMany(mappedBy = "permissionByPermissionId")
     private Collection<RolePermission> rolePermissions;
 
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "permissions")

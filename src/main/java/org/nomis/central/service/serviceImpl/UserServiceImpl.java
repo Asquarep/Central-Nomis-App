@@ -273,7 +273,7 @@ public class UserServiceImpl implements UserService {
     public ApiResponse getAllUsers() {
 
         List<User> users = userRepository.findAll();
-        log.info("Users found: {}", users);
+//        log.info("Users found: {}", users);
 
         if (users.isEmpty()){
             throw  new EntityNotFoundException("No users found");

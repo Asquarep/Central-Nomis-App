@@ -44,7 +44,8 @@ public class Role {
     @Column(name = "archived")
     private int archived=0;
 
-    @ManyToMany(mappedBy = "roles")
+//    @ManyToMany(mappedBy = "roles")
+    @ManyToMany
     @JsonIgnore
     private Set<Menu> menu;
 

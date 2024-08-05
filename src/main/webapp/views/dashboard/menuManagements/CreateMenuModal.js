@@ -64,9 +64,9 @@ const CreateMenuManagementModal = ({
         temp.label = data.label
             ? ""
             : "display name is required";
-        temp.url = data.url
-            ? ""
-            : "url is required";
+        // temp.url = data.url
+        //     ? ""
+        //     : "url is required";
         // temp.code = data.code
         //     ? ""
         //     : "code is required";
@@ -205,40 +205,16 @@ const CreateMenuManagementModal = ({
                         ) : ""}
                       </Form.Group>
                     </Col>
-                    {/* <Col md={6}>
-                      <Form.Group>
-                        <Form.Label>
-                          Menu Code{" "}
-                          <span
-                            style={{ fontWeight: "bold", color: "#DC143C" }}
-                          >
-                            *
-                          </span>
-                        </Form.Label>
-                        <Form.Control
-                          type='text'
-                          placeholder="Menu Code"
-                          as={'input'}
-                            value={data.code}
-                          name="code"
-                          id="code"
-                          onChange={(e) => handleChange(e)}
-                         
-                        />
-                        {errors?.code !== "" ? (
-                            <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.code}</span>
-                        ) : ""}
-                      </Form.Group>
-                    </Col> */}
+                    
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
                         Menu Link/Url{" "}
-                          <span
+                          {/* <span
                             style={{ fontWeight: "bold", color: "#DC143C" }}
                           >
                             *
-                          </span>
+                          </span> */}
                         </Form.Label>
                         <Form.Control
                           type='text'
@@ -252,6 +228,28 @@ const CreateMenuManagementModal = ({
                         {errors?.url !== "" ? (
                             <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.url}</span>
                         ) : ""}
+                      </Form.Group>
+                    </Col>
+                    <Col md={6}>
+                      <Form.Group>
+                        <Form.Label>
+                          Menu Code{" "}
+                          <span
+                            style={{ fontWeight: "bold", color: "#DC143C" }}
+                          >
+                            *
+                          </span>
+                        </Form.Label>
+                        <Form.Control
+                          type='number'
+                          placeholder="menu position"
+                          as={'input'}
+                            value={data.position}
+                          name="position"
+                          id="position"
+                          onChange={(e) => handleChange(e)}
+                         
+                        />
                       </Form.Group>
                     </Col>
                     <Col md={6}>

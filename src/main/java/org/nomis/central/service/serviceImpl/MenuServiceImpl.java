@@ -88,8 +88,10 @@ public class MenuServiceImpl implements MenuService {
                         .map(Permission::getName)
                         .collect(Collectors.toSet());
 //                .orElse(Collections.emptySet());
+        log.info("Its here");
 
         if (withChild) {
+            log.info("Its here instead");
             return menuRepository.findAllByArchivedOrderByPositionAsc(UN_ARCHIVED).stream()
                     .map(menu -> {
                         MenuRequest menuDTO = toMenuDTO(menu, null, true);
@@ -103,9 +105,11 @@ public class MenuServiceImpl implements MenuService {
         }
 
         Set<Menu> menus = filterMenuByCurrentUser();
+        log.info("Maybe here");
 
         return menuRepository.findAllByArchivedAndParentIdOrderByPositionAsc(UN_ARCHIVED, null).stream()
                 .map(menu -> {
+                    log.info("Maybe IN here");
                     boolean includeChildren = permissions.contains(ALL_PERMISSION);
                     MenuRequest menuDTO = toMenuDTO(menu, includeChildren ? null : menus, includeChildren);
                     if (menu.getParent() != null) {

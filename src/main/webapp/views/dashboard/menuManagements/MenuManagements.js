@@ -38,7 +38,7 @@ const MenuManagements = () => {
    }
 
    const fetchAllMenuList = () => {
-      apiHelper.getResource(`${url}menu/all`)
+      apiHelper.getResource(`${url}menu/all?withChild=true`)
       .then((response) => {
          setAllMenu(response)
       })
@@ -98,6 +98,11 @@ const MenuManagements = () => {
             size: 150,
          },
          {
+            accessorKey: 'position',
+            header: 'Position',
+            size: 150,
+         },
+         {
             accessorKey: 'parentName', 
             header: 'Parent Name',
             size: 200,
@@ -112,7 +117,6 @@ const MenuManagements = () => {
             accessorKey: 'iconSource',
             header: 'Icon Source',
             size: 150,
-            
          },
       ],
       [],

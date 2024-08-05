@@ -89,7 +89,6 @@ function TransitionComponent(props) {
 }
 
 const StyledTreeItemLabelText = styled(Typography)({
-  color: 'inherit',
   textTransform: 'capitalize',
   fontWeight: 500,
   color: "white", 
@@ -100,10 +99,13 @@ function CustomLabel({ icon: Icon, url, expandable, children, ...other }) {
   const customNavigate = useCustomNavigate();
 
   const doNavigate = (link, state) => {
-    customNavigate(link);
+    if (link !== null && link !== undefined && link !== ""){
+      customNavigate(link);
+    }
   };
   return (
-    <TreeItem2Label onClick={(e) =>
+    <TreeItem2Label 
+    onClick={(e) =>
         doNavigate(`${url}`, null)}
       {...other}
       sx={{
@@ -113,7 +115,7 @@ function CustomLabel({ icon: Icon, url, expandable, children, ...other }) {
       }}
     >
       {Icon}
-      <StyledTreeItemLabelText className="" variant="body2">{children}</StyledTreeItemLabelText>
+      <StyledTreeItemLabelText variant="body2">{children}</StyledTreeItemLabelText>
     </TreeItem2Label>
   );
 }
@@ -219,7 +221,6 @@ const VerticalNav = memo((props) => {
     .then((res)=> {
       setMenuTree(res);
     })
-
   }
 
   useEffect(()=> {

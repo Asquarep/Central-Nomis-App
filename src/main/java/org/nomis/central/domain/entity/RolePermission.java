@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
+
 @Entity
 @Data
 @EqualsAndHashCode
@@ -22,9 +24,9 @@ public class RolePermission {
     @Column(name = "uid", insertable = false, updatable = false)
     private String uid;
 
-    @ManyToOne
+    @ManyToMany
     @JoinColumn(name = "permission_id", referencedColumnName = "id", insertable = false, updatable = false)
-    private Permission permissionByPermissionId;
+    private List<Permission> permissionByPermissionId;
 
 
 }

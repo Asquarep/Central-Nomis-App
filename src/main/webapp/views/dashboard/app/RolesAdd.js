@@ -9,6 +9,7 @@ import { token, url } from '../../../api'
 import { MenuProps } from '../../../utilities/CustomValuesAndFunctions'
 import { apiHelper } from '../../../apiHelpers/apiHelper'
 import { useLocation } from 'react-router-dom'
+import DualListBox from "react-dual-listbox";
 
 
 const RolesAdd = () => {
@@ -20,6 +21,8 @@ const RolesAdd = () => {
     });
     const [permissions, setPermissions] = useState([]);
     const [permissionsState, setPermissionsState] = useState([]);
+    const [menus, setMenus] = useState([]);
+    const [menusState, setMenusState] = useState([]);  
     const [disabled, setDisabled] = useState(false);
     const [isUpdatePage, setIsUpdatePage] = useState(false);
     const [isViewPage, setIsViewPage] = useState(false);
@@ -30,10 +33,26 @@ const RolesAdd = () => {
         setUserData({ ...userData, [e.target.name]: e.target.value })
     }
 
+    const GetMenusWithChildren = (menu) => {
+        apiHelper.getResource(`${url}menu/all?withChild=true`, {})
+        .then((res)=> {
+          setMenus(Object.entries(res).map(([key, value]) => ({
+            label: value.label,
+            value: value.id,
+          })));
+        })
+    }
+    const handleChangeMenus = (e) => {
+      setMenusState(e)
+    }
+
     const getPermissions = () => {
         apiHelper.getResource(`${url}permissions`)
-           .then((response) => {
-            setPermissions(response.data)
+        .then((response) => {
+            setPermissions(Object.entries(response.data).map(([key, value]) => ({
+                label: value.name,
+                value: value.code,
+              })))
            })
            .catch((err) => {
               console.log(err);
@@ -45,8 +64,10 @@ const RolesAdd = () => {
         setPermissionsState(state.permissions ? 
             state.permissions.map((each) => (each.code)) : []
         )
+        setMenusState(state.menus ? state.menus.map((each) => (each.id)) : [])
      }
      useEffect(() => {
+        GetMenusWithChildren()
         getPermissions()
         if (pathname === '/system-configuration/editUserGroup') {
            setCurrentState()
@@ -64,8 +85,7 @@ const RolesAdd = () => {
         customNavigate(link)
     }
     const handleSubmit = () => {
-        console.log(userData);
-        const data = {...userData, permissions: permissionsState}
+        const data = {...userData, permissions: permissionsState, menuIds: menusState}
         if (isUpdatePage) {
             apiHelper.putResource(`${url}roles/${state.code}`, data, {}
             ).then((response) => {
@@ -81,15 +101,16 @@ const RolesAdd = () => {
                 console.log(error);
             })
         }
-        doNavigate("../system-configuration/UserGroups")
+        // doNavigate("../system-configuration/UserGroups")
     }
     const goBack = () => {
         doNavigate("../system-configuration/UserGroups")
     }
 
     const handleChangePrivileges = (e) => {
-        const value = e.target.value
-        setPermissionsState(typeof value === 'string' ? value.split(',') : value)
+        
+        // setPermissionsState(typeof value === 'string' ? value.split(',') : value)
+        setPermissionsState(e)
      }
 
 
@@ -101,8 +122,6 @@ const RolesAdd = () => {
                         <Card>
                             <Card.Header className="d-flex justify-content-between">
                                 <div className="header-title">
-                                    {/* <h4 className="card-title">Create New User Role</h4>
-                                    <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user role details below</p> */}
                                     {isUpdatePage && <h4 className="card-title">Edit User Role</h4>}
                                     {isViewPage && <h4 className="card-title">View Role Details</h4>}
                                     {(!isUpdatePage && !isViewPage) && <h4 className="card-title">Create New User Role</h4>}
@@ -127,7 +146,7 @@ const RolesAdd = () => {
                                                 <Form.Label htmlFor="description">Description</Form.Label>
                                                 <Form.Control value={userData.description} disabled={disabled} as="textarea" rows={3} name='description' onChange={handleChange} id="description" placeholder="enter brief description of the role" />
                                             </Form.Group>
-                                            <Form.Group className="col-sm-8 form-group">
+                                            {/* <Form.Group className="col-sm-8 form-group">
                                                 <FormControl sx={{ m: 0, width: "100%" }}>
                                                     <Form.Label>User Privileges</Form.Label>
                                                     <Select
@@ -149,6 +168,30 @@ const RolesAdd = () => {
                                                             {each.name}
                                                         </MenuItem>))}
                                                     </Select>
+                                                </FormControl>
+                                            </Form.Group> */}
+                                            <Form.Group className="col-sm-12 form-group">
+                                                <FormControl sx={{ m: 0, width: "100%" }}>
+                                                    <Form.Label>User Privileges</Form.Label>
+                                                    <DualListBox
+                                                        canFilter
+                                                        options={permissions}
+                                                        onChange={handleChangePrivileges}
+                                                        selected={permissionsState}
+                                                        style={{ border: 'solid 1px #014d88', borderRadius: '5px' }}
+                                                    />
+                                                </FormControl>
+                                            </Form.Group>
+                                            <Form.Group className="col-sm-12 form-group">
+                                                <FormControl sx={{ m: 0, width: "100%" }}>
+                                                    <Form.Label>Menus</Form.Label>
+                                                    <DualListBox
+                                                        canFilter
+                                                        options={menus}
+                                                        onChange={handleChangeMenus}
+                                                        selected={menusState}
+                                                        style={{ border: 'solid 1px #014d88', borderRadius: '5px' }}
+                                                    />
                                                 </FormControl>
                                             </Form.Group>
                                         </div>
