@@ -18,11 +18,11 @@ const CreateMenuManagementModal = ({
     const classes = {}
 
     // const [parentValue,setParentValue] = useState([])
-    // const [menuCode, setMenuCode] = useState([])
     // const [menuLink, setMenuLink] = useState([])
     // const [icon, setIcon] = useState([])
-
-    const [data, setMenuData] = useState({
+    
+    const [disabled, setDisabled] = useState(false)
+    const [data, setData] = useState({
         name: '',
         code: '',
         url: '',
@@ -30,29 +30,26 @@ const CreateMenuManagementModal = ({
         iconSource: '',
     })
 
-    // const getAllParentNames = () => {
-    //     apiHelper.getResource(`${url}menu/parent`)
-    //         .then((res) => {
-    //             console.log("this res", res)
-    //             setParentValue(res);
-    //         })    
-      
-    // }
-
     const handleSubmit = () => {
-        console.log("submitting", data);
      
         if (validate()){
           console.log("Validated");
+          if (data.isUpdate === true) {
+            apiHelper.putResource(`${url}menu/update/${data.id}`, data, {})
+                .then((res) => {
+                    CloseModal()
+                })
+          } else {
             apiHelper.postResource(`${url}menu/save`, data, {})
                 .then((res) => {
                     CloseModal()
                 })
+          }
         }
     }
 
     const handleChange = (e) => {
-        setMenuData({ ...data, [e.target.name]: e.target.value })
+        setData({ ...data, [e.target.name]: e.target.value })
     }
 
     const [errors, setErrors] = useState({})
@@ -85,7 +82,7 @@ const CreateMenuManagementModal = ({
 
     const CloseModal = () => {
 
-        setMenuData(
+        setData(
             {
                 name: '',
                 code: '',
@@ -100,9 +97,13 @@ const CreateMenuManagementModal = ({
 
 
 
-    // useEffect(() => {
-    //     getAllParentNames()
-    // }, [])
+    useEffect(() => {
+        if (editData !== null && editData !== undefined) {
+          console.log("EDIT Data", editData);
+          setData(editData)
+          setDisabled(editData.isUpdate === true ? false : true)
+        }
+    }, [editData])
 
 
   return (
@@ -144,6 +145,7 @@ const CreateMenuManagementModal = ({
                             id='parentId' 
                             onChange={handleChange} 
                             className="selectpicker form-control" 
+                            disabled={disabled}
                             data-style="py-0">
                             <option value={''}>Select Parent Name</option>
                             {parentMenuData.map((each) => (
@@ -168,6 +170,7 @@ const CreateMenuManagementModal = ({
                         <Form.Control
                           type='text'
                           placeholder="menu Name"
+                          disabled={disabled}
                           as={'input'}
                             value={data.name}
                           name="name"
@@ -193,6 +196,7 @@ const CreateMenuManagementModal = ({
                         <Form.Control
                           type='text'
                           placeholder="display Name"
+                          disabled={disabled}
                           as={'input'}
                           value={data.label}
                           name="label"
@@ -219,8 +223,9 @@ const CreateMenuManagementModal = ({
                         <Form.Control
                           type='text'
                           placeholder="menu url"
+                          disabled={disabled}
                           as={'input'}
-                            value={data.url}
+                          value={data.url}
                           name="url"
                           id="url"
                           onChange={(e) => handleChange(e)}
@@ -233,7 +238,7 @@ const CreateMenuManagementModal = ({
                     <Col md={6}>
                       <Form.Group>
                         <Form.Label>
-                          Menu Code{" "}
+                          Menu Position{" "}
                           <span
                             style={{ fontWeight: "bold", color: "#DC143C" }}
                           >
@@ -242,9 +247,11 @@ const CreateMenuManagementModal = ({
                         </Form.Label>
                         <Form.Control
                           type='number'
+                          min={0}
                           placeholder="menu position"
                           as={'input'}
-                            value={data.position}
+                          disabled={disabled}
+                          value={data.position}
                           name="position"
                           id="position"
                           onChange={(e) => handleChange(e)}
@@ -266,7 +273,8 @@ const CreateMenuManagementModal = ({
                           type='text'
                           placeholder="menu icon"
                           as={'input'}
-                            value={data.icon}
+                          value={data.icon}
+                          disabled={disabled}
                           name="icon"
                           id="icon"
                           onChange={(e) => handleChange(e)} 
@@ -293,6 +301,7 @@ const CreateMenuManagementModal = ({
                             name='iconSource' 
                             id='iconSource' 
                             onChange={handleChange} 
+                            disabled={disabled}
                             className="selectpicker form-control" 
                             data-style="py-0">
                             <option value={''}>Select Icon Source</option>
@@ -321,10 +330,11 @@ const CreateMenuManagementModal = ({
                 style={{ backgroundColor: "#eee", color: "#000" }}
                 id="cancelButton"
                 onClick={() => CloseModal()}
-              >{`Cancel`}</Button>
+                >{`Cancel`}</Button>
               <Button
                 type="button"
                 onClick={() => handleSubmit()}
+                disabled={disabled}
                 style={{ backgroundColor: "#0B795F" }}
                 id="successButton"
               >{`Confirm`}</Button>

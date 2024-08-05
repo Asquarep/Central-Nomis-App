@@ -26,6 +26,7 @@ const MenuManagements = () => {
    },[])
 
    const toggleCreateModal = () => {
+      setSelectedRow(null)
       setCreateModal(!createModal)
    }
 
@@ -49,7 +50,10 @@ const MenuManagements = () => {
 
 
    const handleEdit = (data) => {
-      customNavigate("../system-configuration/editUser", data)
+      // customNavigate("../system-configuration/editUser", data)
+      console.log(data);
+      setSelectedRow({...data, isUpdate: true})
+      setCreateModal(true)
    }
 
    const handleDelete = () => {
@@ -57,13 +61,13 @@ const MenuManagements = () => {
    }
 
    const handleView = (data) => {
-      customNavigate("../system-configuration/viewUser", data)
+      setSelectedRow({...data, isUpdate: false})
+      setCreateModal(true)
    }
 
    const toggleDeleteModalForRow = (data) => {
       setSelectedRow(data)
       toggleDeleteModal()
-      
    }
 
    const menuItems = [
@@ -82,7 +86,7 @@ const MenuManagements = () => {
          handleClick: toggleDeleteModalForRow,
          icon: <DeleteForeverOutlinedIcon/>
       },
-]
+   ]
 
 
    const columns = useMemo(
@@ -126,11 +130,11 @@ const MenuManagements = () => {
        <>
         <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
             showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete Menu Management'}
-            modalBodyText={`Are you sure you want to delete Menu ${selectedRow?.name} ${selectedRow?.lastName}. \n
-            This action cannot be undone once completed.`} successButtonText={`Delete User`}
+            modalBodyText={`Are you sure you want to delete Menu ${selectedRow?.display}? \n
+            This action cannot be undone once completed.`} successButtonText={`Delete Menu`}
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete}  modalCancelButtonCallBack={toggleDeleteModal}
             />
-            <CreateMenuModal parentMenuData={allMenu} showModal={createModal} toggleModal={toggleCreateModal} refetch={fetchAllMenuList} />
+            <CreateMenuModal parentMenuData={allMenu} showModal={createModal} editData={selectedRow} toggleModal={toggleCreateModal} refetch={fetchAllMenuList} />
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
                columns={columns}

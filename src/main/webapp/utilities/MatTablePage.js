@@ -8,60 +8,11 @@ import {
     MaterialReactTable,
     useMaterialReactTable,
 } from 'material-react-table';
-import { Box, Button, MenuItem, Typography } from '@mui/material';
+import { Box, MenuItem, Typography } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import { mkConfig, generateCsv, download } from 'export-to-csv';
-import { Card, Col, Row } from 'react-bootstrap';
-
-//nested data is ok, see accessorKeys in ColumnDef below
-// const data = [
-//   {
-//     name: {
-//       firstName: 'John',
-//       lastName: 'Doe',
-//     },
-//     address: '261 Erdman Ford',
-//     city: 'East Daphne',
-//     state: 'Kentucky',
-//   },
-//   {
-//     name: {
-//       firstName: 'Jane',
-//       lastName: 'Doe',
-//     },
-//     address: '769 Dominic Grove',
-//     city: 'Columbus',
-//     state: 'Ohio',
-//   },
-//   {
-//     name: {
-//       firstName: 'Joe',
-//       lastName: 'Doe',
-//     },
-//     address: '566 Brakus Inlet',
-//     city: 'South Linda',
-//     state: 'West Virginia',
-//   },
-//   {
-//     name: {
-//       firstName: 'Kevin',
-//       lastName: 'Vandy',
-//     },
-//     address: '722 Emie Stream',
-//     city: 'Lincoln',
-//     state: 'Nebraska',
-//   },
-//   {
-//     name: {
-//       firstName: 'Joshua',
-//       lastName: 'Rolluffs',
-//     },
-//     address: '32188 Larkin Turnpike',
-//     city: 'Charleston',
-//     state: 'South Carolina',
-//   },
-// ];
+import { Card, Col, Row, Button } from 'react-bootstrap';
 
 const MatTable = ({ columns = [], data = [],
     customRightButtonIcon, customRightButtonStyles,
@@ -153,21 +104,25 @@ const MatTable = ({ columns = [], data = [],
                         <MRT_ShowHideColumnsButton table={table} />
                         <MRT_ToggleFullScreenButton table={table} />
                     </Box>
-                    <Box sx={{ display: "", justifyContent: "flex-start", alignItems: "center" }}>
+                    <Box sx={{ display: "flex", justifyContent: "flex-start", alignItems: "center" }}>
                         {customRightButton ? (<Button
                             //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                             onClick={customRightButtonCallBackFunction}
                             startIcon={customRightButtonIcon}
-                            sx={customRightButtonStyles}
+                            // style={customRightButtonStyles}
+                            style={{ border:'none', backgroundColor: '#0B795F', color: '#fff', display:"flex", alignItems: "center",
+                                marginLeft: '10px', marginRight:'10px', ...customRightButtonStyles }}
+
                         >
-                            {customRightButtonText}
+                            {customRightButtonIcon} {customRightButtonText}
                         </Button>) : <Box width={'120px'}></Box>}
                         <Button
                             //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                             onClick={handleExportData}
-                            startIcon={<FileDownloadIcon />}
-                            sx={{ bgcolor: '#0B795F', color: '#fff', marginX: '20px' }}
+                            style={{ border:'none', backgroundColor: '#0B795F', color: '#fff', display:"flex", alignItems: "center",
+                                marginLeft: '10px', marginRight:'10px' }}
                         >
+                            <FileDownloadIcon />
                             Download 
                         </Button>
                     </Box>

@@ -31,6 +31,7 @@ public class MenuRequest {
     private Integer position = 1;
 
     private String icon;
+    private String iconSource;
 
     private String code;
 

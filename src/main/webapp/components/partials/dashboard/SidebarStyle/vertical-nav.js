@@ -219,8 +219,31 @@ const VerticalNav = memo((props) => {
   const GetMenusWithChildren = (menu) => {
     apiHelper.getResource(`${url}menu/all?withChild=false`, {})
     .then((res)=> {
-      setMenuTree(res);
+      const sorted = sortMenuItems(res)
+      setMenuTree(sorted);
     })
+  }
+
+  const sortMenuItems = (menuItems) => {
+    // Base case: If the menuItems array is empty or null, return it as is.
+  if (!menuItems || menuItems.length === 0) {
+    return menuItems;
+  }
+  // Sort the menu items based on the 'position' field, and 'id' as a secondary sort key.
+  menuItems.sort((a, b) => {
+    if (a.position === b.position) {
+      return a.id - b.id; // Since 'id' is a number
+    }
+    return a.position - b.position;
+  });
+  // Recursively sort the 'children' of each menu item, if any.
+  menuItems.forEach(item => {
+    if (item.children && item.children.length > 0) {
+      item.children = sortMenuItems(item.children);
+    }
+  });
+
+    return menuItems;
   }
 
   useEffect(()=> {

@@ -282,7 +282,7 @@ public class UserServiceImpl implements UserService {
                 .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
-        log.info("Users response: {}", userResponses);
+//        log.info("Users response: {}", userResponses);
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
