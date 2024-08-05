@@ -144,11 +144,12 @@ const UserAdd = (props) => {
       temp.confirmPassword = userData.confirmPassword
       ? ""
       : "Confirm password field required";}
-    temp.roles = roleState.length == 0 ? "Select at least one user role"
+    temp.roles = roleState.length === 0 ? "Select at least one user role"
       : "";
     setErrors({
       ...temp,
     });
+    return Object.values(temp).every((x) => x == "");
   };
 
   const handleSubmit = () => {

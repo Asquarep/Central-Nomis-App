@@ -181,8 +181,8 @@ public class UserServiceImpl implements UserService {
         String password = user.getPassword();
 
         // Delete existing roles and ApplicationUserOrganisationUnit entries
-        applicationUserRoleRepository.deleteByUserId(user.getId());
-        applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
+//        applicationUserRoleRepository.deleteByUserId(user.getId());
+//        applicationUserOrganisationUnitRepository.deleteByUserId(user.getId());
 
         // Update user details
         BeanUtils.copyProperties(request, user);

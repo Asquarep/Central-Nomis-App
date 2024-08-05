@@ -8,4 +8,5 @@ import org.springframework.data.repository.query.Param;
 public interface ApplicationUserRoleRepository extends JpaRepository<ApplicationUserRole, Long> {
 
     void deleteByUserId(long userId);
+    void deleteByRoleId(long roleId);
 }

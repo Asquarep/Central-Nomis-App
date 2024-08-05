@@ -10,10 +10,12 @@ import org.nomis.central.domain.dto.RoleResponse;
 import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
+import org.nomis.central.domain.entity.RolePermission;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.domain.mapper.ApiMapper;
+import org.nomis.central.repository.ApplicationUserRoleRepository;
 import org.nomis.central.repository.MenuRepository;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
@@ -41,6 +43,7 @@ public class RoleServiceImpl implements RoleService {
     private Set<Permission> permissions;
     private final ApiMapper apiMapper;
     private final MenuRepository menuRepository;
+    private final ApplicationUserRoleRepository applicationUserRoleRepository;
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
@@ -181,6 +184,8 @@ public class RoleServiceImpl implements RoleService {
             user.getRoles().remove(role);
             userRepository.save(user);
         }
+//        applicationUserRoleRepository.deleteByRoleId(role.getId());
+
 
         // Remove role from any permissions that have it (if there are any such mappings)
         for (Permission permission : role.getPermissions()) {

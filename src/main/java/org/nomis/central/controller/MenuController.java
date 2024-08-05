@@ -45,7 +45,7 @@ public class MenuController {
     }
 
     @DeleteMapping(BASE_VERSION +"/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         this.menuService.delete(id);
     }
 

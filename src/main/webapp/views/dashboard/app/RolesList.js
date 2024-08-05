@@ -8,14 +8,16 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import { url } from '../../../api';
 import { apiHelper } from '../../../apiHelpers/apiHelper';
+import CustomConfirmationModal from "../../../utilities/CustomConfirmationModal";
 
 
 const UserGroups = () => {
    const [userRolesList, setUserRolesList] = useState([])
    const [selectedRow, setSelectedRow] = useState();
-   const [openDeleteModal, setOpenDeleteModal] = useState();
+   const [openDeleteModal, setOpenDeleteModal] = useState(false);
 
    const toggleDeleteModal = () => {
+      console.log("DELETING");
       setOpenDeleteModal(!openDeleteModal)
    }
    const customNavigate = useCustomNavigate();
@@ -100,7 +102,7 @@ const UserGroups = () => {
    }
 
    const handleDelete = () => {
-      apiHelper.deleteResource(`${url}roles/${selectedRow.userUuid}`)
+      apiHelper.deleteResource(`${url}roles/${selectedRow.code}`)
    }
 
    const handleView = (data) => {
@@ -127,6 +129,12 @@ const UserGroups = () => {
 
    return (
       <>
+         <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
+            showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete Role'}
+            modalBodyText={`Are you sure you want to delete Role ${selectedRow?.name}? \n
+            This action cannot be undone once completed.`} successButtonText={`Delete Role`}
+            cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete}  modalCancelButtonCallBack={toggleDeleteModal}
+            />
          <Box sx={{ paddingY: '20px' }}>
             <MatTablePage
                columns={columns}

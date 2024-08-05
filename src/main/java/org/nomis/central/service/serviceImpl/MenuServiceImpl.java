@@ -8,6 +8,7 @@ import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.MenuRepository;
+import org.nomis.central.repository.RoleMenuRepository;
 import org.nomis.central.service.MenuService;
 
 import org.springframework.beans.BeanUtils;
@@ -28,6 +29,7 @@ public class MenuServiceImpl implements MenuService {
 
     private final MenuRepository menuRepository;
     private final UserServiceImpl userService;
+    private final RoleMenuRepository roleMenuRepository;
 
     private final static String ALL_PERMISSION = "all_permission";
 
@@ -153,6 +155,8 @@ public class MenuServiceImpl implements MenuService {
         if(!menu.getChildren().isEmpty()){
             throw new EntityNotFoundException( "Sub menus ,This has sub menus reassign or delete them");
         }
+        //delete roleMenu
+        roleMenuRepository.deleteByMenuId(menu.getId());
         menuRepository.delete(menu);
     }
 
