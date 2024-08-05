@@ -138,12 +138,15 @@ public class RoleServiceImpl implements RoleService {
 
         validatePermissions(roleRequest);
 
+        Set<Menu> menus = assignMenuRole(roleRequest.getMenuIds());
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
+        role.setMenu(menus);
 
         Role updatedRole = roleRepository.save(role);
         log.info("Role Updated: {}", updatedRole);
+
 
         RoleResponse roleResponse = apiMapper.mapRoleToResponse(updatedRole);
         log.info("Role Updated: {}", roleResponse);

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Box } from '@mui/material';
+import { Box, Icon } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteForeverOutlinedIcon from '@mui/icons-material/DeleteForeverOutlined';
 import { FaEye } from 'react-icons/fa';
@@ -10,6 +10,7 @@ import CustomConfirmationModal from "../../../utilities/CustomConfirmationModal"
 import CreateMenuModal from './CreateMenuModal';
 import { apiHelper } from '../../../apiHelpers/apiHelper';
 import { url } from '../../../api'
+import { toSnakeCase } from '../../../utilities/CustomMethods';
  
 
 const MenuManagements = () => {
@@ -50,9 +51,8 @@ const MenuManagements = () => {
 
 
    const handleEdit = (data) => {
-      // customNavigate("../system-configuration/editUser", data)
-      console.log(data);
-      setSelectedRow({...data, isUpdate: true})
+      const row = {...data, isUpdate: true};
+      setSelectedRow(row)
       setCreateModal(true)
    }
 
@@ -61,7 +61,8 @@ const MenuManagements = () => {
    }
 
    const handleView = (data) => {
-      setSelectedRow({...data, isUpdate: false})
+      const row = {...data, isUpdate: false};
+      setSelectedRow(row)
       setCreateModal(true)
    }
 
@@ -115,6 +116,20 @@ const MenuManagements = () => {
             accessorKey: 'icon',
             header: 'Icon',
             size: 150,
+            Cell: ({ cell }) => (
+               <Box
+                  component="span"
+                  sx={{display: 'flex', justifyContent:'flex-start', alignItems:'center'}}
+               >
+                  {cell.row.original.iconSource === 'material' && <div style={{ width: "24px", height: "24px", marginLeft: "1px" }}>
+                     <Icon style={{ fontSize: 20, color: "#0B795F" }}>{toSnakeCase(cell.getValue())}</Icon>
+                  </div>}
+                  {cell.row.original.iconSource === 'bootstrap' && <div style={{ width: "24px", height: "24px", marginLeft: "1px" }}>
+                     <i style={{ color: "#0B795F", marginLeft: "2px", width: "24px", height: "24px" }} className={`bi-${cell.getValue()}`}></i>
+                  </div>}
+                  {cell.getValue()}
+               </Box>
+            ),
             
          },
          {

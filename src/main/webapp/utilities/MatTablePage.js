@@ -136,7 +136,7 @@ const MatTable = ({ columns = [], data = [],
         renderRowActionMenuItems: ({ row }) => (
             actionMenuItems.map((each, index)=> (
                 <MenuItem sx={{display:'flex', alignItems:'center'}} id={`${each}: ${index}`} key={`${each}: ${index}`} onClick={() => each.handleClick(row.original)}>
-                    <span style={{marginRight:'10px'}}>{each.icon}</span>
+                    <span style={{marginRight:'10px', color:"#0B795F"}}>{each.icon}</span>
                     <span>{each.display}</span>
                 </MenuItem>
             ))

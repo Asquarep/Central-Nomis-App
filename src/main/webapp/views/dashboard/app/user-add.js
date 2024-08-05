@@ -140,10 +140,11 @@ const UserAdd = (props) => {
       ? ""
       : "Phone number field required";
     temp.email = userData.email ? "" : "Email field required";
-    temp.confirmPassword = userData.confirmPassword
+    if (!isUpdatePage){
+      temp.confirmPassword = userData.confirmPassword
       ? ""
-      : "Confirm password field required";
-      temp.roles = roleState.length == 0 ? "Select at least one user role"
+      : "Confirm password field required";}
+    temp.roles = roleState.length == 0 ? "Select at least one user role"
       : "";
     setErrors({
       ...temp,
@@ -364,25 +365,6 @@ const UserAdd = (props) => {
                             selected={cboProjectsState}
                             style={{border: 'solid 1px #014d88', borderRadius: '5px' }}
                           />
-                          {/* <Select
-                                          labelId="demo-multiple-name-label"
-                                          id="cboProjectIds"
-                                          name='cboProjectIds'
-                                          multiple
-                                          value={cboProjectsState}
-                                          onChange={handleChangeCboProjects}
-                                          MenuProps={MenuProps}
-                                          placeholder="Select CBO Projects"
-                                          sx={{ height: "40px", border:'.1px solid #eee'  }}
-                                          disabled={disabled}
-                                       >
-                                          {cboProjects.map((each) => (<MenuItem
-                                             key={`${each.id}: ${each.description}`}
-                                             value={each.id}
-                                          >
-                                             {each.description}
-                                          </MenuItem>))}
-                                       </Select> */}
                         </FormControl>
                       </Form.Group>
                      </div>
