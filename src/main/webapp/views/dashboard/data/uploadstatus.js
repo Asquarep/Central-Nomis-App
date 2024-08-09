@@ -187,12 +187,6 @@ const UploadStatus = () => {
           </Box>
         ),
       },
-      {
-        accessorKey: "action",
-        header: "Action",
-        size: 150,
-        Cell: ({ cell }) => <MoreVertOutlinedIcon />,
-      },
     ],
     []
   );

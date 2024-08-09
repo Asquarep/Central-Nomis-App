@@ -20,9 +20,9 @@ import showToast from "../../../utilities/CustomToast";
 const UploadData = () => {
 
 
-  const handleConfirms = () => {
-    showToast("Hello there now", "top-end");
-  }
+  // const handleConfirms = () => {
+  //   showToast("Hello there now", "top-end");
+  // }
 
   const [fileName, setFileName] = useState('');
   const [description, setDescription] = useState('');
@@ -144,13 +144,13 @@ const UploadData = () => {
         >
           Confirm
         </Button>
-        <Button
+        {/* <Button
           variant="secondary"
           style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E"  }}
           onClick={handleConfirms}
         >
           Confirms
-        </Button>
+        </Button> */}
       </div>
     </Box>
   );
