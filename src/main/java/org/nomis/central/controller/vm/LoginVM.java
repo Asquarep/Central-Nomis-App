@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
-import javax.validation.constraints.NotNull;
+
 
 @Getter
 @Setter

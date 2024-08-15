@@ -1,12 +1,13 @@
 package org.nomis.central.domain.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.nomis.central.domain.entity.Cbo;
 
-import javax.validation.constraints.NotBlank;
+
 
 @Data
 @Builder

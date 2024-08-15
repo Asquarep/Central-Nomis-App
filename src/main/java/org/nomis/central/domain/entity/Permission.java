@@ -11,6 +11,7 @@ import org.nomis.central.domain.dto.PermissionRequest;
 import org.nomis.central.domain.dto.PermissionResponse;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -34,8 +35,9 @@ public class Permission extends Audit {
     @Column(name = "code", updatable = false)
     private String code;
 
-    @ManyToMany(mappedBy = "permissionByPermissionId")
-    private Collection<RolePermission> rolePermissions;
+//    @ManyToMany(mappedBy = "permissionByPermissionId")
+//    private Collection<RolePermission> rolePermissions;
+
 
     @ManyToMany(fetch = FetchType.LAZY, mappedBy = "permissions")
     @JsonIgnore

@@ -26,6 +26,8 @@ public class UserPrincipal implements UserDetails, Principal {
         this.authorities = AuthorityUtils.createAuthorityList(permissions);
     }
 
+
+
     public User getUser() {
         return user;
     }

@@ -92,44 +92,6 @@ public class RoleServiceImpl implements RoleService {
     }
 
 
-
-
-
-
-
-    private Set<Menu>getMenusById(List<Long> menuIds) {
-        Set<Menu> menuList = new HashSet<>();
-        menuIds.forEach(menuId -> {
-            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElseThrow(
-                    () -> new EntityNotFoundException("Menu not found with id: " + menuId));
-            while (menu != null && menu.getId() != null) {
-
-                Menu finalMenu = menu;
-                Menu managedMenu = menuRepository.findById(menu.getId()).orElseThrow(
-                        () -> new EntityNotFoundException("Menu not found with id: " + finalMenu.getId()));
-                menuList.add(managedMenu);
-                menu = managedMenu.getParent();
-            }
-        });
-        return menuList;
-    }
-
-
-//    private HashSet<Menu> getMenusById(List<Long> menuIds) {
-//        HashSet<Menu> menuList = new HashSet<>();
-//        menuIds.forEach(menuId -> {
-//            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElse(new Menu());
-//            while (menu != null && menu.getId() != null) {
-//                menuList.add(menu);
-//                menu = menu.getParent();
-//            }
-//        });
-//        return menuList;
-//    }
-
-
-
-
     @Override
     public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
         Role role = roleRepository.findByName(roleRequest.getName())
