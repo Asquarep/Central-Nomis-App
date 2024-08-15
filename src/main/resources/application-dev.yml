@@ -20,7 +20,7 @@ spring:
     url: jdbc:postgresql://localhost:5432/xxxxxxx
   jpa:
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     show-sql: false
     properties:
         hibernate:

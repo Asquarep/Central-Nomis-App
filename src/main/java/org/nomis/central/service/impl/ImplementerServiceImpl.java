@@ -1,4 +1,4 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.ImplementerDTO;

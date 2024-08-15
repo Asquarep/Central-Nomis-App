@@ -6,14 +6,16 @@ import jakarta.persistence.*;
 import lombok.*;
 
 
+import org.apache.commons.lang3.builder.ToStringExclude;
 import org.springframework.data.annotation.CreatedDate;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.UUID;
 
 
-@Getter
-@Setter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -22,27 +24,29 @@ import java.time.LocalDateTime;
 public class ConfigFile implements Serializable {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
     @Column(name = "config_version")
     private String version;
     private Boolean active;
-    private String configServerUrl;
-    private String serverUrl;
-    private String appKey;
-    @CreatedDate
-    private LocalDateTime createdAt;
+    private LocalDateTime createdAt = LocalDateTime.now();
     private String query;
-    @Column(columnDefinition = "jsonb", name = "required_fields")
-    private String requiredFields;
 
-    public void setRequiredFields(Object requiredFields) throws JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        this.requiredFields = objectMapper.writeValueAsString(requiredFields);
-    }
+    @ToStringExclude
+    @OneToMany(mappedBy = "requiredFieldsByRequiredFieldsId", cascade = CascadeType.ALL)
+    private Collection<ConfigFileRequiredField> requiredFields;
 
-    public String getRequiredFields() throws JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        return objectMapper.readValue(this.requiredFields, Object.class).toString();
+    @Basic
+    @Column(name = "config_file_app_key_id")
+    private String appKey;
+
+    @ToStringExclude
+    @OneToOne
+    @JoinColumn(name = "config_file_app_key_id", referencedColumnName = "id", insertable = false, updatable = false)
+    private ConfigFileAppKey configFileAppKey;
+
+    @PrePersist
+    private void setIdAndActive(){
+        if(id == null) id = UUID.randomUUID().toString();
+        if(active == null) active = true;
     }
 }

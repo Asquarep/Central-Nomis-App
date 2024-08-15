@@ -6,7 +6,7 @@ import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.OrganizationRequest;
 import org.nomis.central.domain.dto.OrganizationResponse;
 import org.nomis.central.domain.entity.OrganisationUnitHierarchy;
-import org.nomis.central.service.serviceImpl.OrganizationServiceImpl;
+import org.nomis.central.service.impl.OrganizationServiceImpl;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.Comparator;
 import java.util.List;

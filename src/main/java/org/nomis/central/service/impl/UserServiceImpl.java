@@ -1,4 +1,4 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;

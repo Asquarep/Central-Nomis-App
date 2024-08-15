@@ -5,13 +5,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
-public interface ConfigFileRepository extends JpaRepository<ConfigFile, Long> {
+public interface ConfigFileRepository extends JpaRepository<ConfigFile, String> {
 
     Optional<ConfigFile> findByVersion(String version);
 
     Optional<ConfigFile> findByActive(boolean active);
 
-
-
-//    Optional<ConfigFile>findByStatus(String status);
+    Optional<ConfigFile> findByIdAndActive(String id, boolean active);
 }
