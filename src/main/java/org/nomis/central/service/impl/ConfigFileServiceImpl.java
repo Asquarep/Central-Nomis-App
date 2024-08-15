@@ -48,7 +48,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
                     BeanUtils.copyProperties(requireFieldsDTO, requiredField);
                     log.info("requiredField is {}", requiredField);
                     return requiredField;
-                }).collect(Collectors.toList());
+                }).toList();
 
         configurationData.setRequiredFields(requiredFields);
         configurationData.setAppKey(configAppKey.getId());
@@ -70,15 +70,24 @@ public class ConfigFileServiceImpl implements ConfigFileService {
     }
 
     /**
+     * get Config.
+     * @param id - config file id
+     * @return ConfigFile - response
+     */
+    private ConfigFile getConfig(String id){
+        return configFileRepository
+                .findByIdAndActive(id, true)
+                .orElseThrow(()-> new EntityNotFoundException("No active config file to download at the moment"));
+
+    }
+
+    /**
      * download Config File.
      * @param id - config file id
      * @return ConfigFileResponseDTO - config file requested
      */
     public ConfigFileResponseDTO downloadConfigFile(String id){
-        ConfigFile configFile = configFileRepository
-                .findByIdAndActive(id, true)
-                .orElseThrow(()-> new EntityNotFoundException("No active config file to download at the moment"));
-
+        ConfigFile configFile = getConfig(id);
         ConfigFileAppKey appKey = configFile.getConfigFileAppKey();
 
         List<RequireFieldsDTO> requiredFieldsDTO = configFile.getRequiredFields()
@@ -86,7 +95,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
                     RequireFieldsDTO requireFieldsDTO = new RequireFieldsDTO();
                     BeanUtils.copyProperties(configFileRequiredField, requireFieldsDTO);
                     return requireFieldsDTO;
-                }).collect(Collectors.toList());
+                }).toList();
 
 
         ConfigFileResponseDTO configFileResponseDTO = new ConfigFileResponseDTO();
@@ -111,7 +120,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
                     SingleConfigFileResponseDTO configFileResponseDTO = new SingleConfigFileResponseDTO();
                     BeanUtils.copyProperties(configFile, configFileResponseDTO);
                     return configFileResponseDTO;
-                }).collect(Collectors.toList());
+                }).toList();
     }
 
     /**
@@ -119,15 +128,13 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return  List<RequireFieldsDTO> -  Require Fields for a config file
      */
     public List<RequireFieldsDTO> getRequireFields(String configId){
-        ConfigFile configFile = configFileRepository
-                .findByIdAndActive(configId, true)
-                .orElseThrow(()-> new EntityNotFoundException("No active config file to download at the moment"));
+        ConfigFile configFile = getConfig(configId);
         return configFile.getRequiredFields().stream()
                 .map(configFileRequiredField -> {
                     RequireFieldsDTO requireFieldsDTO = new RequireFieldsDTO();
                     BeanUtils.copyProperties(configFileRequiredField, requireFieldsDTO);
                     return requireFieldsDTO;
-                }).collect(Collectors.toList());
+                }).toList();
     }
 
     /**
@@ -135,9 +142,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return  List<RequireFieldsDTO> -  Require Fields for a config file
      */
     public String getAppKey(String configId){
-        ConfigFile configFile = configFileRepository
-                .findByIdAndActive(configId, true)
-                .orElseThrow(()-> new EntityNotFoundException("No active config file to download at the moment"));
+        ConfigFile configFile = getConfig(configId);
         return configFile.getConfigFileAppKey().getAppKey();
     }
 }
