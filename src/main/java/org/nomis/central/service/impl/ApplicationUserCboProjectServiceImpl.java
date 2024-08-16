@@ -1,4 +1,4 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-import static org.nomis.central.service.serviceImpl.CboServiceImpl.UN_ARCHIVED;
+import static org.nomis.central.service.impl.CboServiceImpl.UN_ARCHIVED;
 
 
 @Service

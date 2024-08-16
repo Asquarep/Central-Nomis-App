@@ -1,4 +1,4 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

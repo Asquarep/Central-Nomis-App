@@ -1,10 +1,11 @@
 package org.nomis.central.domain.dto;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 
-import javax.validation.constraints.NotBlank;
+
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;

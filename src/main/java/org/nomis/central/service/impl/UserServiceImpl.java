@@ -1,4 +1,4 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
@@ -90,6 +90,8 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
+
 
         //AssignUserToOrganisation(request, savedUser);
         AssignUserToCBOProjects(request,savedUser);
@@ -375,15 +377,51 @@ public class UserServiceImpl implements UserService {
         var jwtToken = jwtService.generateToken(claims, userPrincipal);
         boolean shouldSendToken = !user.isVerified() || user.isMFAEnabled();
         try {
+
+            //revokeAllTokensByUser(user);
+
             sendAndSaveToken(user, shouldSendToken, jwtToken);
+
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
+
+
+
         return AuthenticationResponse.builder()
                 .token(shouldSendToken ? null : jwtToken)
                 .MFAEnabled(user.isMFAEnabled())
                 .isVerified(user.isVerified())
                 .build();
+    }
+
+
+//    private void revokeAllTokensByUser(User user){
+//        var  validUserTokens = tokenRepository.findAllValidTokenByUser(user.getId());
+//        if(validUserTokens.isEmpty())
+//            return;;
+//
+//            validUserTokens.forEach(token -> {
+//                token.setExpired(true);
+//                token.setRevoked(true);
+//            });
+//
+//            tokenRepository.saveAll(validUserTokens);
+//    }
+
+
+
+    private void saveUserToken(User user, String jwtToken) {
+        Token  token = Token.builder()
+                .user(user)
+                .createdAt(LocalDateTime.now())
+                .expiredAt(LocalDateTime.now().plusMinutes(20))
+                .jwtToken(jwtToken)
+                .revoked(false)
+                .expired(false)
+                .build();
+
+        tokenRepository.save(token);
     }
 
     private void sendAndSaveToken(User user, boolean sendToken, String jwtToken) throws MessagingException {
@@ -396,6 +434,8 @@ public class UserServiceImpl implements UserService {
                     .token(mfaToken)
                     .createdAt(LocalDateTime.now())
                     .expiredAt(LocalDateTime.now().plusMinutes(20))
+                    .expired(false)
+                    .revoked(false)
                     .user(user)
                     .build();
 

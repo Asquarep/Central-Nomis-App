@@ -1,16 +1,14 @@
-package org.nomis.central.service.serviceImpl;
+package org.nomis.central.service.impl;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.RegistrationRequest;
 import org.nomis.central.domain.dto.RoleRequest;
 import org.nomis.central.domain.dto.RoleResponse;
 import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
-import org.nomis.central.domain.entity.RolePermission;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
@@ -24,12 +22,11 @@ import org.nomis.central.service.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static org.nomis.central.service.serviceImpl.ImplementerServiceImpl.UN_ARCHIVED;
+import static org.nomis.central.service.impl.ImplementerServiceImpl.UN_ARCHIVED;
 
 
 @Service
@@ -90,44 +87,6 @@ public class RoleServiceImpl implements RoleService {
         log.info("menus found: {}", menus);
         return menus;
     }
-
-
-
-
-
-
-
-    private Set<Menu>getMenusById(List<Long> menuIds) {
-        Set<Menu> menuList = new HashSet<>();
-        menuIds.forEach(menuId -> {
-            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElseThrow(
-                    () -> new EntityNotFoundException("Menu not found with id: " + menuId));
-            while (menu != null && menu.getId() != null) {
-
-                Menu finalMenu = menu;
-                Menu managedMenu = menuRepository.findById(menu.getId()).orElseThrow(
-                        () -> new EntityNotFoundException("Menu not found with id: " + finalMenu.getId()));
-                menuList.add(managedMenu);
-                menu = managedMenu.getParent();
-            }
-        });
-        return menuList;
-    }
-
-
-//    private HashSet<Menu> getMenusById(List<Long> menuIds) {
-//        HashSet<Menu> menuList = new HashSet<>();
-//        menuIds.forEach(menuId -> {
-//            Menu menu = menuRepository.findByIdAndArchived(menuId, UN_ARCHIVED).orElse(new Menu());
-//            while (menu != null && menu.getId() != null) {
-//                menuList.add(menu);
-//                menu = menu.getParent();
-//            }
-//        });
-//        return menuList;
-//    }
-
-
 
 
     @Override

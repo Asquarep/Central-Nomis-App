@@ -5,7 +5,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.RoleRequest;
-import org.nomis.central.service.serviceImpl.RoleServiceImpl;
+import org.nomis.central.service.impl.RoleServiceImpl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
