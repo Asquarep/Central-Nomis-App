@@ -17,12 +17,15 @@ http.interceptors.response.use(
         console.log("error here", error);
         const { data: responseData, status } = error.response;
         if (status == 401) {
+            console.log("it is not here");
             authentication.logout()
             toast.error(`Error: Invalid Token`);
         }
         if (responseData.error || responseData.errorDescription) {
-            toast.error(`Error: ${responseData.error}` || `Error: ${responseData?.errorDescription}`);
+            console.log("it came in here def");
+            toast.error(`Error: ${responseData?.error || responseData?.errorDescription}`);
         } else {
+            console.log("It is now here");
             const { message } = responseData
             toast.error(message || `Error: ${error.message}`);
         }

@@ -58,6 +58,7 @@ import Account from '../views/dashboard/accounts/account';
 import Setting from '../views/dashboard/settings/setting';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
 import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
+import SyncConfig from '../views/dashboard/data/SyncConfig';
 
 
 
@@ -218,6 +219,10 @@ export const DefaultRouter = [
             {
                 path: 'data/uploaddata',
                 element: <UploadData />
+            },
+            {
+                path: 'data/sync-config',
+                element: <SyncConfig />
             },
             {
                 path: 'system-configuration/userGroups',

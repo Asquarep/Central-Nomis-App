@@ -471,8 +471,6 @@ const Organization = () => {
       setCreateOrganisation('');
    }
 
-   console.log("current", createOrganisation);
-
    useEffect(() => {
       FetchDonors()
       FetchIps()

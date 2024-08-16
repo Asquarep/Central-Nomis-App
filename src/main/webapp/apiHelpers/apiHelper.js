@@ -83,10 +83,10 @@ async function putResource (url, body, extraOptions) {
 }
 
 async function deleteResource (url, extraOptions) {
-    const requestOptions = getRequestOptions('DELETE');
+    const requestOptions = await getRequestOptions('DELETE');
     try {
         return http.delete(url, {...requestOptions, ...extraOptions}).then((response) =>{
-            return response.data;
+            return response?.data;
         });
     } catch (error) {
         console.log(error);

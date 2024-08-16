@@ -99,7 +99,7 @@ const CreateMenuManagementModal = ({
 
     useEffect(() => {
         if (editData !== null && editData !== undefined) {
-          console.log("EDIT Data", editData);
+          // console.log("EDIT Data", editData);
           setData(editData)
           setDisabled(editData.isUpdate === true ? false : true)
         }

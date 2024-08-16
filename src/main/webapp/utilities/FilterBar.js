@@ -48,6 +48,26 @@ const Filter = () => {
       <Grid container spacing={2} alignItems="center" justifyContent="center">
         <Grid item xs={12} sm={6} md={2.3}>
           <FormControl fullWidth style={{ backgroundColor: "white" }}>
+            <InputLabel style={{ fontSize: "14px" }}>Funding Agency</InputLabel>
+            <Select
+              value={fundingAgency}
+              onChange={handleFundingAgencyChange}
+              label="Funding Agency"
+            >
+              <MenuItem value="USAID" style={{ fontSize: "14px" }}>
+                USAID
+              </MenuItem>
+              <MenuItem value="CDC" style={{ fontSize: "14px" }}>
+                CDC
+              </MenuItem>
+              <MenuItem value="DOD" style={{ fontSize: "14px" }}>
+                DOD
+              </MenuItem>
+            </Select>
+          </FormControl>
+        </Grid>
+        <Grid item xs={12} sm={6} md={2.3}>
+          <FormControl fullWidth style={{ backgroundColor: "white" }}>
             <InputLabel style={{ fontSize: "14px" }}>
               Implementing Partner
             </InputLabel>
@@ -82,26 +102,6 @@ const Filter = () => {
               </MenuItem>
               <MenuItem value="IHVN" style={{ fontSize: "14px" }}>
                 IHVN
-              </MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={6} md={2.3}>
-          <FormControl fullWidth style={{ backgroundColor: "white" }}>
-            <InputLabel style={{ fontSize: "14px" }}>Funding Agency</InputLabel>
-            <Select
-              value={fundingAgency}
-              onChange={handleFundingAgencyChange}
-              label="Funding Agency"
-            >
-              <MenuItem value="USAID" style={{ fontSize: "14px" }}>
-                USAID
-              </MenuItem>
-              <MenuItem value="CDC" style={{ fontSize: "14px" }}>
-                CDC
-              </MenuItem>
-              <MenuItem value="DOD" style={{ fontSize: "14px" }}>
-                DOD
               </MenuItem>
             </Select>
           </FormControl>

@@ -91,7 +91,7 @@ const Enrollment = () => {
       },
       {
         accessorKey: "hivstatus",
-        header: "Hiv Status",
+        header: "HIV Status",
         size: 150,
       },
       {

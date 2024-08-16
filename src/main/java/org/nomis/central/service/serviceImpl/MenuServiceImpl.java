@@ -14,6 +14,7 @@ import org.nomis.central.service.MenuService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -25,6 +26,7 @@ import static org.nomis.central.service.serviceImpl.ImplementerServiceImpl.UN_AR
 @Service
 @Slf4j
 @RequiredArgsConstructor
+@Transactional
 public class MenuServiceImpl implements MenuService {
 
     private final MenuRepository menuRepository;
@@ -147,10 +149,10 @@ public class MenuServiceImpl implements MenuService {
     }
 
 
-    public void delete(Long id){
+    public ApiResponse delete(Long id){
 
         Menu menu = menuRepository.findById(id)
-                .orElseThrow(()-> new EntityNotFoundException("id " + id));
+                .orElseThrow(()-> new EntityNotFoundException("Menu by id: " + id + " not found."));
 
         if(!menu.getChildren().isEmpty()){
             throw new EntityNotFoundException( "Sub menus ,This has sub menus reassign or delete them");
@@ -158,6 +160,7 @@ public class MenuServiceImpl implements MenuService {
         //delete roleMenu
         roleMenuRepository.deleteByMenuId(menu.getId());
         menuRepository.delete(menu);
+        return ApiResponse.builder().message("Menu Deleted Succeccfully").build();
     }
 
 

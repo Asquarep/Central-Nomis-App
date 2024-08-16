@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import {
     MRT_GlobalFilterTextField,
     MRT_ShowHideColumnsButton,
@@ -12,13 +11,14 @@ import { Box, MenuItem, Typography } from '@mui/material';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import ArrowBackIosNewOutlinedIcon from '@mui/icons-material/ArrowBackIosNewOutlined';
 import { mkConfig, generateCsv, download } from 'export-to-csv';
-import { Card, Col, Row, Button } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 
 const MatTable = ({ columns = [], data = [],
     customRightButtonIcon, customRightButtonStyles,
     customRightButtonText, customRightButtonCallBackFunction,
     customRightButton = false,
     showBackButton = false,
+    showDownloadButton = true,
     backButtonCallBackFunction = () => { },
     tableHeader = 'Enter Table Header',
     extraComponents = (<></>),
@@ -31,11 +31,11 @@ const MatTable = ({ columns = [], data = [],
         useKeysAsHeaders: true,
     });
 
-    const handleExportRows = (rows) => {
-        const rowData = rows.map((row) => row.original);
-        const csv = generateCsv(csvConfig)(rowData);
-        download(csvConfig)(csv);
-    };
+    // const handleExportRows = (rows) => {
+    //     const rowData = rows.map((row) => row.original);
+    //     const csv = generateCsv(csvConfig)(rowData);
+    //     download(csvConfig)(csv);
+    // };
 
     const handleExportData = () => {
         const csv = generateCsv(csvConfig)(data);
@@ -116,7 +116,7 @@ const MatTable = ({ columns = [], data = [],
                         >
                             {customRightButtonIcon} {customRightButtonText}
                         </Button>) : <Box width={'120px'}></Box>}
-                        <Button
+                        {showDownloadButton && (<Button
                             //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                             onClick={handleExportData}
                             style={{ border:'none', backgroundColor: '#0B795F', color: '#fff', display:"flex", alignItems: "center",
@@ -124,7 +124,7 @@ const MatTable = ({ columns = [], data = [],
                         >
                             <FileDownloadIcon />
                             Download 
-                        </Button>
+                        </Button>)}
                     </Box>
 
                 </Box>
