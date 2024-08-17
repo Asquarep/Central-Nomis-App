@@ -1,6 +1,5 @@
 package org.nomis.central.service.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.*;
@@ -18,7 +17,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +26,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
     private final ConfigFileAppKeyRepository configFileAppKeyRepository;
     /**
      * upload Json Configuration file to server.
-     * @param sendConfigFileDTO
+     * @param sendConfigFileDTO - config to be uploaded
      * @return ConfigFileResponse - response
      */
     public ConfigFileResponse uploadJsonConfiguration(SendConfigFileDTO sendConfigFileDTO) {
@@ -36,17 +34,14 @@ public class ConfigFileServiceImpl implements ConfigFileService {
         ConfigFileAppKey configAppKey = configFileAppKeyRepository
                 .findByActive(true)
                 .orElseThrow(()-> new EntityNotFoundException("Active App key cannot be null"));
-        log.info("configAppKey is {}", configAppKey);
 
         BeanUtils.copyProperties(sendConfigFileDTO, configurationData);
-        log.info("configurationData is {}", configurationData);
 
         List<ConfigFileRequiredField> requiredFields = sendConfigFileDTO.getRequiredFields().stream()
                 .map(requireFieldsDTO -> {
                     ConfigFileRequiredField requiredField = new ConfigFileRequiredField();
                     //map requireFieldsDTO to requiredField
                     BeanUtils.copyProperties(requireFieldsDTO, requiredField);
-                    log.info("requiredField is {}", requiredField);
                     return requiredField;
                 }).toList();
 
@@ -114,7 +109,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return List<SingleConfigFileResponseDTO> - all config files
      */
     public List<SingleConfigFileResponseDTO> getAllConfigFiles(){
-        return configFileRepository.findAll()
+        return configFileRepository.findAllByOrderByCreatedAtDesc()
                 .stream()
                 .map(configFile -> {
                     SingleConfigFileResponseDTO configFileResponseDTO = new SingleConfigFileResponseDTO();
@@ -139,7 +134,8 @@ public class ConfigFileServiceImpl implements ConfigFileService {
 
     /**
      * get Require Fields.
-     * @return  List<RequireFieldsDTO> -  Require Fields for a config file
+     * @param configId - config id requested
+     * @return  String -  the app key
      */
     public String getAppKey(String configId){
         ConfigFile configFile = getConfig(configId);
