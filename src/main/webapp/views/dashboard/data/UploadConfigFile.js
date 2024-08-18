@@ -12,6 +12,7 @@ import axios from "axios";
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { url } from '../../../api';
+import { apiHelper } from '../../../apiHelpers/apiHelper';
 
 
 const useStyles = makeStyles(theme => ({
@@ -99,11 +100,12 @@ const UploadConfigFile = (props) => {
         setSaving(true);
         const formData = new FormData();
         formData.append('file', fileToUpload);
+        
         // formData.append('url', serverUrl);
-        axios.post(`${url}v1/config/upload`, formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data'
-            }
+        apiHelper.postResource(`${url}config-file`, dataJSONFile, {
+            // headers: {
+            //     'Content-Type': 'multipart/form-data'
+            // }
         })
             .then(response => {
                 setSaving(false);

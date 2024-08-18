@@ -41,7 +41,7 @@ const Wrapper = styled.input`
     height: 50px;
     border: 1.5px solid #ccc;
     border-radius: 5px;
-    display: block;
+    display: none;
     &:hover {
     border: 1.5px solid #000;
     }
@@ -58,6 +58,7 @@ const UploadData = (props) => {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [folderContainingFiles, setFolderContainingFiles] = useState([]);
+  const fileInputRef = useRef(null);
   // const folderContainingFiles2 = useRef([]);
   const [currentlyUploading, setCurrentlyUploading] = useState('');
   const [alreadyUploaded, setAlreadyUploaded] = useState([]);
@@ -73,17 +74,17 @@ const UploadData = (props) => {
     showToast("Hello there now", "top-end");
   }
 
-  const [fileName, setFileName] = useState('');
-  const [description, setDescription] = useState('');
+  // const [fileName, setFileName] = useState('');
+  // const [description, setDescription] = useState('');
 
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setFileName(file.name)
-      const currentDate = new Date().toLocaleDateString()
-      setDescription(`Latest upload for the OVC beneficiary data as at: ${currentDate}`);
-    }
-  };
+  // const handleFileChange = (event) => {
+  //   const file = event.target.files[0];
+  //   if (file) {
+  //     setFileName(file.name)
+  //     const currentDate = new Date().toLocaleDateString()
+  //     setDescription(`Latest upload for the OVC beneficiary data as at: ${currentDate}`);
+  //   }
+  // };
 
   const handleCboChange = (e) => {
     setSelectedCboId(e.target.value);
@@ -237,7 +238,7 @@ const UploadData = (props) => {
 
   const handleSubmit = async () => {
     if (selectedCboId === null) {
-      alert('Please select a facility.');
+      alert('Please select a CBO.');
       return;
     }
 
@@ -325,6 +326,9 @@ const UploadData = (props) => {
       return error.message || "No error message found.";
     }
   }
+  const handleTextFieldClick = () => {
+    fileInputRef.current.click();
+  };
 
   return (
     <Box sx={{ borderRadius: 2, mt: 4 }}>
@@ -371,9 +375,19 @@ const UploadData = (props) => {
         
         <FormGroup>
           <FormControl fullWidth>
-            <InputLabel id="file-select-label">Select Zip File</InputLabel>
+            <TextField
+              id="file-select-label"
+              labelId="file-select-label"
+              label="Zip File"
+              placeholder="Click to select file"
+              size="small"
+              value={zipFile?.name}
+              onClick={handleTextFieldClick}
+              fullWidth
+            />
             <Wrapper
               disabled={saving}
+              ref={fileInputRef}
               type="file"
               labelId="file-select-label"
               id="zipFile"
@@ -384,27 +398,18 @@ const UploadData = (props) => {
               placeholder="Select File"
               onChange={(e) => handleZipFileChange(e)}
             />
-            <Box maxHeight={"200px"} marginTop={2} overflow={'auto'}>
-              {folderContainingFiles.map((file, index) => (
-                <Box key={index} display={'flex'} height={"40px"} justifyContent={'flex-start'} paddingX={2}>
-                  <Typography style={{ width: "50%" }}>
-                    {file.name}
-                  </Typography>
-                  {returnUploadStatus(file.name)}
-                </Box>
-              ))}
-            </Box>
+            
           </FormControl>
         </FormGroup>
-        <TextField
+        {/* <TextField
           id="filled-small"
           label="File name"
           placeholder="Enter file name"
           size="small"
           value={fileName}
           fullWidth
-        />
-        <TextField
+        /> */}
+        {/* <TextField
           id="filled-normal"
           label="Description"
           placeholder="Description of the data file to be uploaded"
@@ -412,7 +417,7 @@ const UploadData = (props) => {
           fullWidth
           multiline
           rows={4}
-        />
+        /> */}
       </Stack>
 
       <ProgressBar
@@ -432,7 +437,7 @@ const UploadData = (props) => {
         sx={{
           border: "2px dashed #ccc",
           borderRadius: 2,
-          textAlign: "center",
+          textAlign: "left",
           padding: 2,
           marginTop: 2,
           display: "flex",
@@ -440,7 +445,16 @@ const UploadData = (props) => {
           alignItems: "center",
         }}
       >
-        <div
+        {folderContainingFiles.length > 0 ? (<Box width={'100%'} maxHeight={"200px"} marginTop={2} overflow={'auto'}>
+              {folderContainingFiles.map((file, index) => (
+                <Box key={index} display={'flex'} height={"40px"} justifyContent={'flex-start'} paddingX={2}>
+                  <Typography style={{ width: "50%" }}>
+                    {file.name}
+                  </Typography>
+                  {returnUploadStatus(file.name)}
+                </Box>
+              ))}
+            </Box>) : (<div
           style={{
             display: "flex",
             flexDirection: "column",
@@ -450,25 +464,26 @@ const UploadData = (props) => {
             textAlign: "center",
           }}
         >
-          <FileCopyIcon style={{ fontSize: 60, marginBottom: "1rem" }} />
-          <Form.Text
-            variant="body2"
-            className="text-secondary"
-            style={{ marginBottom: "1rem" }}
-          >
-            Drag and Drop Files Here or{" "}
-            <label style={{ color: "blue", textTransform: "lowercase" }}>
-              <input
-                type="file"
-                style={{ display: "none" }}
-                onChange={handleFileChange}
-              />
-              Browse
-            </label>{" "}
-            Gallery to upload the template file to be initialized. CSV, XLS,
-            XLSX files types are supported (max: 256MB)
-          </Form.Text>
-        </div>
+              <FileCopyIcon style={{ fontSize: 60, marginBottom: "1rem" }} />
+              <Form.Text
+                variant="body2"
+                className="text-secondary"
+                style={{ marginBottom: "1rem" }}
+              >
+                Drag and Drop Files Here or{" "}
+                <label style={{ color: "blue", textTransform: "lowercase" }}>
+                  <input
+                    type="file"
+                    accept=".zip"
+                    style={{ display: "none" }}
+                    onChange={handleZipFileChange}
+                  />
+                  Browse
+                </label>{" "}
+                Gallery to upload the template file to be initialized. CSV, XLS,
+                XLSX files types are supported (max: 256MB)
+              </Form.Text>
+        </div>)}
       </Box>
 
       <div
@@ -484,7 +499,7 @@ const UploadData = (props) => {
         <Button
           variant="secondary"
           style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E" }}
-          onClick={handleConfirm}
+          onClick={handleSubmit}
         >
           Upload
         </Button>
