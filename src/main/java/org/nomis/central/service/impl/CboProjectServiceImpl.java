@@ -197,6 +197,8 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
     public Page<CboProject> findAll(Pageable pageable) {
+        // TODO if not admin_read, or all_permission
+        //  get only cbo projects that the current logged in user is mapped to
         return repository.findAllByArchived(UN_ARCHIVED, pageable);
     }
 
