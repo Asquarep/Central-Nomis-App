@@ -35,7 +35,6 @@ public class CboProjectDTO {
     private String description;
     private List organisationUnits;
     private Integer archived;
-    @JsonIgnore
     private UUID uid;
 
     public CboProjectDTO(Long id, Long cboId, Long donorId, Long implementerId,
