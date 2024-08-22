@@ -90,15 +90,13 @@ public class CboProjectController {
 //    }
 
     @GetMapping(value =  "/exportFile", produces = "application/json; charset=UTF-8")
-    public void exportCboProjectFile(HttpServletResponse response, @RequestParam("fileType") String fileType) throws IOException {
-        response.addHeader("Content-Disposition", "attachment; filename=Cbo-projects." + fileType);
-         if (fileType.equalsIgnoreCase("json")) {
+    public void exportCboProjectFile(HttpServletResponse response) throws IOException {
+        response.addHeader("Content-Disposition", "attachment; filename=Cbo-projects." + "json");
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
             response.setHeader("Content-Type", "application/octet-stream");
-            cboProjectService.exportCboProjectsToJson(response.getOutputStream(), fileType);
+            cboProjectService.exportCboProjectsToJson(response.getOutputStream());
 
-        }
     }
 
 

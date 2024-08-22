@@ -13,5 +13,5 @@ import java.util.UUID;
 @NoArgsConstructor
 public class CboProjectConfigMapper {
     private String name;
-    private String cboUUid;
+    private String uid;
 }

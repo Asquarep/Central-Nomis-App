@@ -24,7 +24,7 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
     Optional<CboProject> findById(UUID uid);
     List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page);
     void deleteById(String uid);
-    void exportCboProjectsToJson(OutputStream outputStream, String fileType);
+    void exportCboProjectsToJson(OutputStream outputStream);
 //    Optional<CboProject> findByCboIdAndDonorIdAndImplementerIdAndArchived(Long cboId, Long donorId, Long implementer, int archived);
 //
 //    void exportCboProject() throws IOException;

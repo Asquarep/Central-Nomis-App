@@ -220,8 +220,8 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
     @Override
-    public void exportCboProjectsToJson(OutputStream outputStream, String fileType) {
-        log.info("Exporting application code sets to {}", fileType);
+    public void exportCboProjectsToJson(OutputStream outputStream) {
+        log.info("Exporting application code sets to json");
 
         User currentLoggedInUser = userService.getCurrentLoggedInUser();
 
@@ -240,17 +240,17 @@ public class CboProjectServiceImpl implements CboProjectService {
             projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
         }
 
+        // Map CboProject entities to CboProjectConfigMapper DTOs
         List<CboProjectConfigMapper> dtoList = projects.stream()
-                .map(project -> new CboProjectConfigMapper(project.getCboName(), project.getUid()))
-                .toList();
+                .map(project -> new CboProjectConfigMapper(project.getDescription(), project.getUid()))
+                .collect(Collectors.toList());
+
 
         ObjectMapper objectMapper = new ObjectMapper();
 
         try (OutputStreamWriter writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
-
             objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
             objectMapper.writeValue(writer,dtoList);
-
             outputStream.close();
 
         } catch (Exception e) {
