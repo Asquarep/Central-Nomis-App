@@ -1,19 +1,33 @@
 package org.nomis.central.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.opencsv.CSVWriter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.CboProjectConfigMapper;
 import org.nomis.central.domain.dto.CboProjectDTO;
 import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.*;
 import org.nomis.central.service.CboProjectService;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -201,6 +215,93 @@ public class CboProjectServiceImpl implements CboProjectService {
         }
 
     }
+
+
+
+
+    @Override
+    public void exportCboProjectsToJson(OutputStream outputStream, String fileType) {
+        log.info("Exporting application code sets to {}", fileType);
+
+        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+
+        Set<String> permissions = currentLoggedInUser.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .filter(permission -> permission.getArchived() == 0)
+                .map(Permission::getName)
+                .collect(Collectors.toSet());
+
+        List<CboProject> projects;
+        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+
+            projects = repository.findAllByArchived(UN_ARCHIVED);
+        } else {
+
+            projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
+        }
+
+        List<CboProjectConfigMapper> dtoList = projects.stream()
+                .map(project -> new CboProjectConfigMapper(project.getCboName(), project.getUid()))
+                .toList();
+
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try (OutputStreamWriter writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
+
+            objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+            objectMapper.writeValue(writer,dtoList);
+
+            outputStream.close();
+
+        } catch (Exception e) {
+
+            log.error("Error occurred while writing file: {}", e.getMessage());
+        }
+    }
+
+
+//    @Override
+//    public ResponseEntity<ByteArrayResource> exportCboProjectsToJson() {
+//        // Get the current logged-in user
+//        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+//
+//        // Retrieve the permissions of the current user
+//        Set<String> permissions = currentLoggedInUser.getRoles().stream()
+//                .flatMap(role -> role.getPermissions().stream())
+//                .filter(permission -> permission.getArchived() == 0)
+//                .map(Permission::getName)
+//                .collect(Collectors.toSet());
+//
+//        List<CboProject> projects;
+//        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+//            // Fetch all unarchived CboProjects if the user has admin permissions
+//            projects = repository.findAllByArchived(UN_ARCHIVED);
+//        } else {
+//            // Fetch only the CboProjects that the current user is mapped to
+//            projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
+//        }
+//
+//        // Convert the list of CboProjects to JSON
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        String jsonContent;
+//        try {
+//            jsonContent = objectMapper.writeValueAsString(projects);
+//        } catch (JsonProcessingException e) {
+//            throw new EntityAlreadyExistException("Error while converting projects to JSON");
+//        }
+//
+//        // Create a ByteArrayResource to hold the JSON data
+//        ByteArrayResource resource = new ByteArrayResource(jsonContent.getBytes(StandardCharsets.UTF_8));
+//
+//        // Return the JSON data as a downloadable file
+//        return ResponseEntity.ok()
+//                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=cbo_projects.json")
+//                .contentType(MediaType.APPLICATION_JSON)
+//                .contentLength(resource.contentLength())
+//                .body(resource);
+//    }
+
+
 
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
         List<CboProject> cboProjectList = new ArrayList<>();

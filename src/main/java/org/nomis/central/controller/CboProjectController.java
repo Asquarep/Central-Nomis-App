@@ -1,5 +1,6 @@
 package org.nomis.central.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -8,12 +9,14 @@ import org.nomis.central.domain.entity.CboProject;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CboProjectRepository;
 import org.nomis.central.service.CboProjectService;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 //import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -79,6 +83,25 @@ public class CboProjectController {
 
         return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements()));
     }
+
+//    @GetMapping("/export/cbo-projects/json")
+//    public ResponseEntity<ByteArrayResource> exportCboProjectsToJson( ) {
+//        return cboProjectService.exportCboProjectsToJson();
+//    }
+
+    @GetMapping(value =  "/exportFile", produces = "application/json; charset=UTF-8")
+    public void exportCboProjectFile(HttpServletResponse response, @RequestParam("fileType") String fileType) throws IOException {
+        response.addHeader("Content-Disposition", "attachment; filename=Cbo-projects." + fileType);
+         if (fileType.equalsIgnoreCase("json")) {
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("Content-Type", "application/octet-stream");
+            cboProjectService.exportCboProjectsToJson(response.getOutputStream(), fileType);
+
+        }
+    }
+
+
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
