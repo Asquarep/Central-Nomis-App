@@ -12,7 +12,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "sync_queue_tracker")
-public class SyncQueueTracker {
+public class SyncQueueTracker extends Audit{
 
     @Id
     @Column(name = "id", updatable = false)

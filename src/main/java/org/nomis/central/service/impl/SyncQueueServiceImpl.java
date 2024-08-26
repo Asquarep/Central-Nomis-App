@@ -147,6 +147,8 @@ public class SyncQueueServiceImpl implements SyncQueueService {
             String configVersion, String historyUuid,
             MultipartFile file, String cboProjectId) throws IOException {
 
+        log.info("entering the upload method in the serviceImpl....");
+
         if (file == null) {
             return getNumberOfFilesSynced(genKey);
         }
@@ -176,6 +178,13 @@ public class SyncQueueServiceImpl implements SyncQueueService {
 
         // Process the file
         String name = file.getOriginalFilename();
+        log.info("filename: {}",name);
+
+        if (name == null || name.isEmpty()) {
+            throw new IllegalArgumentException("File name cannot be null or empty");
+        }
+        log.info("Filename: {}", name);
+
         FileDetail fileDetail = new FileDetail(historyUuid, historyUuid, name, version, genKey, appKey, cboProjectUid);
         return syncService.ingestJson(file, cboProjectUid, fileDetail);
     }

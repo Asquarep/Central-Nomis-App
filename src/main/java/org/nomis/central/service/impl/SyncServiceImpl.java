@@ -12,14 +12,12 @@ import org.nomis.central.repository.SyncQueueTrackerRepository;
 import org.nomis.central.service.SyncService;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -61,10 +59,13 @@ public class SyncServiceImpl  implements SyncService {
 
     public ResponseEntity<Set<String>> ingestJson(MultipartFile file, String cboProjectId, FileDetail fileDetail) throws IOException {
         User user =  userServiceImpl.getCurrentLoggedInUser();
+        log.info("user {}", user.getUserName());
 
         String jsonFileName = file.getOriginalFilename();
+        log.info("json name {}",jsonFileName);
+
         SyncQueue syncQueue;
-        byte[] data = file.getBytes();
+       // byte[] data = file.getBytes();
 
         //forwarding..
 //        ResponseEntity<String> response = sendingToFileServer(data, file.getOriginalFilename(), uid, fileDetail);
@@ -75,6 +76,8 @@ public class SyncServiceImpl  implements SyncService {
 //        }
 
         Optional<SyncQueue> optionalSyncQueue = syncQueueRepository.findTopByGenKey(fileDetail.getGenKey());
+
+        log.info("Optional Sync queue {}", optionalSyncQueue);
         //check if there is previous sync instance
         if(optionalSyncQueue.isPresent()){
             syncQueue = optionalSyncQueue.get();
@@ -92,6 +95,8 @@ public class SyncServiceImpl  implements SyncService {
         syncQueue.setReceivedSize((int)file.getSize());
         syncQueue = syncQueueRepository.save(syncQueue);
 
+        log.info("successfully saved  file to sync queue: {}", syncQueue);
+
         //Check if tracker exist ...
         SyncQueueTracker tracker = new SyncQueueTracker();
         Optional<SyncQueueTracker> optionalSyncQueueTracker = syncQueueTrackerRepository
@@ -106,11 +111,13 @@ public class SyncServiceImpl  implements SyncService {
         //Queue tracker set & saving...
         tracker.setTimeCreated(LocalDateTime.now());
         tracker.setQueueUuid(syncQueue.getUuid());
+        tracker.setCboProjectId(cboProjectId);
         tracker.setHistoryUuid(UUID.fromString(fileDetail.getHistory()));
         tracker.setCreatedBy(user.getUserName());
         tracker.setFileName(jsonFileName);
         tracker.setStatus(UPLOADED);
         tracker.setArchived(UN_ARCHIVED);
+
         syncQueueTrackerRepository.save(tracker);
         log.info("Saved to file to log queue");
 
@@ -118,7 +125,7 @@ public class SyncServiceImpl  implements SyncService {
                 .findAllByCboProjectIdAndQueueUuidOrderByIdDesc(syncQueue
                         .getCboProjectId(), syncQueue.getUuid())
                 .stream()
-                .map(syncQueueTracker -> syncQueueTracker.getFileName())
+                .map(SyncQueueTracker::getFileName)
                 .collect(Collectors.toSet()));
     }
 
