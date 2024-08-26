@@ -16,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @Table(name = "sync_queue")
-public class SyncQueue {
+public class SyncQueue extends Audit {
 
     @Id
     @Column(name = "id", updatable = false)
