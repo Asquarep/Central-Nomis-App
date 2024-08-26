@@ -130,6 +130,7 @@ public class JwtService {
                 .stream(this.getPermissionsFromClaims(claims).split(","))
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
+
         User principal = new User(claims.getSubject(), "", authorities);
 
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);

@@ -28,8 +28,6 @@ public class Token {
     private LocalDateTime expiredAt;
     @Column(name = "validated_at")
     private LocalDateTime validatedAt;
-    private boolean revoked;
-    private boolean expired;
     @ManyToOne
     @JoinColumn(name = "user_id", nullable = false)
     private User user;

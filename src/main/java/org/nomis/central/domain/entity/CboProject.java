@@ -37,6 +37,7 @@ public class CboProject {
     @Column(name = "archived")
     private int archived;
 
+
     @Basic
     @Column(name = "description")
     private String description;

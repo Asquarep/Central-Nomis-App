@@ -1,34 +1,34 @@
 package org.nomis.central.service.impl;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.opencsv.CSVWriter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.CboProjectConfigMapper;
 import org.nomis.central.domain.dto.CboProjectDTO;
-import org.nomis.central.domain.entity.CboProject;
-import org.nomis.central.domain.entity.CboProjectLocation;
-import org.nomis.central.domain.entity.OrganisationUnit;
-import org.nomis.central.domain.entity.User;
+import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
-import org.nomis.central.repository.ApplicationUserCboProjectRepository;
-import org.nomis.central.repository.CboProjectLocationRepository;
-import org.nomis.central.repository.CboProjectRepository;
-import org.nomis.central.repository.CboRepository;
-import org.nomis.central.repository.DonorRepository;
-import org.nomis.central.repository.ImplementerRepository;
-import org.nomis.central.repository.OrganisationUnitRepository;
-import org.nomis.central.repository.UserRepository;
+import org.nomis.central.repository.*;
 import org.nomis.central.service.CboProjectService;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -48,6 +48,7 @@ public class CboProjectServiceImpl implements CboProjectService {
     private final UserServiceImpl userService;
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
     private final UserRepository userRepository;
+    private final PermissionRepository permissionRepository;
     private static final String STR_ARCHIVED = "archived";
     private final JdbcTemplate jdbcTemplate;
 //    private final ObjectMapper mapper = JsonUtility.getObjectMapperWriter();
@@ -160,6 +161,7 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
     public Page<CboProject> getCboProjects(Long cboId, Long donorId, Long implementerId, Pageable pageable) {
+
         List<Long> cboIds = getIds(cboId);
         List<Long> donorIds = getIds(donorId);
         List<Long> implementerIds = getIds(implementerId);
@@ -197,10 +199,75 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
     public Page<CboProject> findAll(Pageable pageable) {
-        // TODO if not admin_read, or all_permission
-        //  get only cbo projects that the current logged in user is mapped to
-        return repository.findAllByArchived(UN_ARCHIVED, pageable);
+
+        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+
+        Set<String> permissions = currentLoggedInUser.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .filter(permission -> permission.getArchived() == 0)
+                .map(Permission::getName)
+                .collect(Collectors.toSet());
+
+        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+            return repository.findAllByArchived(UN_ARCHIVED, pageable);
+        }else {
+            return repository.findByUserIdAndArchived(currentLoggedInUser.getId(), UN_ARCHIVED, pageable);
+        }
+
     }
+
+
+    public CboProject getCboProjectByUid(String uid) {
+        return repository.findByUid(uid)
+                .orElseThrow(() -> new EntityNotFoundException("CboProject not found for UID: " + uid ));
+    }
+
+
+
+
+    @Override
+    public void exportCboProjectsToJson(OutputStream outputStream) {
+        log.info("Exporting application code sets to json");
+
+        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+
+        Set<String> permissions = currentLoggedInUser.getRoles().stream()
+                .flatMap(role -> role.getPermissions().stream())
+                .filter(permission -> permission.getArchived() == 0)
+                .map(Permission::getName)
+                .collect(Collectors.toSet());
+
+        List<CboProject> projects;
+        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+
+            projects = repository.findAllByArchived(UN_ARCHIVED);
+        } else {
+
+            projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
+        }
+
+        // Map CboProject entities to CboProjectConfigMapper DTOs
+        List<CboProjectConfigMapper> dtoList = projects.stream()
+                .map(project -> new CboProjectConfigMapper(project.getDescription(), project.getUid()))
+                .collect(Collectors.toList());
+
+
+        ObjectMapper objectMapper = new ObjectMapper();
+
+        try (OutputStreamWriter writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8)) {
+            objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+            objectMapper.writeValue(writer,dtoList);
+            outputStream.close();
+
+        } catch (Exception e) {
+
+            log.error("Error occurred while writing file: {}", e.getMessage());
+        }
+    }
+
+
+
+
 
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
         List<CboProject> cboProjectList = new ArrayList<>();

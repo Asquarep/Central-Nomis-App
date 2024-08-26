@@ -411,18 +411,18 @@ public class UserServiceImpl implements UserService {
 
 
 
-    private void saveUserToken(User user, String jwtToken) {
-        Token  token = Token.builder()
-                .user(user)
-                .createdAt(LocalDateTime.now())
-                .expiredAt(LocalDateTime.now().plusMinutes(20))
-                .jwtToken(jwtToken)
-                .revoked(false)
-                .expired(false)
-                .build();
-
-        tokenRepository.save(token);
-    }
+//    private void saveUserToken(User user, String jwtToken) {
+//        Token  token = Token.builder()
+//                .user(user)
+//                .createdAt(LocalDateTime.now())
+//                .expiredAt(LocalDateTime.now().plusMinutes(20))
+//                .jwtToken(jwtToken)
+//                .revoked(false)
+//                .expired(false)
+//                .build();
+//
+//        tokenRepository.save(token);
+//    }
 
     private void sendAndSaveToken(User user, boolean sendToken, String jwtToken) throws MessagingException {
         if (sendToken) {
@@ -434,8 +434,6 @@ public class UserServiceImpl implements UserService {
                     .token(mfaToken)
                     .createdAt(LocalDateTime.now())
                     .expiredAt(LocalDateTime.now().plusMinutes(20))
-                    .expired(false)
-                    .revoked(false)
                     .user(user)
                     .build();
 
