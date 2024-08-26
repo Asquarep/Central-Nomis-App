@@ -58,5 +58,7 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
 
     @Query(value = "SELECT c.name FROM public.cbo c JOIN public.cbo_project p ON p.cbo_id = c.id WHERE p.id = ?1", nativeQuery = true)
     Optional<String> getCboByCboProjectId(Long cboProjectId);
+
+    List<Long> findByImplementerId(long implementerId);
 }
 

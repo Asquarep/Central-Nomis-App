@@ -224,6 +224,16 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
 
+    public List<Long> getCboProjectsByImplementerId(Long implementerId){
+        List<Long> cboProjectsId = repository.findByImplementerId(implementerId);
+        if (cboProjectsId.isEmpty()){
+            throw new EntityNotFoundException("cbo projects not found by implementerId " +  implementerId);
+        }
+        return  cboProjectsId;
+    }
+
+
+
 
     @Override
     public void exportCboProjectsToJson(OutputStream outputStream) {

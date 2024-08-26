@@ -142,110 +142,15 @@ public class SyncQueueServiceImpl implements SyncQueueService {
 
 
 
-    public ResponseEntity<Set<String>> upload(
-            String genKey, String appKey, String version,
-            String configVersion, String historyUuid,
-            MultipartFile file, String cboProjectId) throws IOException {
-
-        log.info("entering the upload method in the serviceImpl....");
-
-        if (file == null) {
-            return getNumberOfFilesSynced(genKey);
-        }
-
-        // Check for sync version
-        checkSyncVersion(version);
-
-        // Check config version
-        checkConfigVersion(configVersion);
-
-        // Get CboProject by UID
-        CboProject cboProjectByUid = cboProjectService.getCboProjectByUid(cboProjectId);
-        String cboProjectUid = cboProjectByUid.getUid();
-
-        // Check app key validity
-//        ResponseEntity<String> keyServerMgtAppKey = syncService.forwardAppKeyForValidation(appKey, cboProjectUid);
-//
-//        if (keyServerMgtAppKey.getStatusCode() != HttpStatus.OK) {
-//            Set<String> error = new HashSet<>();
-//            error.add(keyServerMgtAppKey.getBody());
-//            return ResponseEntity.status(keyServerMgtAppKey.getStatusCode()).body(error);
-//        }
-//
-//        if (version.isEmpty()) {
-//            throw new EntityNotFoundException("Version required for syncing a file");
-//        }
-
-        // Process the file
-        String name = file.getOriginalFilename();
-        log.info("filename: {}",name);
-
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("File name cannot be null or empty");
-        }
-        log.info("Filename: {}", name);
-
-        FileDetail fileDetail = new FileDetail(historyUuid, historyUuid, name, version, genKey, appKey, cboProjectUid);
-        return syncService.ingestJson(file, cboProjectUid, fileDetail);
-    }
-
-
-    private void checkConfigVersion(String configVersion) {
-        if (configVersion != null && convertConfigVersionToInteger(configVersion)
-                < convertConfigVersionToInteger(CONFIG_VERSION)) {
-            throw new EntityNotFoundException("Config version not valid. Must be version " + CONFIG_VERSION + " and above.");
-        }
-    }
-
-
-    private void checkSyncVersion(String version) {
-        if (version == null || version.split("\\.").
-                length > 3 || convertSyncVersionToInteger(version) < convertSyncVersionToInteger(VERSION)) {
-            throw new EntityNotFoundException("Version not valid | must be equal to or greater than " + VERSION);
-        }
-    }
 
 
 
 
-    private Integer convertSyncVersionToInteger(String version) {
-        // split the version number by '.' and join the array, and get the first three values, and convert to integer
-        return Integer.parseInt(String.join("", version.split("\\.")).substring(0, 3));
-    }
 
 
-    private Integer convertConfigVersionToInteger(String version) {
-        // split the version number by '.' and join the array, and get the first two values, and convert to integer
-        return Integer.parseInt(String.join("", version.split("\\.")).substring(0, 2));
-    }
 
 
-    /**
-     * get Number Of Files Synced
-     *
-     * @return ResponseEntity<String>
-     * @Param genKey
-     */
-    @Override
-    public ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey) {
-        Optional<SyncQueue> optionalSyncQueue = syncQueueRepository.findTopByGenKey(genKey);
-        SyncQueue syncQueue;
-        Set<String> name = new HashSet<>();
 
-        if (optionalSyncQueue.isPresent()) {
-            syncQueue = optionalSyncQueue.get();
-        }
-        else {
-            return ResponseEntity.ok(name);
-        }
-        return ResponseEntity
-                .ok(syncQueueTrackerRepository
-                        .findAllByCboProjectIdAndQueueUuidOrderByIdDesc(syncQueue
-                                .getCboProjectId(), syncQueue.getUuid())
-                        .stream()
-                        .map(SyncQueueTracker::getFileName)
-                        .collect(Collectors.toSet()));
-    }
 
 
 

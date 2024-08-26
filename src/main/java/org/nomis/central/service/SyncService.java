@@ -1,6 +1,7 @@
 package org.nomis.central.service;
 
 import org.nomis.central.domain.dto.FileDetail;
+import org.nomis.central.domain.dto.SyncCatalogue;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,7 +22,7 @@ public interface SyncService {
 //
 //    boolean checkCredentialAndDecrypt(String credential, String datimId);
 
-//    List<SyncCatalogue> getSyncCatalogueByFacilities(Long ipCode);
+    List<SyncCatalogue> getSyncCatalogueByCboProjectId(Long ipCode);
 //
 //    List<SyncCatalogue> getSyncCatalogueByFacilities(Long ipCode, LocalDate start, LocalDate end);
 //    List<SyncCatalogue> getSyncCatalogueByFacilitId(Long facilityId);
@@ -29,9 +30,13 @@ public interface SyncService {
 
 //    ResponseEntity<String> forwardCredentialForDecrypting(String credential, String datimId);
 
+
+
     ResponseEntity<Set<String>> ingestJson(MultipartFile multipartFile,String facilityId, FileDetail fileDetail) throws IOException;
 
-//    ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey);
+
+
+    ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey);
 //
 //    ResponseEntity<String> forwardAppKeyForValidation(String appKey, String datimId) ;
 
