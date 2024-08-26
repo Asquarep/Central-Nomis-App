@@ -45,6 +45,8 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
 
     Optional<CboProject> findByUidAndArchived(String uid, int archived);
 
+    Optional<CboProject> findByUid(String uid);
+
 
     Optional<CboProject> findByDescription(String description);
 

@@ -84,10 +84,7 @@ public class CboProjectController {
         return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements()));
     }
 
-//    @GetMapping("/export/cbo-projects/json")
-//    public ResponseEntity<ByteArrayResource> exportCboProjectsToJson( ) {
-//        return cboProjectService.exportCboProjectsToJson();
-//    }
+
 
     @GetMapping(value =  "/exportFile", produces = "application/json; charset=UTF-8")
     public void exportCboProjectFile(HttpServletResponse response) throws IOException {
@@ -97,6 +94,13 @@ public class CboProjectController {
             response.setHeader("Content-Type", "application/octet-stream");
             cboProjectService.exportCboProjectsToJson(response.getOutputStream());
 
+    }
+
+
+    @GetMapping("/{uid}")
+    public ResponseEntity<CboProject> getCboProjectByUid(@PathVariable("uid")String uid) {
+        CboProject cboProject = cboProjectService.getCboProjectByUid(uid);
+        return ResponseEntity.ok(cboProject);
     }
 
 

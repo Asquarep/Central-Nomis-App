@@ -217,6 +217,12 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
 
+    public CboProject getCboProjectByUid(String uid) {
+        return repository.findByUid(uid)
+                .orElseThrow(() -> new EntityNotFoundException("CboProject not found for UID: " + uid ));
+    }
+
+
 
 
     @Override
@@ -260,46 +266,6 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
 
-//    @Override
-//    public ResponseEntity<ByteArrayResource> exportCboProjectsToJson() {
-//        // Get the current logged-in user
-//        User currentLoggedInUser = userService.getCurrentLoggedInUser();
-//
-//        // Retrieve the permissions of the current user
-//        Set<String> permissions = currentLoggedInUser.getRoles().stream()
-//                .flatMap(role -> role.getPermissions().stream())
-//                .filter(permission -> permission.getArchived() == 0)
-//                .map(Permission::getName)
-//                .collect(Collectors.toSet());
-//
-//        List<CboProject> projects;
-//        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
-//            // Fetch all unarchived CboProjects if the user has admin permissions
-//            projects = repository.findAllByArchived(UN_ARCHIVED);
-//        } else {
-//            // Fetch only the CboProjects that the current user is mapped to
-//            projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
-//        }
-//
-//        // Convert the list of CboProjects to JSON
-//        ObjectMapper objectMapper = new ObjectMapper();
-//        String jsonContent;
-//        try {
-//            jsonContent = objectMapper.writeValueAsString(projects);
-//        } catch (JsonProcessingException e) {
-//            throw new EntityAlreadyExistException("Error while converting projects to JSON");
-//        }
-//
-//        // Create a ByteArrayResource to hold the JSON data
-//        ByteArrayResource resource = new ByteArrayResource(jsonContent.getBytes(StandardCharsets.UTF_8));
-//
-//        // Return the JSON data as a downloadable file
-//        return ResponseEntity.ok()
-//                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=cbo_projects.json")
-//                .contentType(MediaType.APPLICATION_JSON)
-//                .contentLength(resource.contentLength())
-//                .body(resource);
-//    }
 
 
 
