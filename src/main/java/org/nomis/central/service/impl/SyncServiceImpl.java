@@ -272,6 +272,7 @@ public class SyncServiceImpl  implements SyncService {
 
         // Fetch the CBO project IDs as Long
         List<Long> cboProjectIds = cboProjectService.getCboProjectsByImplementerId(cboProjectId);
+
         log.info("List of Cbo projects Ids : {}", cboProjectIds);
 
         // Convert the Long IDs to String IDs

@@ -43,6 +43,7 @@ public class SyncController {
 
     @GetMapping(value = "/facility/sync-catalogue")
     public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByCboProjectId(@RequestParam Long implementerId){
+
         return ResponseEntity.ok(syncService.getSyncCatalogueByIp(implementerId));
     }
 
