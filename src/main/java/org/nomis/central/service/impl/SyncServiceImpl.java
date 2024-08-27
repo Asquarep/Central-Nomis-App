@@ -6,10 +6,7 @@ import org.nomis.central.domain.dto.FileDetail;
 import org.nomis.central.domain.dto.SyncCatalogue;
 import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityNotFoundException;
-import org.nomis.central.repository.CboProjectRepository;
-import org.nomis.central.repository.OrganisationUnitRepository;
-import org.nomis.central.repository.SyncQueueRepository;
-import org.nomis.central.repository.SyncQueueTrackerRepository;
+import org.nomis.central.repository.*;
 import org.nomis.central.service.SyncService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.*;
@@ -38,6 +35,7 @@ public class SyncServiceImpl  implements SyncService {
     private final CboProjectServiceImpl cboProjectService;
 
     private final CboProjectRepository cboProjectRepository;
+    private final ImplementerRepository implementerRepository;
 
     private final static String [] processed = {PROCESSED};
     private final static String [] errors = {ERROR_WHILE_PROCESSING};
@@ -174,6 +172,7 @@ public class SyncServiceImpl  implements SyncService {
         syncQueue.setTableName(jsonFileName);
         syncQueue.setCboProjectId(cboProjectId);
         syncQueue.setCreatedBy(user.getUserName());
+        syncQueue.setProcessed(0);
         syncQueue.setReceivedSize((int)file.getSize());
         syncQueue = syncQueueRepository.save(syncQueue);
 
@@ -244,23 +243,76 @@ public class SyncServiceImpl  implements SyncService {
      * @Param ipCode
      * @return List<SyncCatalague>
      */
-    public List<SyncCatalogue> getSyncCatalogueByCboProjectId(Long implementerId) {
 
-        checkCboProjectId(implementerId);
 
-        List<Long> cboProjectIds = cboProjectService.getCboProjectsByImplementerId(implementerId);
+    public List<SyncCatalogue> getSyncCatalogueByIp(Long ip) {
+
+        checkIp(ip);
+
+        // Fetch the CBO project IDs as Long
+        List<Long> cboProjectIds = cboProjectService.getCboProjectsByImplementerId(ip);
         log.info("List of Cbo projects Ids : {}", cboProjectIds);
 
-        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByFacilityIds(cboProjectIds);
+        // Convert the Long IDs to String IDs
+        List<String> cboProjectIdStrings = cboProjectIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+
+        // Use the String IDs in the query
+        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByCboProjectId(cboProjectIdStrings);
 
         return syncQueueList.stream()
-                .map(syncQueue -> getCatalogue(syncQueue))
+                .map(this::getCatalogue)
                 .collect(Collectors.toList());
     }
 
-    private void checkCboProjectId(Long cboProjectId){
+    public List<SyncCatalogue> getSyncCatalogueByFacilitId(Long cboProjectId) {
+
+        checkCboProject(cboProjectId);
+
+        // Fetch the CBO project IDs as Long
+        List<Long> cboProjectIds = cboProjectService.getCboProjectsByImplementerId(cboProjectId);
+        log.info("List of Cbo projects Ids : {}", cboProjectIds);
+
+        // Convert the Long IDs to String IDs
+        List<String> cboProjectIdStrings = cboProjectIds.stream()
+                .map(String::valueOf)
+                .collect(Collectors.toList());
+
+        // Use the String IDs in the query
+        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByCboProjectId(cboProjectIdStrings);
+
+        return syncQueueList.stream()
+                .map(this::getCatalogue)
+                .collect(Collectors.toList());
+    }
+//    public List<SyncCatalogue> getSyncCatalogueByCboProjectId(String uid) {
+//
+//        checkCboProjectId(uid);
+//
+//        List<Long> cboProjectId = cboProjectService.getCboProjectsByImplementerId(uid);
+//        log.info("List of Cbo projects Ids : {}", cboProjectId);
+//
+//        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByCboProjectId(cboProjectId);
+//
+//        return syncQueueList.stream()
+//                .map(this::getCatalogue)
+//                .collect(Collectors.toList());
+//    }
+//
+    private void checkCboProjectId(String uid){
+        cboProjectRepository.findByUid(uid)
+                .orElseThrow(()-> new EntityNotFoundException("Cbo not found"));
+    }
+
+
+    private void checkIp(Long ipId){
+        implementerRepository.findById(ipId)
+                .orElseThrow(()-> new EntityNotFoundException("Ip not found"));
+    }
+    private void checkCboProject(Long cboProjectId){
         cboProjectRepository.findById(cboProjectId)
-                .orElseThrow(()-> new EntityNotFoundException("orgUnit not found"));
+                .orElseThrow(()-> new EntityNotFoundException("Cbo Project not found"));
     }
 
 
@@ -285,6 +337,8 @@ public class SyncServiceImpl  implements SyncService {
         if(cboProjectByUid != null){
             BeanUtils.copyProperties(cboProjectByUid, syncCatalogue);
         }
+        syncCatalogue.setIpName(implementerRepository
+                .findById(cboProjectByUid.getImplementerId()).orElse(null).getName());
         syncCatalogue.setSuccess(success);
         syncCatalogue.setError(error);
         syncCatalogue.setSyncQueueUuid(syncQueue.getUuid());

@@ -22,7 +22,7 @@ public interface SyncService {
 //
 //    boolean checkCredentialAndDecrypt(String credential, String datimId);
 
-    List<SyncCatalogue> getSyncCatalogueByCboProjectId(Long ipCode);
+//    List<SyncCatalogue> getSyncCatalogueByCboProjectId(String Code);
 //
 //    List<SyncCatalogue> getSyncCatalogueByFacilities(Long ipCode, LocalDate start, LocalDate end);
 //    List<SyncCatalogue> getSyncCatalogueByFacilitId(Long facilityId);
@@ -37,6 +37,8 @@ public interface SyncService {
 
 
     ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey);
+
+
 //
 //    ResponseEntity<String> forwardAppKeyForValidation(String appKey, String datimId) ;
 

@@ -3,21 +3,15 @@ package org.nomis.central.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.SyncCatalogue;
-import org.nomis.central.service.impl.SyncQueueServiceImpl;
 import org.nomis.central.service.impl.SyncServiceImpl;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
-
-import static org.nomis.central.service.impl.SyncQueueServiceImpl.CONFIG_VERSION;
-import static org.springframework.web.bind.annotation.RequestMethod.POST;
 
 
 @Slf4j
@@ -27,6 +21,7 @@ import static org.springframework.web.bind.annotation.RequestMethod.POST;
 public class SyncController {
 
 
+//    private final SyncServiceImpl syncService;
     private final SyncServiceImpl syncService;
 
 
@@ -47,8 +42,8 @@ public class SyncController {
 
 
     @GetMapping(value = "/facility/sync-catalogue")
-    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilities(@RequestParam Long ipCode){
-        return ResponseEntity.ok(syncService.getSyncCatalogueByCboProjectId(ipCode));
+    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByCboProjectId(@RequestParam Long implementerId){
+        return ResponseEntity.ok(syncService.getSyncCatalogueByIp(implementerId));
     }
 
 
@@ -59,10 +54,10 @@ public class SyncController {
 //        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilities(ipCode, start, end));
 //    }
 //
-//    @GetMapping(value = "/facility/sync-catalogue/facility")
-//    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId){
-//        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilitId(facilityId));
-//    }
+    @GetMapping(value = "/cboProject/sync-catalogue/cboProject")
+    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId){
+        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilitId(facilityId));
+    }
 //
 //    @GetMapping(value = "/facility/sync-catalogue/facility/date-range")
 //    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId,

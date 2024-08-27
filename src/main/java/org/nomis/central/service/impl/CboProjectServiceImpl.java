@@ -224,12 +224,18 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
 
-    public List<Long> getCboProjectsByImplementerId(Long implementerId){
-        List<Long> cboProjectsId = repository.findByImplementerId(implementerId);
-        if (cboProjectsId.isEmpty()){
-            throw new EntityNotFoundException("cbo projects not found by implementerId " +  implementerId);
+    public List<Long> getCboProjectsByImplementerId(Long ipId){
+
+
+        List<Long> cboProjectIds = repository.findAllByImplementerId(ipId)
+                .stream()
+                .map(CboProject::getId)
+                .collect(Collectors.toList());
+
+        if (cboProjectIds.isEmpty()){
+            throw new EntityNotFoundException("cbo projects not found by uuid " +  ipId);
         }
-        return  cboProjectsId;
+        return  cboProjectIds;
     }
 
 
