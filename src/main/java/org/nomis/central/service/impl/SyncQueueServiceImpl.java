@@ -154,10 +154,10 @@ public class SyncQueueServiceImpl implements SyncQueueService {
         }
 
         // Check for sync version
-        checkSyncVersion(version);
+//        checkSyncVersion(version);
 
         // Check config version
-        checkConfigVersion(configVersion);
+//        checkConfigVersion(configVersion);
 
         // Get CboProject by UID
         CboProject cboProjectByUid = cboProjectService.getCboProjectByUid(cboProjectId);
