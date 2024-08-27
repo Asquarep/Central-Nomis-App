@@ -23,14 +23,14 @@ const SignIn = () => {
     authentication.login(userData, true)
     .then((loginResponse) => {
       if (loginResponse.isVerified === false) {
-        doNavigate("/verify-page");
+        doNavigate("verify-page");
         return;
       } 
       
       if(loginResponse.mfaenabled === true) {
-        doNavigate("/mfa-verify");
+        doNavigate("mfa-verify");
       } else {
-        doNavigate("/dashboard");
+        doNavigate("dashboard");
       }
 
       dispatch({

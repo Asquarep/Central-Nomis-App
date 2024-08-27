@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import { SAVE_USER } from "../../utilities/ACTION_TYPES";
 
 
-const initialState = { id: "fake id" };
+const initialState = JSON.parse(localStorage.getItem("currentUser_details")) || { id: "fake id" };
 
 export const userSlice = createSlice({
   name: 'user',
