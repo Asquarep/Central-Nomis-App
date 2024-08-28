@@ -5,6 +5,9 @@ import Card from "../../../components/Card";
 import coat from "../../../assets/images/coat3.png";
 import useCustomNavigate from "../../../utilities/useCustomNavigate";
 import { authentication } from "../../../apiHelpers/authentication";
+import { useDispatch } from "react-redux";
+import * as ACTION_TYPES from "../../../utilities/ACTION_TYPES"
+import { SAVE_USER } from "../../../utilities/ACTION_TYPES";
 
 const SignIn = () => {
   const [userData, setUserData] = useState();
@@ -12,6 +15,8 @@ const SignIn = () => {
   const doNavigate = (link) => {
     customNavigate(link)
   }
+
+  const dispatch = useDispatch()
 
 
   const handleSubmit = () => {
@@ -27,6 +32,13 @@ const SignIn = () => {
       } else {
         doNavigate("/dashboard");
       }
+
+      dispatch({
+        type: SAVE_USER,
+        payload: loginResponse.user
+    });
+    // console.log(loginResponse);
+
 
     }).catch((error) => {
 

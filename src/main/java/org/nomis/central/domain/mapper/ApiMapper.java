@@ -69,7 +69,7 @@ public class ApiMapper {
 
 
     public static String mapSimplePermissionToResponse(Permission permission) {
-        return permission.getName();
+        return permission.getCode();
 
     }
 

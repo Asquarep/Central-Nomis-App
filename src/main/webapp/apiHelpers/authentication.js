@@ -1,6 +1,7 @@
 import axios from "axios";
 import { url, token, setToken, getToken, removeToken } from "../api";
 import { apiHelper } from "./apiHelper";
+import { useDispatch } from "react-redux";
 
 export const authentication = {
     login,
@@ -11,7 +12,6 @@ export const authentication = {
     userHasRole,
     fetchMe
 };
-
 
 const getRequestOptions = (type) => {
     const jwtToken = getToken()
@@ -48,6 +48,7 @@ async function login(body, remember) {
                 user = res.data
                 localStorage.setItem('currentUser_Permission', JSON.stringify(res.data.permissions));
                 localStorage.setItem('currentUser_details', JSON.stringify(res.data));
+                loginResponse.user = res.data
             }).catch((error) => {
                 console.log(error);
             })
@@ -122,5 +123,13 @@ async function getCurrentUserDetails(){
     const user = await fetchMe()
         return user
     }
+
+    // const currentUser = JSON.parse(localStorage.getItem("currentUser_details"));
+
+    // if (!currentUser) {
+    //     currentUser = await fetchMe();
+    // }
+
+    // return currentUser;
 }
 

@@ -167,14 +167,6 @@ const ExtraComponents = () => {
             Kindly click the button below to download the latest NOMIS-CENTRAL Sync Configuration .json file, then Upload to your NOMIS web user interface.
           </Typography>
         </Box>
-        <Box sx={{ display: "flex", justifyContent: "flex-start", alignItems: "center" }}>
-          <Typography sx={{ fontSize: "14px" }}>
-            Current Version:
-          </Typography>
-          <Typography sx={{ fontSize: "14px", marginLeft: "10px" }}>
-            1.3
-          </Typography>
-        </Box>
         
         <MatTablePage
           columns={columns}

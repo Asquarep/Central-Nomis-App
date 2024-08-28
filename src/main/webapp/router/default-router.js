@@ -252,9 +252,14 @@ export const DefaultRouter = [
                 path: 'system-configuration/setting',
                 element: <Setting />
             },
+            // {
+            //     path: 'system-configuration/menus',
+            //     element: <MenuManagements />
+            // },
             {
                 path: 'system-configuration/menus',
-                element: <MenuManagements />
+                element: <MenuManagements />,
+                permissions: ["admin_read"]
             },
         ]
     }
