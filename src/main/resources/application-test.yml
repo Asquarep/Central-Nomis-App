@@ -1,0 +1,44 @@
+spring:
+  mail:
+    host: smtp.gmail.com
+    port: 465
+    username: testnomiscentral@gmail.com
+    password: tjebqxqmyffxxlfg
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+
+  application:
+      name: nomis-central
+  datasource:
+      driver-class-name: org.postgresql.Driver
+      username: postgres
+      password: emeka
+      url: jdbc:postgresql://localhost:5432/nomis-test2
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+        hibernate:
+          format_sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  liquibase:
+    enabled: true
+    drop-first: false
+    change-log: classpath:db/changelog/db.changelog-master.xml
+    default-schema: public
+
+application:
+   security:
+     jwt:
+       secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
+       expiration: 86400000
+   cors-url: http://localhost
+logging:
+    level:
+        root: debug
