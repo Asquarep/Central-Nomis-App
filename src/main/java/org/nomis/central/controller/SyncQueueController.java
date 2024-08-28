@@ -46,7 +46,7 @@ public class SyncQueueController {
         return ResponseEntity.ok(syncQueueService.getAllSyncQueueTrackersByQueueId(queueUuid));
     }
 
-    @GetMapping(value = BASE_URL_V1 + "/tracker/{queueUuid}")
+    @GetMapping(value = BASE_URL_V1 + "/tracker/queue/{queueUuid}")
     public ResponseEntity<List<SyncQueueTrackerDto>> getAllTrackerForCboProjectBySyncQueueUuid(@PathVariable UUID queueUuid){
         return ResponseEntity.ok(syncQueueService.getAllTrackerForCboProjectBySyncQueueUuid(queueUuid));
     }

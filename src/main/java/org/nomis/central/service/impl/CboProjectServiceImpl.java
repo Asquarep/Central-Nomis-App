@@ -224,6 +224,22 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
 
+    public List<String> getCboProjectsByImplementerId(Long ipId){
+
+
+        List<String> cboProjectIds = repository.findByImplementerId(ipId)
+                .stream()
+                .map(CboProject::getUid)
+                .collect(Collectors.toList());
+
+        if (cboProjectIds.isEmpty()){
+            throw new EntityNotFoundException("cbo projects not found by uuid " +  ipId);
+        }
+        return  cboProjectIds;
+    }
+
+
+
 
     @Override
     public void exportCboProjectsToJson(OutputStream outputStream) {

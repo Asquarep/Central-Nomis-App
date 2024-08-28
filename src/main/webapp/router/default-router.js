@@ -206,8 +206,7 @@ export const DefaultRouter = [
             },
             {
                 path: 'system-configuration/account',
-                element: <Account />,
-                permissions: ["admin_route"]
+                element: <Account />
             },
             {
                 path: 'system-configuration/setting',

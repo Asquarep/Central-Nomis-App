@@ -37,6 +37,9 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
 
     List<CboProject> findAllByCboIdAndArchived(Long cboId, int archived);
 
+    @Query(value = "select * from cbo_project where implementer_id = ?1 ", nativeQuery = true)
+    List<CboProject> findByImplementerId(Long ipId);
+
     @Query(value = "SELECT cp.* FROM cbo_project cp JOIN application_user_cbo_project aucp ON aucp.cbo_project_id = cp.id " +
             "WHERE aucp.application_user_id = :userId AND cp.archived = :archived", nativeQuery = true)
     List<CboProject> findByUserIdAndArchivedStatus(@Param("userId") Long userId, @Param("archived") int archived);
@@ -58,5 +61,7 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
 
     @Query(value = "SELECT c.name FROM public.cbo c JOIN public.cbo_project p ON p.cbo_id = c.id WHERE p.id = ?1", nativeQuery = true)
     Optional<String> getCboByCboProjectId(Long cboProjectId);
+
+    //List<CboProject> findByUid(String code);
 }
 

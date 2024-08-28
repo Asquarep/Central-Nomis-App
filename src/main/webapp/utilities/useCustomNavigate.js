@@ -27,6 +27,9 @@ const useCustomNavigate = () => {
     
     
     const confirmAccess = (path) => {
+      if (path.startsWith("../")){
+        path = path.substring(3, path.length)
+      }
       const route = allAvailableRoutes.find((one) => one.path === path);
       if (!route) {
         return false;

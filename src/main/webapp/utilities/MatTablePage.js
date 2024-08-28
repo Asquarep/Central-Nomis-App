@@ -77,9 +77,10 @@ const MatTable = ({ columns = [], data = [],
                     sx={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        gap: '5px',
-                        padding: '20px',
+                        // gap: '5px',
+                        padding: '10px',
                         flexWrap: 'wrap',
+                        alignItems:"flex-start",
                         shadow: 'none'
 
 
@@ -95,8 +96,8 @@ const MatTable = ({ columns = [], data = [],
                         <Typography fontWeight={600}>
                             Back
                         </Typography>
-                    </Box>) : (<Box width={'120px'}></Box>)}
-                    <Box sx={{ display: 'flex', gap: '0.1rem', alignItems: 'center' }}>
+                    </Box>) : (<></>)}
+                    <Box sx={{ display: 'flex', gap: '0.1rem', alignItems: 'center', paddingLeft:"10px", paddingBottom:"5px" }}>
                         {/* import MRT sub-components */}
                         <MRT_GlobalFilterTextField table={table} />
                         <MRT_ToggleFiltersButton table={table} />
@@ -115,7 +116,7 @@ const MatTable = ({ columns = [], data = [],
 
                         >
                             {customRightButtonIcon} {customRightButtonText}
-                        </Button>) : <Box width={'120px'}></Box>}
+                        </Button>) : <></>}
                         {showDownloadButton && (<Button
                             //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
                             onClick={handleExportData}
@@ -135,7 +136,7 @@ const MatTable = ({ columns = [], data = [],
         positionActionsColumn: 'last',
         renderRowActionMenuItems: ({ row }) => (
             actionMenuItems.map((each, index)=> (
-                <MenuItem sx={{display:'flex', alignItems:'center'}} id={`${each}: ${index}`} key={`${each}: ${index}`} onClick={() => (each.handleClick ? each.handleClick(row.original) : () => {})}>
+                <MenuItem disabled={each.disabled || false} sx={{display:'flex', alignItems:'center'}} id={`${each}: ${index}`} key={`${each}: ${index}`} onClick={() => (each.handleClick ? each.handleClick(row.original) : () => {})}>
                     <span style={{marginRight:'10px', color:"#0B795F"}}>{each.icon}</span>
                     <span>{each.display}</span>
                 </MenuItem>
