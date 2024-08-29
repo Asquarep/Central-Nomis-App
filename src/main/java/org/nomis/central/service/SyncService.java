@@ -31,12 +31,17 @@ public interface SyncService {
 //    ResponseEntity<String> forwardCredentialForDecrypting(String credential, String datimId);
 
 
+    ResponseEntity<Set<String>> upload(
+            String genKey, String appKey, String version,
+            String configVersion, String historyUuid,
+            MultipartFile file, String cboProjectId) throws IOException;
 
     ResponseEntity<Set<String>> ingestJson(MultipartFile multipartFile,String facilityId, FileDetail fileDetail) throws IOException;
 
 
-
     ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey);
+
+    List<SyncCatalogue> getSyncCatalogueByFacilities(Long ipCode, LocalDate start, LocalDate end);
 
 
 //

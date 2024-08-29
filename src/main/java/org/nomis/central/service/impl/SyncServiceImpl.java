@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -51,9 +52,11 @@ public class SyncServiceImpl  implements SyncService {
     public static final String CONFIG_VERSION = "1.9";
 
     private final static LocalDateTime WAY_BACK_IN_TIME  = LocalDateTime.of(1985, 1, 1, 1, 1, 1);
+    public static final int MINUTES_IN_DAY = 1439;
 
 
 
+    @Override
     public ResponseEntity<Set<String>> upload(
             String genKey, String appKey, String version,
             String configVersion, String historyUuid,
@@ -237,6 +240,96 @@ public class SyncServiceImpl  implements SyncService {
                         .collect(Collectors.toSet()));
     }
 
+    @Override
+    public List<SyncCatalogue> getSyncCatalogueByFacilities(Long implementerId, LocalDate start, LocalDate end) {
+
+        checkIp(implementerId);
+
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+        log.info("StartTime: {}, End time: {}", startTime, endTime);
+
+        //all facilities in an IP the user has access to
+        List<Long> cboProjectIds = cboProjectService.getCboProjectIdsByUser();
+
+        //check if project is empty
+        if(cboProjectIds.isEmpty()){
+            throw new EntityNotFoundException("Cbo project ids not found for this user");
+        }
+
+        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByFacilityIdsWithDates(cboProjectIds, startTime, endTime);
+        //stream & get catalogue
+        return syncQueueList.stream()
+                .map(syncQueue -> getCatalogue(syncQueue, start, end))
+                .collect(Collectors.toList());
+    }
+
+
+    /**
+     * get Catalogue
+     * @Param syncQueue
+     * @Param start
+     * @Param end
+     * @return SyncCatalague
+     */
+    private SyncCatalogue getCatalogue(SyncQueue syncQueue, LocalDate start, LocalDate end){
+
+
+        CboProject orgDetail = cboProjectService.getCboProjectByUid(syncQueue.getCboProjectId());
+        log.info("cbo projects: {}", orgDetail.getDescription());
+
+        SyncCatalogue syncCatalogue = setCatalogue(syncQueue);
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+        log.info("Start Time: {}, End time: {}", startTime, endTime);
+
+        Integer success = syncQueueTrackerRepository.countFilesByQueueUuidAndStatus(Arrays.asList(processed), syncQueue.getUuid(), startTime, endTime);
+        Integer error = syncQueueTrackerRepository.countFilesByQueueUuidAndStatus(Arrays.asList(errors), syncQueue.getUuid(), startTime, endTime);
+
+        BeanUtils.copyProperties(orgDetail, syncCatalogue);
+
+        syncCatalogue.setSuccess(success);
+        syncCatalogue.setError(error);
+        syncCatalogue.setSyncQueueUuid(syncQueue.getUuid());
+
+        return syncCatalogue;
+    }
+
+
+    /**
+     * get Sync Catalogues By Facility ID in Date Range
+     * @Param facilityId
+     * @Param start
+     * @Param end
+     * @return List<SyncCatalague>
+     */
+    public List<SyncCatalogue> getSyncCatalogueByFacilitIdDateRange(Long cboProjectId, LocalDate start, LocalDate end) {
+
+        checkCboProjectId(cboProjectId);
+
+        List<SyncQueue> syncQueueList = syncQueueRepository.findAllByOrganisationUnitIdAndDateCreatedBetween(
+                cboProjectId,
+                start.atStartOfDay(),
+                end.atStartOfDay().plusMinutes(MINUTES_IN_DAY));
+        //stream & get catalogue
+        return syncQueueList.stream()
+                .map(syncQueue -> getCatalogue(syncQueue))
+                .collect(Collectors.toList());
+    }
+
+
+    /**
+     * check Org Unit Id
+     * @Param orgUnitId
+     */
+    private void checkCboProjectId(Long cboProjectId){
+        cboProjectRepository.findById(cboProjectId)
+                .orElseThrow(()-> new EntityNotFoundException("orgUnit not found"));
+    }
+
+
+
+
 
     /**
      * get Sync Catalogue By Facilities
@@ -311,6 +404,8 @@ public class SyncServiceImpl  implements SyncService {
         implementerRepository.findById(ipId)
                 .orElseThrow(()-> new EntityNotFoundException("Ip not found"));
     }
+
+
     private void checkCboProject(Long cboProjectId){
         cboProjectRepository.findById(cboProjectId)
                 .orElseThrow(()-> new EntityNotFoundException("Cbo Project not found"));
@@ -376,9 +471,6 @@ public class SyncServiceImpl  implements SyncService {
                 ? PROCESSED : (syncQueue.getProcessed() == -2 //Error
                 ? ERROR_WHILE_PROCESSING : ERROR_WHILE_PROCESSING))));
     }
-
-
-
 
 
 

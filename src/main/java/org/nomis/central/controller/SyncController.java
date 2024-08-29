@@ -4,12 +4,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.SyncCatalogue;
 import org.nomis.central.service.impl.SyncServiceImpl;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -48,25 +50,25 @@ public class SyncController {
     }
 
 
-//    @GetMapping(value = "/facility/sync-catalogue/date-range")
-//    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilities(@RequestParam Long ipCode,
-//                                                                            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
-//                                                                            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
-//        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilities(ipCode, start, end));
-//    }
-//
+    @GetMapping(value = "/facility/sync-catalogue/date-range")
+    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilities(@RequestParam Long ipCode,
+                                                                            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+                                                                            @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilities(ipCode, start, end));
+    }
+
     @GetMapping(value = "/cboProject/sync-catalogue/cboProject")
     public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId){
         return ResponseEntity.ok(syncService.getSyncCatalogueByFacilitId(facilityId));
     }
-//
-//    @GetMapping(value = "/facility/sync-catalogue/facility/date-range")
-//    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId,
-//                                                                           @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
-//                                                                           @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
-//        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilitIdDateRange(facilityId, start, end));
-//    }
-//
+
+    @GetMapping(value = "/facility/sync-catalogue/facility/date-range")
+    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByFacilitId(@RequestParam Long facilityId,
+                                                                           @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+                                                                           @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+        return ResponseEntity.ok(syncService.getSyncCatalogueByFacilitIdDateRange(facilityId, start, end));
+    }
+
 //    /**
 //     * check Datim Validity
 //     * @param facilityId

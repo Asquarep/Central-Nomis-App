@@ -239,6 +239,39 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
 
+    public List<CboProject> getCboProjectsByUser() {
+        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+        Long currentCboProjectId = currentLoggedInUser.getCurrentCboProjectId();
+
+        if (currentCboProjectId == null) {
+            // Handle the case where no CBO project is associated with the current user
+            return new ArrayList<>();
+        }
+
+        List<Long> cboProjectIds = currentLoggedInUser.getApplicationUserCboProjectsById()
+                .stream()
+                .map(ApplicationUserCboProject::getCboProjectId)
+                .collect(Collectors.toList());
+
+        log.info("Current logged in user: {}", currentLoggedInUser.getUserName());
+        log.info("Associated CBO Project IDs: {}", cboProjectIds);
+
+        return repository.findAllById(cboProjectIds);
+    }
+
+
+    public List<Long> getCboProjectIdsByUser() {
+        User currentLoggedInUser = userService.getCurrentLoggedInUser();
+        log.info("Current logged-in user: {}", currentLoggedInUser.getUserName());
+
+        // Retrieve the CBO projects associated with the user and map them to their IDs
+        return currentLoggedInUser.getApplicationUserCboProjectsById().stream()
+                .map(applicationUserCboProject -> applicationUserCboProject.getCboProjectByCboProjectId().getId())
+                .collect(Collectors.toList());
+    }
+
+
+
 
 
     @Override
