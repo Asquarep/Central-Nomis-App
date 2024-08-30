@@ -8,7 +8,6 @@ import org.nomis.central.domain.entity.Implementer;
 import org.nomis.central.service.ImplementerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-//import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,26 +30,22 @@ public class ImplementerController {
 
 
     @GetMapping
-//     @PreAuthorize("hasAnyAuthority('implementer_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<ImplementerDTO>> getAllImplementers() {
         return ResponseEntity.ok(implementerService.getAllImplementers());
     }
 
     @GetMapping("/{id}")
-//     @PreAuthorize("hasAnyAuthority('implementer_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<ImplementerDTO> getImplementer(@PathVariable Long id) {
         return ResponseEntity.ok(implementerService.getImplementer(id));
     }
 
     @PostMapping
-//    @PreAuthorize("hasAnyAuthority('implementer_write', 'admin_write', 'all_permission')")
     public ResponseEntity<ImplementerDTO> saveImplementer(@Valid @RequestBody ImplementerDTO implementerDTO) {
         Implementer implementer = Implementer.fromDto(implementerDTO);
         return ResponseEntity.ok(ImplementerDTO.fromEntity(implementerService.save(implementer)));
     }
 
     @PutMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('implementer_write', 'admin_write', 'all_permission')")
     public ResponseEntity<ImplementerDTO> updateImplementer(@PathVariable Long id, @Valid @RequestBody ImplementerDTO implementerDTO) {
         ImplementerDTO oldImplementer = implementerService.getImplementer(id);
         implementerDTO.setCode(oldImplementer.getCode());
@@ -60,7 +55,6 @@ public class ImplementerController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-//    @PreAuthorize("hasAnyAuthority('implementer_delete', 'admin_delete', 'all_permission')")
     public void delete(@PathVariable Long id) {
         implementerService.deleteImplementer(id);
     }

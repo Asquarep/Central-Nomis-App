@@ -362,6 +362,6 @@ public class CboProjectServiceImpl implements CboProjectService {
 
     public PageDTO getPageQuery(Pageable pageable){
         Page<CboProject> cboProjectPage = findAll(pageable);
-        return PaginationUtil.generatePagination(cboProjectPage, cboProjectPage.getContent());
+        return PaginationUtil.generatePagination(cboProjectPage, getCboProjectsFromPage(cboProjectPage));
     }
 }

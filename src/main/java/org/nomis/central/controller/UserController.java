@@ -20,7 +20,7 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-public class                   UserController {
+public class UserController {
 
     private final UserService userService;
 
