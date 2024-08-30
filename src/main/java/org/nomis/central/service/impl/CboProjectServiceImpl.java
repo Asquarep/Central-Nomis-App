@@ -17,6 +17,7 @@ import org.nomis.central.service.CboProjectService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -355,5 +356,13 @@ public class CboProjectServiceImpl implements CboProjectService {
             ids.add(id);
         }
         return ids;
+    }
+
+    public Page<CboProjectDTO> getPageQuery(Pageable pageable){
+        Page<CboProject> cboProjectPage = findAll(pageable);
+        List<CboProjectDTO> dtoList = cboProjectPage.getContent().stream()
+                .map(this::mapToCboProjectDTO).toList();
+        return new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements());
+
     }
 }

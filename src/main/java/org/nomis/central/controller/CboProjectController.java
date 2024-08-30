@@ -77,14 +77,8 @@ public class CboProjectController {
     }
 
     @GetMapping("/page-query")
-//    @PreAuthorize("hasAnyAuthority('cbo_project_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<Page<CboProjectDTO>> pageQuery(Pageable pageable) {
-        Page<CboProject> cboProjectPage = cboProjectService.findAll(pageable);
-        List<CboProjectDTO> dtoList = cboProjectPage
-                .stream()
-                .map(CboProjectDTO::fromEntity).collect(Collectors.toList());
-
-        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements()));
+        return ResponseEntity.ok(cboProjectService.getPageQuery(pageable));
     }
 
 

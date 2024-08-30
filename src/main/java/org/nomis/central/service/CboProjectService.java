@@ -28,4 +28,6 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
     CboProject getCboProjectByUid(String uid);
 
     CboProject getCboById(Long id);
+
+    Page<CboProjectDTO> getPageQuery(Pageable pageable);
 }
