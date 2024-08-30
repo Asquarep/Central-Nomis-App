@@ -8,7 +8,6 @@ import org.nomis.central.domain.entity.ConfigFileAppKey;
 import org.nomis.central.domain.entity.ConfigFileRequiredField;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
-import org.nomis.central.exception.IllegalTypeException;
 import org.nomis.central.repository.ConfigFileAppKeyRepository;
 import org.nomis.central.repository.ConfigFileRepository;
 import org.nomis.central.service.ConfigFileService;
