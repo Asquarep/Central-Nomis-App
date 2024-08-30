@@ -33,25 +33,19 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/v1/community-workers")
 @RequiredArgsConstructor
 public class CaseManagerController {
-
     private final CaseManagerService service;
-    private final String ENTITY_NAME = "CaseManager";
 
     @PostMapping
-//    @PreAuthorize("hasAnyAuthority('case_manager_write', 'admin_write', 'all_permission')")
     public ResponseEntity<CaseManagerDTO> save(@RequestBody CaseManagerDTO caseManagerDTO) throws URISyntaxException {
         CaseManager caseManager = CaseManager.fromDto(caseManagerDTO);
         CaseManagerDTO dto = CaseManagerDTO.fromEntity(service.save(caseManager));
 
         return ResponseEntity
                 .created(new URI("/api/community-workers/" + dto.getId()))
-//                .headers(HeaderUtil.createEntityCreationAlert("NOMIS", true,
-//                        "CaseManager", dto.getId().toString()))
                 .body(dto);
     }
 
     @GetMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('case_manager_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<CaseManagerDTO> findById(@PathVariable("id") Long id) {
         CaseManager caseManager = service.findById(id).orElseThrow(() -> new EntityNotFoundException("CaseManager  not found"));
 
@@ -59,23 +53,19 @@ public class CaseManagerController {
     }
 
     @DeleteMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('case_manager_write', 'admin_write', 'all_permission')")
     public void delete(@PathVariable("id") Long id) {
         service.deleteById(id);
     }
 
     @GetMapping
-//    @PreAuthorize("hasAnyAuthority('case_manager_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<CaseManager>> list(@RequestParam(required = false, defaultValue = "*") String search, @PageableDefault(100) Pageable pageable) {
         Page<CaseManager> page = service.findAll(search, pageable);
-//        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         HttpHeaders headers = new HttpHeaders();
         return ResponseEntity.ok().headers(headers).body(page.getContent());
     }
 
     CaseManagerRepository caseManagerRepository;
     @GetMapping("/designation/{designation}")
-//    @PreAuthorize("hasAnyAuthority('case_manager_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<CaseManager>> assessorList(@PathVariable("designation") String designation, String search, @PageableDefault(100) Pageable pageable) {
         Page<CaseManager>  page;
         if(designation.equalsIgnoreCase("assessor")

@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 public class AuthenticationController {
     private final UserService userService;
     private static final String BASE_VERSION = "/api/v1";
-
-
     @PostMapping(BASE_VERSION + "/authenticate")
     public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid LoginVM loginVM){
         return  ResponseEntity.ok(userService.authenticate(loginVM));
