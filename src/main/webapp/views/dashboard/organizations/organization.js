@@ -151,11 +151,11 @@ const Organization = () => {
    
    const donorColumns = useMemo(
       () => [
-         {
-            accessorKey: 'id', 
-            header: 'ID',
-            size: 150,
-         },
+         // {
+         //    accessorKey: 'id', 
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
             accessorKey: 'name',
             header: 'Name',
@@ -171,11 +171,11 @@ const Organization = () => {
    );   
    const ipColumns = useMemo(
       () => [
-         {
-            accessorKey: 'id', 
-            header: 'ID',
-            size: 150,
-         },
+         // {
+         //    accessorKey: 'id', 
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
             accessorKey: 'name',
             header: 'Name',
@@ -192,11 +192,11 @@ const Organization = () => {
   
    const cboColumns = useMemo(
       () => [
-         {
-            accessorKey: 'id', 
-            header: 'ID',
-            size: 150,
-         },
+         // {
+         //    accessorKey: 'id', 
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
             accessorKey: 'code',
             header: 'Code',
@@ -217,11 +217,11 @@ const Organization = () => {
    );
    const schoolColumns = useMemo(
       () => [
-         {
-            accessorKey: 'id', 
-            header: 'ID',
-            size: 150,
-         },
+         // {
+         //    accessorKey: 'id', 
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
             accessorKey: 'name',
             header: 'Name',
@@ -253,11 +253,11 @@ const Organization = () => {
    
    const casemgrColumns = useMemo(
       () => [
-         {
-            accessorKey: 'id', 
-            header: 'ID',
-            size: 150,
-         },
+         // {
+         //    accessorKey: 'id', 
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
             accessorKey: 'designation', 
             header: 'Designation',
