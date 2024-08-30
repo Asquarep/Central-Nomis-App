@@ -66,7 +66,10 @@ public class CboProjectController {
 
     @GetMapping
 //    @PreAuthorize("hasAnyAuthority('cbo_project_read', 'general_read', 'admin_read', 'all_permission')")
-    public ResponseEntity<List<CboProjectDTO>> getCboProjects(@RequestParam(required = false, defaultValue = "0") Long cboId, @RequestParam(required = false, defaultValue = "0") Long donorId, @RequestParam(required = false, defaultValue = "0") Long implementerId, @PageableDefault(30) Pageable pageable) {
+    public ResponseEntity<List<CboProjectDTO>> getCboProjects(@RequestParam(required = false, defaultValue = "0") Long cboId,
+                                                              @RequestParam(required = false, defaultValue = "0") Long donorId,
+                                                              @RequestParam(required = false, defaultValue = "0") Long implementerId,
+                                                              @PageableDefault(30) Pageable pageable) {
         Page<CboProject> page = cboProjectService.getCboProjects(cboId, donorId, implementerId, pageable);
 //        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         HttpHeaders headers = new HttpHeaders();

@@ -27,13 +27,5 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
     void exportCboProjectsToJson(OutputStream outputStream);
     CboProject getCboProjectByUid(String uid);
 
-
-//    Optional<CboProject> findByCboIdAndDonorIdAndImplementerIdAndArchived(Long cboId, Long donorId, Long implementer, int archived);
-//
-//    void exportCboProject() throws IOException;
-//    void importCboProjectFromJson(String jsonPath);
-//    String exportCboProjectAsJson() throws JsonProcessingException;
-//    void exportCboProjectAsJson(String exportDirectory) throws JsonProcessingException;
-
-
+    CboProject getCboById(Long id);
 }

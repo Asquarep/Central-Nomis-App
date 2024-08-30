@@ -35,10 +35,6 @@ public class CaseManagerServiceImpl implements CaseManagerService {
     private final UserServiceImpl userService;
     private final JdbcTemplate jdbcTemplate;
     private final HikariDataSource hikariDataSource;
-//    private final BulkPersist bulkPersist;
-//    private final ApplicationProperties applicationProperties;
-//    @Value("${spring.jpa.properties.hibernate.jdbc.batch_size}")
-//    private int batchSize;
     private static  final String STR_ARCHIVED = "archived";
     public static final int UN_ARCHIVED = 0;
     public static final int ARCHIVED = 1;

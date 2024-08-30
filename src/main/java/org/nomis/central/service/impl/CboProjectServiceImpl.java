@@ -11,8 +11,10 @@ import org.nomis.central.domain.dto.CboProjectDTO;
 import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.exception.IllegalTypeException;
 import org.nomis.central.repository.*;
 import org.nomis.central.service.CboProjectService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -38,21 +40,16 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class CboProjectServiceImpl implements CboProjectService {
     private static final long LGA_ORG_UNIT_LEVEL_ID = 3L;
+    public static final String CBO_PROJECT_NOT_FOUND = "Cbo project not found";
     private final CboProjectRepository repository;
     private final CboRepository cboRepository;
     private final DonorRepository donorRepository;
     private final ImplementerRepository implementerRepository;
     private final OrganisationUnitRepository organisationUnitRepository;
-//    private final CboProjectMapper cboProjectMapper;
     private final CboProjectLocationRepository cboProjectLocationRepository;
     private final UserServiceImpl userService;
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
     private final UserRepository userRepository;
-    private final PermissionRepository permissionRepository;
-    private static final String STR_ARCHIVED = "archived";
-    private final JdbcTemplate jdbcTemplate;
-//    private final ObjectMapper mapper = JsonUtility.getObjectMapperWriter();
-//    private final ApplicationProperties applicationProperties;
     public static final int UN_ARCHIVED = 0;
     public static final int ARCHIVED = 1;
 
@@ -69,7 +66,7 @@ public class CboProjectServiceImpl implements CboProjectService {
 
     @Override
     public List<CboProject> save(List<CboProject> entities) {
-        return null;
+        return entities;
     }
 
     public void saveProjectLocation(CboProjectDTO cboProjectDTO, Long id) {
@@ -82,7 +79,7 @@ public class CboProjectServiceImpl implements CboProjectService {
             Long organisationUnitLevelId = organisationUnit.getOrganisationUnitLevelByOrganisationUnitLevelId().getId();
             //not a lga
             if (organisationUnitLevelId != LGA_ORG_UNIT_LEVEL_ID) {
-                throw new RuntimeException("OrganisationUnit Level must be province/lga");
+                throw new IllegalTypeException("OrganisationUnit Level must be province/lga");
             } else {
                 organisationUnitIds.add(organisationUnitId);
             }
@@ -91,22 +88,24 @@ public class CboProjectServiceImpl implements CboProjectService {
         cboProjectDTO.setOrganisationUnitIds(organisationUnitIds);
         cboProjectDTO.getOrganisationUnitIds().forEach(organisationUnitId -> cboProjectLocations.add(
                 CboProjectLocation.builder().cboProjectId(id).organisationUnitId(organisationUnitId).archived(UN_ARCHIVED).uid(String.valueOf(UUID.randomUUID())).build())
-//                new CboProjectLocation(null, id, organisationUnitId, UN_ARCHIVED, UUID.randomUUID().toString(), null, null))
         );
         cboProjectLocationRepository.saveAll(cboProjectLocations);
 
     }
 
     public Optional<CboProject> findById(Long id) {
-        Optional<CboProject> cboProject = repository.findByIdAndArchived(id, UN_ARCHIVED);
-
-        return Optional.of(transformCboProjectObject(cboProject.get()));
+        return Optional.of(transformCboProjectObject(getCboById(id)));
     }
 
-    public Optional<CboProject> findByCboIdAndDonorIdAndImplementerIdAndArchived(Long cboId, Long donorId, Long implementerId, int archived) {
-        Optional<CboProject> cboProject = repository.findByCboIdAndDonorIdAndImplementerIdAndArchived(cboId, donorId, implementerId, UN_ARCHIVED);
+    public CboProject getCboById(Long id){
+        return repository
+                .findByIdAndArchived(id, UN_ARCHIVED)
+                .orElseThrow(() -> new EntityNotFoundException(CBO_PROJECT_NOT_FOUND));
+    }
 
-        return cboProject;
+    public Optional<CboProject> findByCboIdAndDonorIdAndImplementerIdAndArchived(Long cboId, Long donorId, Long implementerId) {
+        return repository
+                .findByCboIdAndDonorIdAndImplementerIdAndArchived(cboId, donorId, implementerId, UN_ARCHIVED);
     }
 
     public CboProject update(CboProject cboProject, Long id) {
@@ -114,7 +113,6 @@ public class CboProjectServiceImpl implements CboProjectService {
         if (optional.isPresent()) {
             cboProject.setId(id);
             cboProject.setUid(optional.get().getUid());
-//            cboProject.setArchived(UN_ARCHIVED);
             return repository.save(cboProject);
         }
         return null;
@@ -128,12 +126,11 @@ public class CboProjectServiceImpl implements CboProjectService {
         cboProjectDTO.getOrganisationUnitIds().forEach(organisationUnitId -> {
             organisationUnitRepository.findByIdAndArchived(organisationUnitId, UN_ARCHIVED).ifPresent(organisationUnit -> {
                 if (organisationUnit.getOrganisationUnitLevelId() != LGA_ORG_UNIT_LEVEL_ID) {
-                    throw new RuntimeException("OrganisationUnitLevel must be province/lga");
+                    throw new IllegalTypeException("OrganisationUnitLevel must be province/lga");
                 }
             });
             cboProjectLocations.add(
                     CboProjectLocation.builder().cboProjectId(id).organisationUnitId(organisationUnitId).archived(UN_ARCHIVED).uid(String.valueOf(UUID.randomUUID())).build()
-//                    new CboProjectLocation(null, id, organisationUnitId, UN_ARCHIVED, UUID.randomUUID().toString(), null, null)
             );
         });
        cboProjectLocationRepository.saveAll(cboProjectLocations);
@@ -141,21 +138,15 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
     public void deleteById(Long id) {
-        CboProject cboProject = repository.findByIdAndArchived(id, UN_ARCHIVED).orElseThrow(() -> new EntityNotFoundException("Cbo project not found"));
+        CboProject cboProject = getCboById(id);
         List<CboProjectLocation> cboProjectLocation = (List<CboProjectLocation>) cboProject.getCboProjectLocations();
-//        if (!cboProject.getEncountersById().isEmpty() || !cboProject.getFormData().isEmpty() || !cboProject.getHouseholdMembersById().isEmpty() || !cboProject.getHouseholdMigrationsById().isEmpty() || !cboProject.getHouseholds().isEmpty()) {
-//            throw new EntityAlreadyExistException(CboProject.class, "cboProject already in use", "check encounter or formData or householdMember or householdMigration or household");
-//        }
         cboProjectLocationRepository.deleteAll(cboProjectLocation);
         repository.delete(cboProject);
     }
 
     public void deleteById(String id) {
-        CboProject cboProject = repository.findByUidAndArchived(id, UN_ARCHIVED).orElseThrow(() -> new EntityNotFoundException("Cbo project not found"));
+        CboProject cboProject = getCboById(Long.getLong(id));
         List<CboProjectLocation> cboProjectLocation = (List<CboProjectLocation>) cboProject.getCboProjectLocations();
-//        if (!cboProject.getEncountersById().isEmpty() || !cboProject.getFormData().isEmpty() || !cboProject.getHouseholdMembersById().isEmpty() || !cboProject.getHouseholdMigrationsById().isEmpty() || !cboProject.getHouseholds().isEmpty()) {
-//            throw new EntityAlreadyExistException(CboProject.class, "cboProject already in use", "check encounter or formData or householdMember or householdMigration or household");
-//        }
         cboProjectLocationRepository.deleteAll(cboProjectLocation);
         repository.delete(cboProject);
     }
@@ -179,11 +170,13 @@ public class CboProjectServiceImpl implements CboProjectService {
 
     public void switchCboProject(Long id) {
         if (cboProjectLocationRepository.findAllById(id).isEmpty()) {
-            new EntityNotFoundException("CboProject Not found");
+            throw new EntityNotFoundException("CboProject Not found");
         }
         User user = userService.getCurrentLoggedInUser();
         Long userId = user.getId();
-        applicationUserCboProjectRepository.findByApplicationUserIdAndCboProjectId(userId, id).orElseThrow(() -> new EntityNotFoundException("User & Cbo Project does not match"));
+        if(!applicationUserCboProjectRepository.findByApplicationUserIdAndCboProjectId(userId, id).isPresent()){
+            throw new EntityNotFoundException("User & Cbo Project does not match");
+        }
         user.setCurrentCboProjectId(id);
         userRepository.save(user);
 
@@ -270,17 +263,23 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
-        List<CboProject> cboProjectList = new ArrayList<>();
-        page.getContent().forEach(cboProject -> cboProjectList.add(this.transformCboProjectObject(cboProject)));
-        return cboProjectList.stream().map(
-                CboProjectDTO::fromEntity
-        ).collect(Collectors.toList());
+        return page.getContent().stream()
+                .map(this::mapToCboProjectDTO).toList();
+    }
+
+    private CboProjectDTO mapToCboProjectDTO(CboProject cboProject){
+        CboProjectDTO cboProjectDTO = new CboProjectDTO();
+        cboProject.setCboName(cboProject.getCboByCboId().getName());
+        cboProject.setDonorName(cboProject.getDonorByDonorId().getName());
+        cboProject.setImplementerName(cboProject.getImplementerByImplementerId().getName());
+        BeanUtils.copyProperties(cboProject, cboProjectDTO);
+        return cboProjectDTO;
     }
 
     private CboProject transformCboProjectObject(CboProject cboProject) {
-        String cboName = cboRepository.findById(cboProject.getCboId()).get().getName();
-        String donorName = donorRepository.findById(cboProject.getDonorId()).get().getName();
-        String implementerName = implementerRepository.findById(cboProject.getImplementerId()).get().getName();
+        String cboName = cboProject.getCboByCboId().getName();
+        String donorName = cboProject.getDonorByDonorId().getName();
+        String implementerName = cboProject.getImplementerByImplementerId().getName();
         List<Object> orgObject = new ArrayList<>();
         cboProject.getCboProjectLocations().forEach(cboProjectLocation -> {
             if (cboProjectLocation.getArchived() == UN_ARCHIVED) {
@@ -308,120 +307,4 @@ public class CboProjectServiceImpl implements CboProjectService {
         }
         return ids;
     }
-
-    /*@Override
-    public void exportCboProject() throws IOException {
-        List<CboProject> cboProjectList = repository.findAll();
-        String jsonFilePath = ConstantUtility.EXPORT_BASE_DIR + ConstantUtility.CBO_PROJECT_EXPORT_FILENAME;
-        String jsonObject = mapper.writeValueAsString(cboProjectList);
-        JsonUtility.writeJsonObjectToFile(jsonObject, jsonFilePath);
-    }
-
-    @Override
-    public void importCboProjectFromJson(String jsonPath) {
-        try (Reader reader = Files.newBufferedReader(Paths.get(jsonPath))){
-            ObjectMapper objectMapper = JsonUtility.getObjectMapperWriter();
-            List<CboProject> cboProjectList = objectMapper.readValue(reader, new TypeReference<List<CboProject>>() {
-            });
-            List<CboProject> objectList = new LinkedList<>();
-            List<CboProject> dbList = repository.findAll();
-            for (CboProject cboProject : cboProjectList) {
-                try {
-                    Optional<CboProject> optional = dbList.stream()
-                            .filter(data -> data.getUid().compareTo(cboProject.getUid()) == 0).findFirst();
-                    if (optional.isPresent()) {
-                        cboProject.setId(optional.get().getId());
-                    } else {
-                        cboProject.setId(null);
-                    }
-                    objectList.add(cboProject);
-                } catch (Exception exception) {
-                    log.info(exception.getMessage());
-                }
-            }
-
-            repository.saveAll(objectList);
-        } catch (IOException exception) {
-            log.error(exception.getMessage());
-        }
-    }
-
-    @Override
-    public String exportCboProjectAsJson() throws JsonProcessingException {
-        List<CboProject> cboProjectList = repository.findAll();
-
-        return mapper.writeValueAsString(cboProjectList);
-    }
-
-    @Override
-    public void exportCboProjectAsJson(String exportDirectory) {
-        List<CboProject> cboProjectList = jdbcTemplate.query(FetchQuery.CBO_PROJECT_QUERY, new EntityResultMapper());
-
-        writeCboProject(cboProjectList, exportDirectory);
-    }
-    private void writeCboProject(List<CboProject> cboProjectList, String exportDirectory) {
-        try {
-            ObjectMapper objectMapper = JsonUtility.getObjectMapperWriter();
-            String temp = exportDirectory + ConstantUtility.CBO_PROJECT_EXPORT_FILENAME;
-            File inputFile = new File(temp);
-            try (BufferedOutputStream bos = new BufferedOutputStream(Files.newOutputStream(inputFile.toPath()));
-                 JsonGenerator jsonGenerator = objectMapper.createGenerator(bos, JsonEncoding.UTF8)) {
-                jsonGenerator.useDefaultPrettyPrinter();
-                jsonGenerator.writeStartArray();
-                for (CboProject cboProject : cboProjectList) {
-                    try {
-                        buildCboProject(jsonGenerator, cboProject);
-                    } catch (org.json.JSONException | IOException e) {
-                        log.error("Error generating cbo project JSON: {}", e.getMessage());
-                    }
-                }
-                jsonGenerator.writeEndArray();
-            } catch (IOException e) {
-                log.error("Error writing cbo project to a JSON file: {}", e.getMessage());
-            }
-        } catch (Exception e) {
-            log.error("Error mapping Cbo Project: {}", e.getMessage());
-        }
-
-    }
-
-    private void buildCboProject(JsonGenerator jsonGenerator, CboProject cboProject) throws org.json.JSONException, IOException {
-        jsonGenerator.writeStartObject();
-        jsonGenerator.writeNumberField("cboId", cboProject.getCboId());
-        jsonGenerator.writeNumberField("donorId", cboProject.getDonorId());
-        jsonGenerator.writeNumberField("implementerId", cboProject.getImplementerId());
-        jsonGenerator.writeNumberField(STR_ARCHIVED, cboProject.getArchived());
-        jsonGenerator.writeStringField("description", cboProject.getDescription());
-        jsonGenerator.writeStringField("uid", cboProject.getUid().toString());
-        jsonGenerator.writeStringField("cboUid", cboProject.getCboUid().toString());
-        jsonGenerator.writeStringField("donorUid", cboProject.getDonorUid().toString());
-        jsonGenerator.writeStringField("implementerUid", cboProject.getImplementerUid().toString());
-        jsonGenerator.writeEndObject();
-    }
-
-    static class EntityResultMapper implements ResultSetExtractor<List<CboProject>> {
-
-        @Override
-        public List<CboProject> extractData(ResultSet rs) throws SQLException, DataAccessException {
-            List<CboProject> cboProjectList = new ArrayList<>();
-            while (rs.next()) {
-                CboProject cboProject = new CboProject();
-                cboProject.setCboId(rs.getLong("cbo_id"));
-                cboProject.setDonorId(rs.getLong("donor_id"));
-                cboProject.setImplementerId(rs.getLong("implementer_id"));
-                cboProject.setArchived(rs.getInt(STR_ARCHIVED));
-                cboProject.setDescription(rs.getString("description"));
-                cboProject.setUid(rs.getObject("uid", UUID.class));
-                cboProject.setCboUid(rs.getObject("cbo_uid", UUID.class));
-                cboProject.setDonorUid(rs.getObject("donor_uid", UUID.class));
-                cboProject.setImplementerUid(rs.getObject("implementer_uid", UUID.class));
-
-                cboProjectList.add(cboProject);
-            }
-
-            return cboProjectList;
-        }
-    }
-
-*/
 }
