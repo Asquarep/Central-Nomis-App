@@ -28,6 +28,13 @@ public interface SyncQueueRepository extends JpaRepository<SyncQueue,Long> {
             "where sq.cbo_project_id IN (?1) ", nativeQuery = true)
     List<SyncQueue> getLatestSyncRecordByCboProjectId(@Param("cboProjectIds") List<String> cboProjectIds);
 
+    @Query(value = "SELECT sq.* from sync_queue sq " +
+            "INNER JOIN (select max(id)id, cbo_project_id from sync_queue b " +
+            "GROUP BY cbo_project_id)s on s.id=sq.id and s.cbo_project_id=sq.cbo_project_id " +
+            "where sq.cbo_project_id IN (?1) " +
+            "AND sq.date_created > ?2 AND sq.date_created <= ?3 ", nativeQuery = true)
+    List<SyncQueue> getLatestSyncRecordByCboProjectIdInDateRange(List<String> cboProjectIds,LocalDateTime start, LocalDateTime end);
+
 
     @Query(value = "SELECT (select count(*) from cbo_project where implementer_id = cpm.implementer_id) as expectedcount,  \n" +
             "            COUNT(DISTINCT(cbo_project_id)) AS facilityCount,  \n" +
@@ -40,7 +47,7 @@ public interface SyncQueueRepository extends JpaRepository<SyncQueue,Long> {
             "         WHERE cbo_project_id IN (?1) \n" +
             " AND sq.date_created > ?2 AND sq.date_created <= ?3  \n" +
             "         GROUP BY ip.name, cpm.id, cpm.implementer_id ", nativeQuery = true)
-    List<SyncPerIp> getSyncQueuePerIpAndDateRange(List<String> orgUnitId, LocalDateTime start, LocalDateTime end);
+    List<SyncPerIp> getSyncQueuePerIpAndDateRange(List<String> cboProjectId, LocalDateTime start, LocalDateTime end);
 
 
     @Query(value = "SELECT COUNT(DISTINCT(sq.id)) AS facilityCount, cpm.facility_name AS facilityName, cpm.facility_id AS facilityId " +

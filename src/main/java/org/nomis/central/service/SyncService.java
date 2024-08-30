@@ -25,5 +25,7 @@ public interface SyncService {
 
     List<SyncCatalogue> getSyncCatalogueByCboProjects(Long ipCode, LocalDate start, LocalDate end);
 
+    List<SyncCatalogue> getSyncCatalogueByIpInDateRange(Long implementerId, LocalDate start, LocalDate end);
+
 
 }

@@ -30,6 +30,12 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return ConfigFileResponse - response
      */
     public ConfigFileResponse uploadJsonConfiguration(SendConfigFileDTO sendConfigFileDTO) {
+
+        Optional<ConfigFile> existingConfig = configFileRepository.findByVersion(sendConfigFileDTO.getVersion());
+        if (existingConfig.isPresent()) {
+            throw new IllegalArgumentException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
+        }
+
         ConfigFile configurationData = new ConfigFile();
         ConfigFileAppKey configAppKey = configFileAppKeyRepository
                 .findByActive(true)

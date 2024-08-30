@@ -47,6 +47,14 @@ public class SyncController {
         return ResponseEntity.ok(syncService.getSyncCatalogueByIp(implementerId));
     }
 
+    @GetMapping(value = "/implementer/sync-catalogue/date-range")
+    public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueByIpInDateRange(@RequestParam Long implementerId,
+                                                                               @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+                                                                               @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+        return ResponseEntity.ok(syncService.getSyncCatalogueByIpInDateRange(implementerId,start, end));
+    }
+
+
     @GetMapping(value = "/cboProject/sync-catalogue")
     public ResponseEntity<List<SyncCatalogue>> getSyncCatalogueCboProject(@RequestParam Long cboProjectId){
         return ResponseEntity.ok(syncService.getSyncCatalogueCboProject(cboProjectId));

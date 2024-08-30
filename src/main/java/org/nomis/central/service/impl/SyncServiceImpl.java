@@ -361,13 +361,39 @@ public class SyncServiceImpl  implements SyncService {
                 .collect(Collectors.toList());
     }
 
+    //getLatestSyncRecordByCboProjectIdInDateRange
+
+
+    public List<SyncCatalogue> getSyncCatalogueByIpInDateRange(Long implementerId, LocalDate start, LocalDate end) {
+
+        checkIp(implementerId);
+
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+        log.info("StartTime: {}, End time: {}", startTime, endTime);
+
+        //all cbo projects in an IP the user has access to
+        List<String> cboProjectIds = cboProjectService.getCboProjectsByImplementerId(implementerId);
+
+        //check if project is empty
+        if(cboProjectIds.isEmpty()){
+            throw new EntityNotFoundException("Cbo project ids not found for this user");
+        }
+
+        List<SyncQueue> syncQueueList = syncQueueRepository.getLatestSyncRecordByCboProjectIdInDateRange(cboProjectIds,startTime,endTime);
+
+        return syncQueueList.stream()
+                .map(this::getCatalogue)
+                .collect(Collectors.toList());
+
+    }
+
+
     /**
      * get Sync Catalogue By CBO Project
      * @Param cboProjectId
      * @return List<SyncCatalague>
      */
-
-
     public List<SyncCatalogue> getSyncCatalogueCboProject(Long cboProjectId) {
 
         checkCboProject(cboProjectId);
@@ -464,9 +490,6 @@ public class SyncServiceImpl  implements SyncService {
                 ? PROCESSED : (syncQueue.getProcessed() == -2 //Error
                 ? ERROR_WHILE_PROCESSING : ERROR_WHILE_PROCESSING))));
     }
-
-
-
 
 
 
