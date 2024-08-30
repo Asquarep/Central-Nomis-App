@@ -16,8 +16,8 @@ public class SyncCatalogue {
 
     private Long ipCode;
     private String ipName;
-    private Long facilityId;
-    private String facilityName;
+    private Long cboProjectId;
+    private String cboProjectName;
     private String state;
     private String lga;
     private LocalDateTime lastSyncDate;
