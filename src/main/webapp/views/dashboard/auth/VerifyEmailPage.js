@@ -39,7 +39,7 @@ const VerifyPage = () => {
         .then((res) => {
             const token = res.token
             setToken(token)
-          navigate("/dashboard");
+          navigate("../dashboard");
         })
       } else {
         toast.error("Token length should be 4 digit long.");

@@ -258,7 +258,7 @@ const VerticalNav = memo((props) => {
         defaultCollapseIcon={<ExpandMoreIcon />}
         defaultExpanded={['root']}
         defaultExpandIcon={<ChevronRightIcon />}
-        sx={{ height: 'fit-content', flexGrow: 1, maxWidth: 400, overflowY: '' }}
+        sx={{ height: 'fit-content', flexGrow: 1, maxWidth: 400, overflowY: '', paddingBottom:"30px" }}
         slots={{ item: CustomTreeItem }}
       >
       </TreeView>

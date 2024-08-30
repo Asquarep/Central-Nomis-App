@@ -33,6 +33,7 @@ import { useSelector } from "react-redux";
 import * as SettingSelector from "../../store/setting/selectors";
 import GroupsIcon from "@mui/icons-material/Groups";
 import Filter from "../../utilities/FilterBar.js";
+import { Grid } from "@mui/material";
 
 // install Swiper modules
 SwiperCore.use([Navigation]);
@@ -511,19 +512,22 @@ const Index = memo((props) => {
                   className="d-flex"
                   style={{
                     flexWrap: "wrap",
+                    gap:10,
                     display: "flex",
-                    justifyContent: "space-between",
+                    justifyContent: "flex-start",
+                    alignItems:"flex-start",
                     width: "100%",
                     backgroundColor: "",
                   }}
                 >
+                  <Grid container spacing={2} alignItems="center" justifyContent="flex-start">
+                  <Grid item xs={12} sm={6} md={2.3}>
                   <SwiperSlide
                     className="card "
                     style={{
-                      width: "200px",
-                      height: "auto",
-                      padding: 0,
-                      marginTop: "30px",
+                      width: "auto",
+                      height: "200px",
+                      marginTop:"10px"
                     }}
                   >
                     <div
@@ -553,14 +557,14 @@ const Index = memo((props) => {
                       </div>
                     </div>
                   </SwiperSlide>
-
+                  </Grid>
+                  <Grid item xs={12} sm={6} md={2.3}>
                   <SwiperSlide
                     className="card card-slide"
                     style={{
-                      width: "200px",
-                      height: "auto",
-                      padding: 0,
-                      marginTop: "30px",
+                      width: "auto",
+                      height: "200px",
+                      marginTop:"10px"
                     }}
                   >
                     <div
@@ -589,14 +593,15 @@ const Index = memo((props) => {
                       </div>
                     </div>
                   </SwiperSlide>
+                  </Grid>
 
+                  <Grid item xs={12} sm={6} md={2.3}>
                   <SwiperSlide
                     className="card card-slide"
                     style={{
-                      width: "200px",
-                      height: "auto",
-                      padding: 0,
-                      marginTop: "30px",
+                      width: "auto",
+                      height: "200px",
+                      marginTop:"10px"
                     }}
                   >
                     <div
@@ -625,14 +630,15 @@ const Index = memo((props) => {
                       </div>
                     </div>
                   </SwiperSlide>
+                  </Grid>
 
+                  <Grid item xs={12} sm={6} md={2.3}>
                   <SwiperSlide
                     className="card card-slide"
                     style={{
-                      width: "200px",
-                      height: "auto",
-                      padding: 0,
-                      marginTop: "30px",
+                      width: "auto",
+                      height: "200px",
+                      marginTop:"10px"
                     }}
                   >
                     <div
@@ -661,14 +667,14 @@ const Index = memo((props) => {
                       </div>
                     </div>
                   </SwiperSlide>
-
+                  </Grid>
+                  <Grid item xs={12} sm={6} md={2.3}>
                   <SwiperSlide
                     className="card card-slide"
                     style={{
-                      width: "200px",
-                      height: "auto",
-                      padding: 0,
-                      marginTop: "30px",
+                      width: "auto",
+                      height: "200px",
+                      marginTop:"10px"
                     }}
                   >
                     <div
@@ -697,6 +703,9 @@ const Index = memo((props) => {
                       </div>
                     </div>
                   </SwiperSlide>
+                  </Grid>
+
+                  </Grid>
                 </div>
               </div>
             </div>

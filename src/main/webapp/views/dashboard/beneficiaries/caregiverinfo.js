@@ -108,7 +108,8 @@ const CaregiverInfo = () => {
         <Box sx={{ paddingY: "20px" }}>
           <MatTablePage
             columns={columns}
-            data={householdList}
+            // data={householdList}
+            data={[]}
             // customRightButton={true}
             // customRightButtonIcon={<AddOutlinedIcon />}
             // customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}

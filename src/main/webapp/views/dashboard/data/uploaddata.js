@@ -218,8 +218,8 @@ const UploadData = (props) => {
               axios.post(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
                 {
                   headers: {
-                    // "Authorization": `Bearer ${token}`,
-                    // genKey: metaDataAsJson.key,
+                    "Authorization": `Bearer ${getToken()}`,
+                    genKey: metaDataAsJson.genKey,
                     // appKey: metaDataAsJson.appKey,
                     version: metaDataAsJson.version
                   }
@@ -515,8 +515,20 @@ const UploadData = (props) => {
           variant="secondary"
           style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E" }}
           onClick={handleSubmit}
+          disabled={saving || alreadyUploaded.length === folderContainingFiles.length}
         >
-          Upload
+          {saving ? <>
+                        <Spinner size="sm"/>
+                        <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px", height: "40px" }}>
+                            {' '}Uploading...
+                        </span>
+                    </> : <>
+                        {(alreadyUploaded.length !== 0 && alreadyUploaded.length === folderContainingFiles.length) ?
+                            <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Uploaded</span>
+                            : <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Upload</span>}
+
+                    </>}
+          {/* Upload */}
         </Button>
       </div>
     </Box>

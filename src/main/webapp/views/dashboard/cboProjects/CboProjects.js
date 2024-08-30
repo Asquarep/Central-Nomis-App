@@ -84,10 +84,15 @@ const CboProjects = () => {
 
    const columns = useMemo(
       () => [
+         // {
+         //    accessorKey: 'id', //access nested data with dot notation
+         //    header: 'ID',
+         //    size: 150,
+         // },
          {
-            accessorKey: 'id', //access nested data with dot notation
-            header: 'ID',
-            size: 150,
+            accessorKey: 'description',
+            header: 'Project',
+            size: 150
          },
          {
             accessorKey: 'cboName',
@@ -104,11 +109,6 @@ const CboProjects = () => {
             header: 'Implementer Name',
             size: 150,
             
-         },
-         {
-            accessorKey: 'description',
-            header: 'Project',
-            size: 150
          }
       ],
       [],

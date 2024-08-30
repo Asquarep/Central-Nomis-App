@@ -4,6 +4,7 @@ import org.nomis.central.domain.entity.SyncQueueTracker;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,6 +24,14 @@ public interface SyncQueueTrackerRepository extends JpaRepository<SyncQueueTrack
     @Query(value = "SELECT * FROM sync_queue_tracker where file_name=?1 " +
             "and cbo_project_id=?2 LIMIT 1", nativeQuery = true)
     Optional<SyncQueueTracker> checkSyncQueueTrackerFile(String fileName, String cboProjectId);
+
+
+    @Query(value = "SELECT count(id) FROM sync_queue_tracker " +
+            "WHERE status IN (?1) AND sync_queue_uuid=?2 AND time_created > ?3 AND time_created <= ?4", nativeQuery = true)
+    Integer countFilesByQueueUuidAndStatus(List<String> status, UUID queueUuid, LocalDateTime start, LocalDateTime end);
+
+
+
 
 
 }

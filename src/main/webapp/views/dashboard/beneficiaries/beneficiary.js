@@ -108,7 +108,8 @@ const Beneficiary = () => {
         <Box sx={{ paddingY: "20px" }}>
           <MatTablePage
             columns={columns}
-            data={householdList}
+            data={[]}
+            // data={householdList}
             // customRightButton={true}
             // customRightButtonIcon={<AddOutlinedIcon />}
             // customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}
