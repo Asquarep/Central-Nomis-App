@@ -7,6 +7,7 @@ import org.nomis.central.domain.entity.ConfigFile;
 import org.nomis.central.domain.entity.ConfigFileAppKey;
 import org.nomis.central.domain.entity.ConfigFileRequiredField;
 import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.exception.IllegalTypeException;
 import org.nomis.central.repository.ConfigFileAppKeyRepository;
 import org.nomis.central.repository.ConfigFileRepository;
 import org.nomis.central.service.ConfigFileService;
@@ -30,11 +31,9 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return ConfigFileResponse - response
      */
     public ConfigFileResponse uploadJsonConfiguration(SendConfigFileDTO sendConfigFileDTO) {
-
-
         Optional<ConfigFile> existingConfig = configFileRepository.findByVersion(sendConfigFileDTO.getVersion());
         if (existingConfig.isPresent()) {
-            throw new IllegalArgumentException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
+            throw new IllegalTypeException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
         }
 
         ConfigFile configurationData = new ConfigFile();

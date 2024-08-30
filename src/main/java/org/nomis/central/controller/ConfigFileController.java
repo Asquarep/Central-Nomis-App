@@ -25,7 +25,6 @@ public class ConfigFileController {
 
     @PostMapping(path =BASE_VERSION , consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ConfigFileResponse> uploadJsonConfiguration(@Valid @RequestBody SendConfigFileDTO sendConfigFileDTO) {
-        log.info("entering the config controller...");
         return ResponseEntity.ok(configFileService.uploadJsonConfiguration(sendConfigFileDTO));
     }
 

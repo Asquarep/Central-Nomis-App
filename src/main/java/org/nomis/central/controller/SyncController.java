@@ -3,7 +3,6 @@ package org.nomis.central.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.SyncCatalogue;
-import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.impl.SyncServiceImpl;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
@@ -23,8 +22,6 @@ import java.util.Set;
 @RequestMapping("/api/v1/sync")
 public class SyncController {
 
-
-//    private final SyncServiceImpl syncService;
     private final SyncServiceImpl syncService;
 
 
