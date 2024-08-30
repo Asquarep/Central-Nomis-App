@@ -1,9 +1,9 @@
 spring:
     datasource:
         driver-class-name: org.postgresql.Driver
-        username: postgres
-        password: admin
-        url: jdbc:postgresql://localhost:5432/new-nomis-database
+        username: xxxxxxxx
+        password: xxxxxxx
+        url: jdbc:postgresql://localhost:5432/xxxxxxxxxxxx
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
@@ -26,8 +26,8 @@ spring:
     mail:
         host: smtp.gmail.com
         port: 465
-        username: testnomiscentral@gmail.com
-        password: tjebqxqmyffxxlfg
+        username: xxxxxxxxxxxxxxxxxx
+        password: xxxxxxxxxxxxxxxx
         properties:
             mail:
                 smtp:
@@ -39,7 +39,7 @@ spring:
                     write timeout: 5000
 
 #    mail:
-#     host: smtp.gmail.com  // hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+#     host: smtp.gmail.com
 #     port: 465
 #     username: testnomiscentral@gmail.com
 #     password: tjebqxqmyffxxlfg
@@ -49,17 +49,6 @@ spring:
 #          auth: true
 #            ssl:
 #             enable: true
-
-
-#    spring:
-#        jpa:
-#            hibernate:
-#                use-new-id-generator-mappings: true
-#                properties:
-#                    hibernate:
-#                        dialect: org.hibernate.dialect.PostgreSQLDialect
-#                        jsonb:
-#                            provider: jackson
     liquibase:
         enabled: true
         drop-first: false
@@ -68,7 +57,7 @@ spring:
 application:
     security:
         jwt:
-            secret-key: 2KMNxNvPR0XDnyxL/AioNSdYcfqDr/DlCslJpvh6ryVjTAEw91h5gtsUiD/OVaUZ+N+FWmdTtGa/hsyPliuUTw==
+            secret-key: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
             expiration: 86400000
     cors-url: http://localhost:3000
 server:

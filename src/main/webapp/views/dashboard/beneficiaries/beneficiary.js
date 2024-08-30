@@ -90,19 +90,13 @@ const Beneficiary = () => {
       },
       {
         accessorKey: "hivstatus",
-        header: "Hiv Status",
+        header: "HIV Status",
         size: 150,
       },
       {
         accessorKey: "enrolleddate",
         header: "Enrollment Date",
         size: 150,
-      },
-      {
-        accessorKey: "action",
-        header: "Action",
-        size: 150,
-        Cell: ({ cell }) => <MoreVertOutlinedIcon />,
       },
     ],
     []

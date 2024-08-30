@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -22,7 +23,11 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
     Optional<CboProject> findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(Long cboId, Long donorId, Long implementerId, int archived);
 
     List<CboProject> findAllByArchived(int archived);
-    Page<CboProject> findAllByArchived(int archived, Pageable pageable);
+    Page<CboProject> findAllByArchived( int archived, Pageable pageable);
+
+    @Query(value = "SELECT cp.* FROM cbo_project cp JOIN application_user_cbo_project aucp ON aucp.cbo_project_id = cp.id " +
+            "WHERE aucp.application_user_id = :userId AND cp.archived = :archived", nativeQuery = true)
+    Page<CboProject> findByUserIdAndArchived(@Param("userId") Long userId, @Param("archived") int archived, Pageable pageable);
 
     @Query(value = "SELECT * FROM public.cbo_project WHERE cbo_id IN (?1) " +
             "AND donor_id IN (?2) AND implementer_id IN (?3) " +
@@ -32,9 +37,16 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
 
     List<CboProject> findAllByCboIdAndArchived(Long cboId, int archived);
 
+    @Query(value = "SELECT cp.* FROM cbo_project cp JOIN application_user_cbo_project aucp ON aucp.cbo_project_id = cp.id " +
+            "WHERE aucp.application_user_id = :userId AND cp.archived = :archived", nativeQuery = true)
+    List<CboProject> findByUserIdAndArchivedStatus(@Param("userId") Long userId, @Param("archived") int archived);
+
     Optional<CboProject> findByIdAndArchived(Long id, int archived);
 
     Optional<CboProject> findByUidAndArchived(String uid, int archived);
+
+    Optional<CboProject> findByUid(String uid);
+
 
     Optional<CboProject> findByDescription(String description);
 

@@ -16,7 +16,6 @@ import CheckOutlinedIcon from '@mui/icons-material/CheckOutlined';
 const UserList = () => {
    const customNavigate = useCustomNavigate();
    const doNavigate = (link) => {
-      console.log(link);
       customNavigate(link);
    }
 

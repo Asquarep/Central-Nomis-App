@@ -91,19 +91,13 @@ const Enrollment = () => {
       },
       {
         accessorKey: "hivstatus",
-        header: "Hiv Status",
+        header: "HIV Status",
         size: 150,
       },
       {
         accessorKey: "enrolleddate",
         header: "Enrollment Date",
         size: 150,
-      },
-      {
-        accessorKey: "action",
-        header: "Action",
-        size: 150,
-        Cell: ({ cell }) => <MoreVertOutlinedIcon />,
       },
     ],
     []
@@ -116,7 +110,7 @@ const Enrollment = () => {
           <MatTablePage
             columns={columns}
             data={householdList}
-            tableHeader={"Vunerable enrolled"}
+            tableHeader={"Vulnerable enrolled"}
           />
         </Box>
       </div>

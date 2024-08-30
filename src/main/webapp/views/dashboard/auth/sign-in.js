@@ -5,6 +5,9 @@ import Card from "../../../components/Card";
 import coat from "../../../assets/images/coat3.png";
 import useCustomNavigate from "../../../utilities/useCustomNavigate";
 import { authentication } from "../../../apiHelpers/authentication";
+import { useDispatch } from "react-redux";
+import * as ACTION_TYPES from "../../../utilities/ACTION_TYPES"
+import { SAVE_USER } from "../../../utilities/ACTION_TYPES";
 
 const SignIn = () => {
   const [userData, setUserData] = useState();
@@ -13,20 +16,29 @@ const SignIn = () => {
     customNavigate(link)
   }
 
+  const dispatch = useDispatch()
+
 
   const handleSubmit = () => {
     authentication.login(userData, true)
     .then((loginResponse) => {
       if (loginResponse.isVerified === false) {
-        doNavigate("/verify-page");
+        doNavigate("verify-page");
         return;
       } 
       
       if(loginResponse.mfaenabled === true) {
-        doNavigate("/mfa-verify");
+        doNavigate("mfa-verify");
       } else {
-        doNavigate("/dashboard");
+        doNavigate("dashboard");
       }
+
+      dispatch({
+        type: SAVE_USER,
+        payload: loginResponse.user
+    });
+    // console.log(loginResponse);
+
 
     }).catch((error) => {
 

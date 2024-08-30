@@ -58,6 +58,12 @@ const MenuManagements = () => {
 
    const handleDelete = () => {
       apiHelper.deleteResource(`${url}menu/${selectedRow.id}`)
+      .then((res) => {
+         fetchAllMenuList()
+         toggleDeleteModal()
+      }).catch((error) => {
+         console.log(error);
+      })
    }
 
    const handleView = (data) => {

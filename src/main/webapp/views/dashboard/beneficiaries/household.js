@@ -112,12 +112,6 @@ const Households = () => {
         header: "Assessment Date",
         size: 150,
       },
-      {
-        accessorKey: "action",
-        header: "Action",
-        size: 150,
-        Cell: ({ cell }) => <MoreVertOutlinedIcon />,
-      },
     ],
     []
   );

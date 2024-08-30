@@ -15,5 +15,5 @@ public interface MenuService {
 
     List<MenuRequest> getAllMenusByParentId(Integer parentId);
 
-    void delete(Long id);
+    ApiResponse delete(Long id);
 }

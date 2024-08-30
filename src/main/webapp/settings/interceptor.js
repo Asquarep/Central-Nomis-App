@@ -14,17 +14,24 @@ http.interceptors.response.use(
         return response;
     },
     error => {
-        console.log("error here", error);
-        const { data: responseData, status } = error.response;
-        if (status == 401) {
-            authentication.logout()
-            toast.error(`Error: Invalid Token`);
-        }
-        if (responseData.error || responseData.errorDescription) {
-            toast.error(`Error: ${responseData.error}` || `Error: ${responseData?.errorDescription}`);
-        } else {
-            const { message } = responseData
-            toast.error(message || `Error: ${error.message}`);
+        if (error.response) {
+            const { data: responseData, status } = error.response;
+            if (status == 401) {
+                authentication.logout()
+                toast.error(`Error: Invalid Token`);
+            }
+            if (responseData.error || responseData.errorDescription) {
+                toast.error(`Error: ${responseData?.error || responseData?.errorDescription}`);
+            } else {
+                const { message } = responseData
+                toast.error(message || `Error: ${error.message}`);
+            }
+        } else if (error.message) {
+            toast.error(`Error: ${error.message}`);
+            
+        } else if (error.code) {
+            toast.error(`Error: ${error.code}`);
+            
         }
     }
 );

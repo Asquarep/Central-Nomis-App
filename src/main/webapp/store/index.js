@@ -9,8 +9,10 @@
 
 import { configureStore } from '@reduxjs/toolkit';
 import settingReducer from './setting/reducers';
+import userReducer from './setting/userReducer';
 export const store = configureStore({
   reducer: {
-    setting: settingReducer
+    setting: settingReducer,
+    user: userReducer
   }
 });

@@ -218,6 +218,8 @@ const VerticalNav = memo((props) => {
     .then((res)=> {
       const sorted = sortMenuItems(res)
       setMenuTree(sorted);
+    }).catch((error) => {
+      console.log(error);
     })
   }
 
@@ -239,7 +241,6 @@ const VerticalNav = memo((props) => {
       item.children = sortMenuItems(item.children);
     }
   });
-
     return menuItems;
   }
 
@@ -251,15 +252,17 @@ const VerticalNav = memo((props) => {
 
   return (
     <Fragment>
+      <div>
       <TreeView id="Hello"
         items={menuTree}
         defaultCollapseIcon={<ExpandMoreIcon />}
         defaultExpanded={['root']}
         defaultExpandIcon={<ChevronRightIcon />}
-        sx={{ height: 'fit-content', flexGrow: 1, maxWidth: 400, overflowY: 'auto' }}
+        sx={{ height: 'fit-content', flexGrow: 1, maxWidth: 400, overflowY: '' }}
         slots={{ item: CustomTreeItem }}
       >
       </TreeView>
+      </div>
     </Fragment>
   );
 });
