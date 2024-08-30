@@ -74,7 +74,7 @@ public class CaseManagerServiceImpl implements CaseManagerService {
             }
         });
 
-        return (List<CaseManager>) repository.saveAll(caseManagers);
+        return repository.saveAll(caseManagers);
     }
 
     @Override
@@ -148,11 +148,6 @@ public class CaseManagerServiceImpl implements CaseManagerService {
 
         return repository.findByIdNotAndArchived(caseManagerId, UN_ARCHIVED, pageable);
     }
-//    @Override
-//    public Page<CaseManager> findByDesignation(String designation, Pageable pageable) {
-//
-//        return repository.findByDesignation(designation, UN_ARCHIVED, pageable);
-//    }
 
     @Override
     public Page<CaseManager> findByDesignation(String designation, Pageable pageable) {
@@ -164,173 +159,6 @@ public class CaseManagerServiceImpl implements CaseManagerService {
 
         return repository.findByAnyOfTheDesignations(UN_ARCHIVED, pageable);
     }
-
-
-//    public void exportCaseManagerToJson() throws IOException {
-//        List<CaseManager> caseManagerList = jdbcTemplate.query(FetchQuery.SCHOOL_QUERY, new EntityResultMapper());
-//
-//        writeCaseManager(caseManagerList);
-//    }
-//
-//    public void importCaseManagerFromJson(String jsonFilePath) throws IOException {
-//        try (JsonParser parser = new JsonFactory().createParser(new FileReader(jsonFilePath))) {
-//                List<CaseManager> managerList = new ArrayList<>();
-//                if (parser.nextToken() == JsonToken.START_ARRAY) {
-//                while (parser.nextToken() != JsonToken.END_ARRAY) {
-//                    if (parser.currentToken() != JsonToken.START_OBJECT) {
-//                        throw new RuntimeException("Expected content to be an object");
-//                    }
-//                    CaseManager manager = new CaseManager();
-//                    mapCaseManager(manager, parser);
-//                    managerList.add(manager);
-//                }
-//            }
-//
-//            upsertCaseManager(managerList);
-//
-//        } catch (Exception e) {
-//            log.error("Error importing school data: {}", e.getMessage());
-//            e.printStackTrace();
-//        }
-//    }
-//
-//    private void writeCaseManager(List<CaseManager> managerList) throws org.json.JSONException, IOException {
-//        ObjectMapper objectMapper = JsonUtility.getObjectMapperWriter();
-//        String temp = ConstantUtility.EXPORT_BASE_DIR + ConstantUtility.SCHOOL_EXPORT_FILENAME;
-//        File inputFile = new File(temp);
-//        try (BufferedOutputStream bos = new BufferedOutputStream(Files.newOutputStream(inputFile.toPath()));
-//             JsonGenerator jsonGenerator = objectMapper.createGenerator(bos, JsonEncoding.UTF8)) {
-//            jsonGenerator.useDefaultPrettyPrinter();
-//            jsonGenerator.writeStartArray();
-//            for (CaseManager manager : managerList) {
-//                try {
-//                    jsonGenerator.writeStartObject();
-//                    jsonGenerator.writeStringField("uid", manager.getUid().toString());
-//                    jsonGenerator.writeStringField("first_name", manager.getFirstName());
-//                    jsonGenerator.writeStringField("last_name", manager.getLastName());
-//                    jsonGenerator.writeStringField("designation", manager.getDesignation());
-//                    jsonGenerator.writeStringField("phone_number", manager.getPhoneNumber());
-//                    jsonGenerator.writeStringField("gender", manager.getGender());
-//                    jsonGenerator.writeNumberField("cbo_project_id", manager.getCboProjectId());
-//                    jsonGenerator.writeNumberField(STR_ARCHIVED, manager.getArchived());
-//                    jsonGenerator.writeStringField("createdBy", manager.getCreatedBy());
-//                    jsonGenerator.writeStringField("modifiedBy", manager.getModifiedBy());
-//                    jsonGenerator.writeStringField("dateCreated", manager.getDateCreated().toString());
-//                    jsonGenerator.writeStringField("dateModified", manager.getDateModified().toString());
-//                    jsonGenerator.writeEndObject();
-//                } catch (org.json.JSONException | IOException e) {
-//                    log.error("Error generating school JSON: {}", e.getMessage());
-//                }
-//            }
-//            jsonGenerator.writeEndArray();
-//        } catch (IOException e) {
-//            log.error("Error writing school to a JSON file: {}", e.getMessage());
-//        }
-//
-//    }
-//
-//    private void mapCaseManager(CaseManager manager, JsonParser parser) throws org.json.JSONException, IOException {
-//        while (parser.nextToken() != JsonToken.END_OBJECT) {
-//            String fieldName = parser.getCurrentName();
-//            parser.nextToken();
-//            if (fieldName.equals("uid")) {
-//                manager.setUid(UUID.fromString(parser.getText()));
-//            }
-//            if (fieldName.equals("first_name")) {
-//                manager.setFirstName(parser.getText());
-//            }
-//            if (fieldName.equals("last_name")) {
-//                manager.setLastName(parser.getText());
-//            }
-//            if (fieldName.equals("designation")) {
-//                manager.setDesignation(parser.getText());
-//            }
-//            if (fieldName.equals("phone_number")) {
-//                manager.setPhoneNumber(parser.getText());
-//            }
-//            if (fieldName.equals("gender")) {
-//                manager.setGender(parser.getText());
-//            }
-//            if (fieldName.equals("cbo_project_id")) {
-//                manager.setCboProjectId(parser.getLongValue());
-//            }
-//            if (fieldName.equals(STR_ARCHIVED)) {
-//                manager.setArchived(parser.getIntValue());
-//            }
-//            if (fieldName.equals("createdBy")) {
-//                manager.setCreatedBy(parser.getText());
-//            }
-//            if (fieldName.equals("modifiedBy")) {
-//                manager.setModifiedBy(parser.getText());
-//            }
-//            if (fieldName.equals("dateCreated")) {
-//                manager.setDateCreated(LocalDateTime.parse(parser.getText(), DateTimeFormatter.ISO_DATE_TIME));
-//            }
-//            if (fieldName.equals("dateModified")) {
-//                manager.setDateModified(LocalDateTime.parse(parser.getText(), DateTimeFormatter.ISO_DATE_TIME));
-//            }
-//        }
-//    }
-//
-//    public Consumer<List<CaseManager>> bulkUpsert = new Consumer<List<CaseManager>>(){
-//
-//        @Override
-//        public void accept(List<CaseManager> managerList) {
-//
-//            try (Connection connection = hikariDataSource.getConnection();
-//                 PreparedStatement ps = connection.prepareStatement(UpsertQuery.CASE_MANAGER_QUERY);
-//            ){
-//                int counter = 0;
-//                for (CaseManager object : managerList) {
-//                    ps.clearParameters();
-//                    ps.setString(1, object.getFirstName());
-//                    ps.setString(2, object.getLastName());
-//                    ps.setString(3, object.getDesignation());
-//                    ps.setString(4, object.getPhoneNumber());
-//                    ps.setString(5, object.getGender());
-//                    ps.setInt(6, object.getArchived());
-//                    ps.setLong(7, object.getCboProjectId());
-//                    ps.setString(8, object.getCreatedBy());
-//                    ps.setTimestamp(9, Timestamp.from(object.getDateCreated().toInstant(ZoneOffset.UTC)));
-//                    ps.setString(10, object.getModifiedBy());
-//                    ps.setTimestamp(11, Timestamp.from(object.getDateModified().toInstant(ZoneOffset.UTC)));
-//                    ps.setObject(12, object.getUid(), Types.OTHER);
-//                    ps.setString(13, object.getFirstName());
-//                    ps.setString(14, object.getLastName());
-//                    ps.setString(15, object.getDesignation());
-//                    ps.setString(16, object.getPhoneNumber());
-//                    ps.setString(17, object.getGender());
-//                    ps.addBatch();
-//                    if ((counter + 1) % batchSize == 0 || (counter + 1) == managerList.size()) {
-//                        ps.executeBatch();
-//                        ps.clearBatch();
-//                    }
-//                    counter++;
-//                }
-//            } catch (Exception e) {
-//                e.printStackTrace();
-//            }
-//        }
-//    };
-//
-//
-//    private void upsertCaseManager(List<CaseManager> managerList) {
-//        List<CaseManager> dbList = repository.findAll();
-//        List<CaseManager> filteredList = new ArrayList<>();
-//        for (CaseManager manager : managerList) {
-//            Optional<CaseManager> optional = dbList.stream()
-//                    .filter(data -> data.getUid().compareTo(manager.getUid()) == 0).findFirst();
-//            if (optional.isPresent()) {
-//                manager.setId(optional.get().getId());
-//            } else {
-//                manager.setId(null);
-//            }
-//            filteredList.add(manager);
-//        }
-//
-//        bulkPersist.jdbcBatchInsert(filteredList, bulkUpsert);
-//    }
-
     static class EntityResultMapper implements ResultSetExtractor<List<CaseManager>> {
 
         @Override

@@ -33,14 +33,12 @@ import static org.nomis.central.service.impl.ImplementerServiceImpl.UN_ARCHIVED;
 @Slf4j
 @AllArgsConstructor
 public class RoleServiceImpl implements RoleService {
-
     private final RoleRepository roleRepository;
     private final PermissionRepository permissionRepository;
     private final UserRepository userRepository;
     private Set<Permission> permissions;
     private final ApiMapper apiMapper;
     private final MenuRepository menuRepository;
-    private final ApplicationUserRoleRepository applicationUserRoleRepository;
 
     @Override
     public ApiResponse createRole(RoleRequest roleRequest) {
@@ -50,7 +48,6 @@ public class RoleServiceImpl implements RoleService {
         }
 
         validatePermissions(roleRequest);
-
         // Fetch menus with current persistence context
         Set<Menu> menus = assignMenuRole(roleRequest.getMenuIds());
 
@@ -143,8 +140,6 @@ public class RoleServiceImpl implements RoleService {
             user.getRoles().remove(role);
             userRepository.save(user);
         }
-//        applicationUserRoleRepository.deleteByRoleId(role.getId());
-
 
         // Remove role from any permissions that have it (if there are any such mappings)
         for (Permission permission : role.getPermissions()) {

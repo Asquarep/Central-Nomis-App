@@ -26,8 +26,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CboServiceImpl implements CboService {
     private final CboRepository repository;
-//    private final ObjectMapper mapper = JsonUtility.getObjectMapperWriter();
-//    private final ApplicationProperties applicationProperties;
     public static final int UN_ARCHIVED = 0;
     public static final int ARCHIVED = 1;
 
@@ -72,8 +70,7 @@ public class CboServiceImpl implements CboService {
                 cbos.add(data);
             }
         });
-
-        return (List<Cbo>) repository.saveAll(cbos);
+        return repository.saveAll(cbos);
     }
 
     @Override
@@ -107,48 +104,4 @@ public class CboServiceImpl implements CboService {
     public Optional<Cbo> findByNameAndArchived(String name){
         return repository.findByNameAndArchived(name, UN_ARCHIVED);
     }
-
-//    @Override
-//    public void exportCbo() throws IOException {
-//        List<Cbo> cboList = repository.findAll();
-//        String jsonFilePath = ConstantUtility.EXPORT_BASE_DIR + ConstantUtility.CBO_EXPORT_FILENAME;
-//        String jsonObject = mapper.writeValueAsString(cboList);
-//        JsonUtility.writeJsonObjectToFile(jsonObject, jsonFilePath);
-//    }
-
-//    @Override
-//    public void importCboFromJson(String jsonPath) {
-//       try (Reader reader = Files.newBufferedReader(Paths.get(jsonPath))){
-//           List<Cbo> cboList = mapper.readValue(reader, new TypeReference<List<Cbo>>() {
-//           });
-//           List<Cbo> objectList = new LinkedList<>();
-//           List<Cbo> dbList = repository.findAll();
-//           for (Cbo cbo : cboList) {
-//               try {
-//                   Optional<Cbo> optional = dbList.stream()
-//                           .filter(data -> data.getUid().compareTo(cbo.getUid()) == 0).findFirst();
-//                   if (optional.isPresent()) {
-//                       cbo.setId(optional.get().getId());
-//                   } else {
-//                       cbo.setId(null);
-//                   }
-//                   objectList.add(cbo);
-//               } catch (Exception exception) {
-//                   log.info(exception.getMessage());
-//               }
-//           }
-//
-//           repository.saveAll(objectList);
-//       } catch (IOException exception) {
-//           log.error(exception.getMessage());
-//       }
-//    }
-
-//    @Override
-//    public String exportCboAsJson() throws JsonProcessingException {
-//        List<Cbo> cboList = repository.findAll();
-//
-//        return mapper.writeValueAsString(cboList);
-//    }
-
 }

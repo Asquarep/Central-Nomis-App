@@ -208,7 +208,6 @@ public class UserServiceImpl implements UserService {
                 })
                 .collect(Collectors.toSet());
         user.setApplicationUserCboProjectsById(applicationUserCboProjectRepository.saveAll(appUserCboProjects));
-//        applicationUserCboProjectRepository.saveAll(appUserCboProjects);
     }
 
 
@@ -217,12 +216,8 @@ public class UserServiceImpl implements UserService {
 
         User user = userRepository.findByUserUuid(userUuId)
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
-
-
         UserResponse userResponse = apiMapper.mapUserToResponse(user);
         log.info("User response: {}", userResponse);
-
-
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("User found")
@@ -464,35 +459,6 @@ public class UserServiceImpl implements UserService {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
     }
 
-
-//    private AuthenticationResponse getAuthResponse(User user, String authToken){
-//        if (user.)
-//    }
-
-
-
-
-//    @Override
-//    public AuthenticationResponse authenticate(LoginVM loginVM) {
-//        var auth = authenticationManager.authenticate(
-//                new UsernamePasswordAuthenticationToken(
-//                        loginVM.getEmail(),
-//                        loginVM.getPassword()
-//                )
-//        );
-//
-//        var claims = new HashMap<String, Object>();
-//        UserDetails user = (UserDetails) auth.getPrincipal();
-////        claims.put("fullName", user.getFullName());
-//        var jwtToken = jwtService.generateToken(claims, user);
-//
-//        return AuthenticationResponse.builder()
-//                .token(jwtToken)
-//                .build();
-//    }
-//
-
-
     @Transactional
     @Override
     public ApiResponse enableMfaForCurrentUser() {
@@ -515,9 +481,6 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-
-
-
     @Override
     @Transactional
     public AuthenticationResponse verifyAccount(String token) {
@@ -526,7 +489,6 @@ public class UserServiceImpl implements UserService {
                 new EntityNotFoundException("Invalid Token"));
         // if token is expired
         if(LocalDateTime.now().isAfter(savedToken.getExpiredAt())){
-           // sendValidationEmail(savedToken.getUser());
             throw  new EntityNotFoundException("token has expired. A new token has been sent to the same email address");
         }
         //find, verify, and save the user

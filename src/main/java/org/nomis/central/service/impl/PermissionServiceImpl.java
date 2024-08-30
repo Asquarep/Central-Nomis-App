@@ -7,22 +7,19 @@ import org.nomis.central.domain.dto.PermissionRequest;
 import org.nomis.central.domain.dto.PermissionResponse;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.exception.*;
-//import org.nomis.central.domain.mapper.PermissionMapper;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PermissionServiceImpl implements PermissionService {
+    public static final String PERMISSION_NOT_FOUND = "Permission not found";
     private final PermissionRepository permissionRepository;
-//    private final PermissionMapper permissionMapper;
-
 
     @Override
     public ApiResponse createPermission(PermissionRequest permissionRequest) {
@@ -31,8 +28,6 @@ public class PermissionServiceImpl implements PermissionService {
         if (permissionRepository.findByName(permissionRequest.getName()).isPresent()) {
             throw new EntityAlreadyExistException("Permission with name " + permissionRequest.getName() + " already exists");
         }
-
-//        Permission permission = permissionMapper.permissionRequestToPermission(permissionRequest);
         Permission permission = Permission.fromDto(permissionRequest);
 
         permission.setCode(permission.getName().replace(" ", "_"));
@@ -54,9 +49,7 @@ public class PermissionServiceImpl implements PermissionService {
     public ApiResponse updatePermission(String code, PermissionRequest permissionRequest) {
 
         Permission permission = permissionRepository.findByCode(code)
-                .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
-
-//        Permission mapppedPermission = permissionMapper.permissionRequestToPermission(permissionRequest);
+                .orElseThrow(() -> new EntityNotFoundException(PERMISSION_NOT_FOUND));
         Permission mapppedPermission = Permission.fromDto(permissionRequest);
 
         log.info("Permission Mapped: {}", mapppedPermission);
@@ -64,7 +57,6 @@ public class PermissionServiceImpl implements PermissionService {
         Permission savedPermission = permissionRepository.save(permission);
         log.info("Permission Updated: {}", savedPermission);
 
-//        PermissionResponse permissionResponse = permissionMapper.permissionToPermissionResponse(savedPermission);
         PermissionResponse permissionResponse = PermissionResponse.fromEntity(savedPermission);
 
         return ApiResponse.builder()
@@ -79,9 +71,7 @@ public class PermissionServiceImpl implements PermissionService {
     public ApiResponse deletePermission(String code) {
 
         Permission permission = permissionRepository.findByCode(code)
-                .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
-
-
+                .orElseThrow(() -> new EntityNotFoundException(PERMISSION_NOT_FOUND));
         permissionRepository.delete(permission);
 
         return ApiResponse.builder()
@@ -100,7 +90,7 @@ public class PermissionServiceImpl implements PermissionService {
         }
         List<PermissionResponse> permissionResponses = permissions.stream()
                 .map(PermissionResponse::fromEntity)
-                .collect(Collectors.toList());
+                .toList();
 
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))

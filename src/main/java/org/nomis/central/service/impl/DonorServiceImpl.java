@@ -74,7 +74,7 @@ public class DonorServiceImpl implements DonorService {
             }
         });
 
-        return (List<Donor>) repository.saveAll(donors);
+        return repository.saveAll(donors);
     }
 
     @Override

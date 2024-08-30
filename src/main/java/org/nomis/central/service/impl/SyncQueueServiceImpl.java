@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 @Slf4j
 @RequiredArgsConstructor
 public class SyncQueueServiceImpl implements SyncQueueService {
-
     private final SyncQueueRepository syncQueueRepository;
     private final SyncQueueTrackerRepository syncQueueTrackerRepository;
     private final List<SyncQueueTrackerDto> queueTrackerDtos = new ArrayList<>();
@@ -103,7 +102,6 @@ public class SyncQueueServiceImpl implements SyncQueueService {
 
     /**
      * get All Sync queue tracker By sync queue uuid
-     *
      * @param queueUuid
      * @return List<SyncQueueTrackerDto>
      */
@@ -152,30 +150,9 @@ public class SyncQueueServiceImpl implements SyncQueueService {
         if (file == null) {
             return getNumberOfFilesSynced(genKey);
         }
-
-        // Check for sync version
-//        checkSyncVersion(version);
-
-        // Check config version
-//        checkConfigVersion(configVersion);
-
         // Get CboProject by UID
         CboProject cboProjectByUid = cboProjectService.getCboProjectByUid(cboProjectId);
         String cboProjectUid = cboProjectByUid.getUid();
-
-        // Check app key validity
-//        ResponseEntity<String> keyServerMgtAppKey = syncService.forwardAppKeyForValidation(appKey, cboProjectUid);
-//
-//        if (keyServerMgtAppKey.getStatusCode() != HttpStatus.OK) {
-//            Set<String> error = new HashSet<>();
-//            error.add(keyServerMgtAppKey.getBody());
-//            return ResponseEntity.status(keyServerMgtAppKey.getStatusCode()).body(error);
-//        }
-//
-//        if (version.isEmpty()) {
-//            throw new EntityNotFoundException("Version required for syncing a file");
-//        }
-
         // Process the file
         String name = file.getOriginalFilename();
         log.info("filename: {}",name);
