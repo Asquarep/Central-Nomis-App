@@ -6,6 +6,7 @@ import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.ConfigFile;
 import org.nomis.central.domain.entity.ConfigFileAppKey;
 import org.nomis.central.domain.entity.ConfigFileRequiredField;
+import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.exception.IllegalTypeException;
 import org.nomis.central.repository.ConfigFileAppKeyRepository;
@@ -31,15 +32,15 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return ConfigFileResponse - response
      */
     public ConfigFileResponse uploadJsonConfiguration(SendConfigFileDTO sendConfigFileDTO) {
-        Optional<ConfigFile> existingConfig = configFileRepository.findByVersion(sendConfigFileDTO.getVersion());
-        if (existingConfig.isPresent()) {
-            throw new IllegalTypeException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
+        List<ConfigFile> existingConfig = configFileRepository.findAllByVersion(sendConfigFileDTO.getVersion());
+        if (!existingConfig.isEmpty()) {
+            throw new EntityAlreadyExistException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
         }
 
         ConfigFile configurationData = new ConfigFile();
         ConfigFileAppKey configAppKey = configFileAppKeyRepository
                 .findByActive(true)
-                .orElseThrow(()-> new EntityNotFoundException("Active App key cannot be null"));
+                .orElseThrow(()-> new EntityNotFoundException("No Active App key at the moment"));
 
         BeanUtils.copyProperties(sendConfigFileDTO, configurationData);
 
