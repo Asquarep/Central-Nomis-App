@@ -41,7 +41,7 @@ const UploadStatus = () => {
   }
 
   const GetUploadstatusAllIps =() => {
-    apiHelper.getResource(`${url}sync/count/ip`)
+    apiHelper.getResource(`${url}sync-queue/count/ip`)
     .then((res) => {
       setUploadStatusByIp(res)
     })

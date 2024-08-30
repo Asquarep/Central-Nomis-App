@@ -19,6 +19,6 @@ public interface SyncQueueService {
     List<SyncQueueTrackerDto> getAllTrackerForCboProjectBySyncQueueUuid(UUID syncQueueUuid);
     List<SyncPerIp> getSyncQueuePerIP();
     List<SyncPerIp> getSyncQueuePerIPByDateRange(LocalDate start, LocalDate end);
-    List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end);
+//    List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end);
 
 }

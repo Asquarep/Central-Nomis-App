@@ -95,11 +95,6 @@ const CboProjects = () => {
             size: 150
          },
          {
-            accessorKey: 'cboName',
-            header: 'CBO Name',
-            size: 150,
-         },
-         {
             accessorKey: 'donorName', //normal accessorKey
             header: 'Donor Name',
             size: 200,
@@ -109,7 +104,12 @@ const CboProjects = () => {
             header: 'Implementer Name',
             size: 150,
             
-         }
+         },
+         {
+            accessorKey: 'cboName',
+            header: 'CBO Name',
+            size: 150,
+         },
       ],
       [],
    );
@@ -118,8 +118,8 @@ const CboProjects = () => {
       <>
          <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
             showModalCancelButton={true} showModalSuccessButton={true} modalHeaderText={'Delete CBO Project'}
-            modalBodyText={`Are you sure you want to delete the CBO Project ${selectedRow?.name} ${selectedRow?.lastName}. \n
-            This action cannot be undone once completed.`} successButtonText={`Delete User`}
+            modalBodyText={`Are you sure you want to delete the CBO Project ${selectedRow?.description}. \n
+            This action cannot be undone once completed.`} successButtonText={`Delete CBO Project`}
             cancelButtonText={'Cancel'} modalSuccessButtonCallBack={handleDelete} modalCancelButtonCallBack={toggleDeleteModal}
             />
             <CreateCboProjectModal showModal={createModal} toggleModal={toggleCreateModal} refetch={FetchCboProjectList} />
