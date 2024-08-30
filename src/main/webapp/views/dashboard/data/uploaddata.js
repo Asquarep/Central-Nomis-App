@@ -18,7 +18,7 @@ import FileCopyIcon from "@mui/icons-material/FileCopy";
 import useCustomNavigate from "../../../utilities/useCustomNavigate";
 import showToast from "../../../utilities/CustomToast";
 import { apiHelper } from "../../../apiHelpers/apiHelper";
-import { url } from "../../../api";
+import { getToken, url } from "../../../api";
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import CircularProgress from '@mui/material/CircularProgress';
 import PendingOutlinedIcon from '@mui/icons-material/PendingOutlined';
@@ -28,6 +28,7 @@ import JSZip from 'jszip';
 import { Varient } from "../../../utilities/CustomMethods";
 import { FileUploadOutlined } from "@mui/icons-material";
 import styled from "@emotion/styled";
+import axios from "axios";
 
 // const useStyles = makeStyles(theme => ({
 //   button: {
@@ -54,7 +55,7 @@ const Wrapper = styled.input`
 
 const UploadData = (props) => {
 
-  const [cbos, setCbos] = useState([])
+  const [cboProjects, setCboProjects] = useState([])
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [folderContainingFiles, setFolderContainingFiles] = useState([]);
@@ -64,7 +65,7 @@ const UploadData = (props) => {
   const [alreadyUploaded, setAlreadyUploaded] = useState([]);
   const [selectedCboId, setSelectedCboId] = useState(null);
   const [selectedFacilityDatimId, setSelectedFacilityDatimId] = useState(null);
-  const dataJsonFile2 = useRef({});
+  const dataJsonFile2 = useRef(null);
   const [zipFile, setZipFile] = useState(null);
   const datimIdMatches = useRef(false);
   const [datimIdError, setDatimIdError] = useState("");
@@ -146,36 +147,41 @@ const UploadData = (props) => {
 
 
   useEffect(() => {
-    FetchCbos();
+    FetchCboProjects();
 
   }, [props]);
 
-  const FetchCbos = () => {
-    apiHelper.getResource(`${url}cbos`)
+  const FetchCboProjects = () => {
+    apiHelper.getResource(`${url}cbo-projects/page-query?page=0&size=10000`)
       .then((res) => {
-        setCbos(res);
+        // setCboProjects(res.content);
+        setCboProjects(Object.entries(res.content).map(([key, value]) => ({
+          label: value.description,
+          value: value.uid,
+          // datimId: value?.datimId
+      })));
       })
   }
 
 
-  const handleFacilitySelected = (e) => {
-    clearFileInputs();
-    const facilityId = e.target.value;
-    setSelectedCboId(facilityId);
-    const selectedFacilityFromList = cbos.find((facility) => facility.value === Number(facilityId));
-    setSelectedFacilityDatimId(selectedFacilityFromList?.datimId);
-  }
+  // const handleFacilitySelected = (e) => {
+  //   clearFileInputs();
+  //   const facilityId = e.target.value;
+  //   setSelectedCboId(facilityId);
+  //   const selectedFacilityFromList = cboProjects.find((facility) => facility.value === Number(facilityId));
+  //   setSelectedFacilityDatimId(selectedFacilityFromList?.datimId);
+  // }
 
-  useEffect(() => {
-    if (selectedFacilityDatimId === null) {
-      clearFileInputs();
-    } else {
-      if (datimIdError) {
-        toast.error(datimIdError);
-        clearFileInputs();
-      }
-    }
-  }, [datimIdError, selectedFacilityDatimId])
+  // useEffect(() => {
+  //   if (selectedFacilityDatimId === null) {
+  //     clearFileInputs();
+  //   } else {
+  //     if (datimIdError) {
+  //       toast.error(datimIdError);
+  //       clearFileInputs();
+  //     }
+  //   }
+  // }, [datimIdError, selectedFacilityDatimId])
 
   const clearFileInputs = () => {
     setFolderContainingFiles([]);
@@ -184,12 +190,13 @@ const UploadData = (props) => {
     // document.getElementById('zipFile').value = '';
   }
 
+  
   const handleZipFileChange = async (event) => {
     setAlreadyUploaded([]);
     const inputZipFile = event.target.files[0];
     setZipFile(inputZipFile);
     const extractedFiles = [];
-
+    
     if (inputZipFile && inputZipFile.name.endsWith('.zip')) {
       try {
         const zip = await JSZip.loadAsync(inputZipFile);
@@ -198,28 +205,30 @@ const UploadData = (props) => {
           if (zipEntry.name.startsWith('meta_data')) {
             zip.file(zipEntry.name).async('string').then(function (content) {
               const metaDataAsJson = JSON.parse(content);
-              if (metaDataAsJson.datimId === null || metaDataAsJson.datimId !== selectedFacilityDatimId) {
-                setDatimIdError(`Datim Id error: Datim id in file ${metaDataAsJson.datimId} does not match the selected facility's datim id: ${selectedFacilityDatimId}.`);
-              } else {
-                setDatimIdError("");
-                // setDataJsonFile(metaDataAsJson);
-                dataJsonFile2.current = metaDataAsJson;
-                apiHelper.postResource(`${url}sync?facilityId=${selectedCboId}`, new FormData(),
-                  {
-                    headers: {
-                      // "Authorization": `Bearer ${token}`,
-                      // genKey: metaDataAsJson.key,
-                      // appKey: metaDataAsJson.appKey,
-                      version: metaDataAsJson.version
-                    }
+              // console.log(metaDataAsJson);
+              // if (metaDataAsJson.datimId === null || metaDataAsJson.datimId !== selectedFacilityDatimId) {
+              //   setDatimIdError(`Datim Id error: Datim id in file ${metaDataAsJson.datimId} does not match the selected facility's datim id: ${selectedFacilityDatimId}.`);
+              // } else {
+              //   setDatimIdError("");
+              //   // setDataJsonFile(metaDataAsJson);
+              //   datimIdMatches.current = true;
+              // }
+              dataJsonFile2.current = metaDataAsJson;
+              // apiHelper.postResource(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
+              axios.post(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
+                {
+                  headers: {
+                    "Authorization": `Bearer ${getToken()}`,
+                    genKey: metaDataAsJson.genKey,
+                    // appKey: metaDataAsJson.appKey,
+                    version: metaDataAsJson.version
                   }
-                ).then(response => {
-                  setAlreadyUploaded(response.data);
-                }).catch(error => {
-                  console.log("MAKING SURE 1", error);
-                });
-                datimIdMatches.current = true;
-              }
+                }
+              ).then(response => {
+                setAlreadyUploaded(response.data);
+              }).catch(error => {
+                console.log("MAKING SURE 1", error);
+              });
 
             });
           } else {
@@ -238,7 +247,7 @@ const UploadData = (props) => {
 
   const handleSubmit = async () => {
     if (selectedCboId === null) {
-      alert('Please select a CBO.');
+      alert('Please select a CBO Project.');
       return;
     }
 
@@ -267,15 +276,16 @@ const UploadData = (props) => {
           const formData = new FormData();
           formData.append('file', content, file.name);
 
-          apiHelper.postResource(
-            `${url}sync?facilityId=${selectedCboId}`,
+          // apiHelper.postResource(
+          axios.post(
+            `${url}sync/upload?cboProjectId=${selectedCboId}`,
             formData,
             {
               headers: {
-                // "Authorization": `Bearer ${token}`,
-                // "genKey": dataJsonFile2.current.key,
+                "Authorization": `Bearer ${getToken()}`,
+                "genKey": dataJsonFile2.current.genKey,
                 // "appKey": dataJsonFile2.current.appKey,
-                // "version": dataJsonFile2.current.version ? dataJsonFile2.current.version : "0.0.0",
+                "version": dataJsonFile2.current.version ? dataJsonFile2.current.version : "0.0.0",
                 "configVersion": dataJsonFile2.current.configVersion ? dataJsonFile2.current.configVersion : "0.0",
                 "Accept": "application/json",
                 "Content-Type": "multipart/form-data",
@@ -283,9 +293,14 @@ const UploadData = (props) => {
               },
               timeout: 600000
             }
-          );
+          ).then((res) => {
+            console.log("IT SHOCKINGLY CAME IN HERE");
+            setAlreadyUploaded(prev => [...prev, file.name]);
+          }).catch((error) =>{
+            errorCount++;
+          fileUploadErrors.add(getErrorMessage(error));
 
-          setAlreadyUploaded(prev => [...prev, file.name]);
+          });
           // Additional handling of the response if needed
         } catch (error) {
           console.log(error);
@@ -351,22 +366,22 @@ const UploadData = (props) => {
       >
         <FormGroup>
           <FormControl fullWidth>
-            <InputLabel id="cbo-select-label">Select CBO</InputLabel>
+            <InputLabel id="cbo-select-label">Select CBO Project</InputLabel>
             <Select
               labelId="cbo-select-label"
               id="cbo-select-id"
-              label="Select CBO"
+              label="Select CBO Project"
               fullWidth
               size="large"
-              placeholder="Select CBO"
+              placeholder="Select CBO Project"
               onChange={(e) => handleCboChange(e)}
             >
-              {cbos.map((each) => (
+              {cboProjects.map((each) => (
                 <MenuItem
-                  key={each.id}
-                  value={each.id}
+                  key={each.value}
+                  value={each.value}
                 >
-                  {each.name}
+                  {each.label}
                 </MenuItem>
               ))}
             </Select>
@@ -500,8 +515,20 @@ const UploadData = (props) => {
           variant="secondary"
           style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E" }}
           onClick={handleSubmit}
+          disabled={saving || alreadyUploaded.length === folderContainingFiles.length}
         >
-          Upload
+          {saving ? <>
+                        <Spinner size="sm"/>
+                        <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px", height: "40px" }}>
+                            {' '}Uploading...
+                        </span>
+                    </> : <>
+                        {(alreadyUploaded.length !== 0 && alreadyUploaded.length === folderContainingFiles.length) ?
+                            <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Uploaded</span>
+                            : <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Upload</span>}
+
+                    </>}
+          {/* Upload */}
         </Button>
       </div>
     </Box>

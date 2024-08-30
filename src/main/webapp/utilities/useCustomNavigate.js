@@ -24,12 +24,18 @@ const useCustomNavigate = () => {
       }
     },[])
 
-
+    
+    
     const confirmAccess = (path) => {
-      const route = allAvailableRoutes?.find((route) => route.path === path);
+      if (path.startsWith("../")){
+        path = path.substring(3, path.length)
+      }
+      const route = allAvailableRoutes.find((one) => one.path === path);
       if (!route) {
-        console.log("Route not found.");
         return false;
+      }
+      if (!route.permissions){
+        return true;
       }
       const userPermissions = loggedInUser?.permissions || [];
       const routePermissions = route?.permissions || [];
@@ -47,7 +53,7 @@ const useCustomNavigate = () => {
         navigate(path, {state: stateData});
       } else {
         toast.error("Sorry, you do not have the right permissions to access that resource. Kindly contact admin.")
-        // navigate('/dashboard');
+        // navigate('dashboard');
       }
     }
   

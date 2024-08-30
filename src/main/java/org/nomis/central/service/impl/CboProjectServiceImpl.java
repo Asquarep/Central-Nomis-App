@@ -224,12 +224,12 @@ public class CboProjectServiceImpl implements CboProjectService {
 
 
 
-    public List<Long> getCboProjectsByImplementerId(Long ipId){
+    public List<String> getCboProjectsByImplementerId(Long ipId){
 
 
-        List<Long> cboProjectIds = repository.findAllByImplementerId(ipId)
+        List<String> cboProjectIds = repository.findByImplementerId(ipId)
                 .stream()
-                .map(CboProject::getId)
+                .map(CboProject::getUid)
                 .collect(Collectors.toList());
 
         if (cboProjectIds.isEmpty()){
