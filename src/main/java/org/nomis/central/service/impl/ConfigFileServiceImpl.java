@@ -34,7 +34,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
 
         Optional<ConfigFile> existingConfig = configFileRepository.findByVersion(sendConfigFileDTO.getVersion());
         if (existingConfig.isPresent()) {
-            throw new IllegalArgumentException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
+            throw new EntityNotFoundException("Version " + sendConfigFileDTO.getVersion() + " already exists.");
         }
 
         ConfigFile configurationData = new ConfigFile();
