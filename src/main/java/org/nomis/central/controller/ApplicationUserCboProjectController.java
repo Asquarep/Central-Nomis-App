@@ -8,7 +8,6 @@ import org.nomis.central.domain.entity.ApplicationUserCboProject;
 import org.nomis.central.service.ApplicationUserCboProjectService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +26,6 @@ public class ApplicationUserCboProjectController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-//    @PreAuthorize("hasAnyAuthority('codeset_write', 'admin_write', 'all_permission')")
     public ResponseEntity<List<ApplicationUserCboProject>> save(@RequestBody @Valid ApplicationUserCboProjectDTO applicationUserCboProjectDTO) {
         return ResponseEntity.ok(applicationUserCboProjectService.save(applicationUserCboProjectDTO));
     }

@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.CboProjectDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CboProject;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CboProjectRepository;
@@ -77,7 +78,7 @@ public class CboProjectController {
     }
 
     @GetMapping("/page-query")
-    public ResponseEntity<Page<CboProjectDTO>> pageQuery(Pageable pageable) {
+    public ResponseEntity<PageDTO> pageQuery(Pageable pageable) {
         return ResponseEntity.ok(cboProjectService.getPageQuery(pageable));
     }
 

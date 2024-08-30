@@ -8,12 +8,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.CboProjectConfigMapper;
 import org.nomis.central.domain.dto.CboProjectDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.exception.IllegalTypeException;
 import org.nomis.central.repository.*;
 import org.nomis.central.service.CboProjectService;
+import org.nomis.central.utils.PaginationUtil;
 import org.springframework.beans.BeanUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
@@ -224,7 +226,7 @@ public class CboProjectServiceImpl implements CboProjectService {
         List<String> cboProjectIds = repository.findByImplementerId(ipId)
                 .stream()
                 .map(CboProject::getUid)
-                .collect(Collectors.toList());
+                .toList();
 
         if (cboProjectIds.isEmpty()){
             throw new EntityNotFoundException("cbo projects not found by uuid " +  ipId);
@@ -245,7 +247,7 @@ public class CboProjectServiceImpl implements CboProjectService {
         List<Long> cboProjectIds = currentLoggedInUser.getApplicationUserCboProjectsById()
                 .stream()
                 .map(ApplicationUserCboProject::getCboProjectId)
-                .collect(Collectors.toList());
+                .toList();
 
         log.info("Current logged in user: {}", currentLoggedInUser.getUserName());
         log.info("Associated CBO Project IDs: {}", cboProjectIds);
@@ -261,7 +263,7 @@ public class CboProjectServiceImpl implements CboProjectService {
         // Retrieve the CBO projects associated with the user and map them to their IDs
         return currentLoggedInUser.getApplicationUserCboProjectsById().stream()
                 .map(applicationUserCboProject -> applicationUserCboProject.getCboProjectByCboProjectId().getId())
-                .collect(Collectors.toList());
+                .toList();
     }
 
 
@@ -292,7 +294,7 @@ public class CboProjectServiceImpl implements CboProjectService {
         // Map CboProject entities to CboProjectConfigMapper DTOs
         List<CboProjectConfigMapper> dtoList = projects.stream()
                 .map(project -> new CboProjectConfigMapper(project.getDescription(), project.getUid()))
-                .collect(Collectors.toList());
+                .toList();
 
 
         ObjectMapper objectMapper = new ObjectMapper();
@@ -358,11 +360,8 @@ public class CboProjectServiceImpl implements CboProjectService {
         return ids;
     }
 
-    public Page<CboProjectDTO> getPageQuery(Pageable pageable){
+    public PageDTO getPageQuery(Pageable pageable){
         Page<CboProject> cboProjectPage = findAll(pageable);
-        List<CboProjectDTO> dtoList = cboProjectPage.getContent().stream()
-                .map(this::mapToCboProjectDTO).toList();
-        return new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements());
-
+        return PaginationUtil.generatePagination(cboProjectPage, cboProjectPage.getContent());
     }
 }
