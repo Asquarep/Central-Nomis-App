@@ -8,11 +8,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 
 @Repository
-public interface ApplicationUserCboProjectRepository extends JpaRepository<ApplicationUserCboProject, Long>, JpaSpecificationExecutor {
+public interface ApplicationUserCboProjectRepository extends JpaRepository<ApplicationUserCboProject, Long>, JpaSpecificationExecutor<ApplicationUserCboProject> {
     Optional<ApplicationUserCboProject> findByApplicationUserIdAndCboProjectId(Long userId, Long id);
 
     Optional<ApplicationUserCboProject> findByApplicationUserIdAndCboProjectIdAndArchived(Long userId, Long id, int archived);
@@ -32,7 +31,5 @@ public interface ApplicationUserCboProjectRepository extends JpaRepository<Appli
     List<ApplicationUserCboProject> findAllByApplicationUserIdAndArchivedOrderByIdAsc(Long applicationUserId, int archived);
 
     void deleteByApplicationUserId(Long id);
-
-//    Optional<ApplicationUserCboProject> findByUidAndArchived(UUID uid, int archived);
 }
 

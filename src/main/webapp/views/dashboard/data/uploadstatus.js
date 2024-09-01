@@ -12,6 +12,10 @@ import useCustomNavigate from '../../../utilities/useCustomNavigate'
 import { apiHelper } from "../../../apiHelpers/apiHelper";
 import { url } from "../../../api";
 import { FaEye } from "react-icons/fa";
+import { Badge } from "react-bootstrap";
+import moment from "moment";
+import DashboardDataFilter from "../../../components/setting/elements/DashboardDataFilter";
+import { debounce } from "../../../utilities/CustomMethods";
 
 const UploadStatus = () => {
   // current view
@@ -28,15 +32,16 @@ const UploadStatus = () => {
   const [uploadstatusByCboProject, setUploadStatusByCboProject] = useState([])
   const [uploadstatusBySyncQueue, setUploadStatusBySyncQueue] = useState([])
   const [uploadedFiles, setUploadedFiles] = useState([])
+  const [dateRange, setDateRange] = useState([])
 
-  const customNavigate = useCustomNavigate();
+  const customNavigate = useCustomNavigate()
   const doNavigate = (link) => {
      console.log(link);
      customNavigate(link);
   }
 
   const GetUploadstatusAllIps =() => {
-    apiHelper.getResource(`${url}sync/count/ip`)
+    apiHelper.getResource(`${url}sync-queue/count/ip`)
     .then((res) => {
       setUploadStatusByIp(res)
     })
@@ -80,93 +85,13 @@ const UploadStatus = () => {
 
   },[currentPage])
 
-
-  // const columns = useMemo(
-  //   () => [
-  //     {
-  //       accessorKey: "datafile",
-  //       header: "Data file",
-  //       size: 150,
-  //     },
-  //     {
-  //       accessorKey: "description",
-  //       header: "Description",
-  //       size: 150,
-  //     },
-  //     {
-  //       accessorKey: "uploaddate",
-  //       header: "Upload Date",
-  //       size: 150,
-  //     },
-  //     {
-  //       accessorKey: "processedfile",
-  //       header: "Processed Files",
-  //       size: 120,
-  //     },
-  //     {
-  //       accessorKey: "uploadedfiles",
-  //       header: "Uploaded Files",
-  //       size: 120,
-  //     },
-  //     {
-  //       accessorKey: "uploadedby",
-  //       header: "Uploaded By",
-  //       size: 150,
-  //     },
-  //     {
-  //       accessorKey: "syncstatus",
-  //       header: "Sync Status",
-  //       size: 150,
-  //       Cell: ({ cell }) => (
-  //         <Box
-  //           component="span"
-  //           sx={(theme) => {
-  //             const value = cell.getValue();
-  //             let backgroundColor;
-  //             let color;
-
-  //             switch (value) {
-  //               case "Success":
-  //                 backgroundColor = "rgba(100, 167, 11, 0.2)";
-  //                 color = "#0B795F";
-  //                 break;
-  //               case "Failed":
-  //                 backgroundColor = "rgba(244, 91, 105, 0.2)";
-  //                 color = "#F45B69";
-  //                 break;
-  //               case "Scheduled":
-  //                 backgroundColor = "rgba(0, 123, 255, 0.2)";
-  //                 color = "#007BFF";
-  //                 break;
-  //               default:
-  //                 backgroundColor = "transparent";
-  //                 color = "inherit";
-  //             }
-
-  //             return {
-  //               backgroundColor,
-  //               borderRadius: "0.25rem",
-  //               color,
-  //               maxWidth: "9ch",
-  //               p: "0.25rem",
-  //             };
-  //           }}
-  //         >
-  //           {cell.getValue()}
-  //         </Box>
-  //       ),
-  //     },
-  //   ],
-  //   []
-  // );
-
   const ipColumns = useMemo(
     () => [
-      {
-        accessorKey: "ipCode",
-        header: "Implementing Partner Code",
-        size: 150,
-      },
+      // {
+      //   accessorKey: "ipCode",
+      //   header: "Implementing Partner Code",
+      //   size: 150,
+      // },
       {
         accessorKey: "ipName",
         header: "Implementing Partner",
@@ -200,11 +125,6 @@ const UploadStatus = () => {
   );
   const cboColumns = useMemo(
     () => [
-      // {
-      //   accessorKey: "ipCode",
-      //   header: "CBO Project Code",
-      //   size: 150,
-      // },
       {
         accessorKey: "ipName",
         header: "CBO Project Name",
@@ -214,6 +134,9 @@ const UploadStatus = () => {
         accessorKey: "lastSyncDate",
         header: "Date Of Last Sync",
         size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
       },
       {
         accessorKey: "syncStatus",
@@ -231,11 +154,11 @@ const UploadStatus = () => {
   );
   const syncQueueColumns = useMemo(
     () => [
-      {
-        accessorKey: "ipCode",
-        header: "CBO Project Code",
-        size: 150,
-      },
+      // {
+      //   accessorKey: "ipCode",
+      //   header: "CBO Project Code",
+      //   size: 150,
+      // },
       {
         accessorKey: "ipName",
         header: "CBO Project Name",
@@ -245,17 +168,26 @@ const UploadStatus = () => {
         accessorKey: "lastSyncDate",
         header: "Date Of Sync",
         size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
       },
       {
         accessorKey: "syncStatus",
         header: "Sync Status",
         size: 120,
       },
-      // {
-      //   accessorKey: "syncedBy",
-      //   header: "Synced By",
-      //   size: 120,
-      // }
+      {
+        accessorKey: "success",
+        header: "File Status",
+        size: 120,
+        Cell: ({ cell }) => (
+            <div style={{ display: "flex", flexDirection: "row", justifyContent: "flex-start", alignItems:"center" }}>
+                <Badge bg="success">{cell.row.original?.success || 0}</Badge>
+                <Badge style={{ marginLeft: "5px" }} bg="danger">{cell.row.original?.error || 0}</Badge>
+            </div>
+        ),
+      },
       
     ],
     []
@@ -276,6 +208,9 @@ const UploadStatus = () => {
         accessorKey: "timeCreated",
         header: "Date of Sync",
         size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
       },
       {
         accessorKey: "status",
@@ -329,8 +264,20 @@ const UploadStatus = () => {
     }
   ]
 
+  // Debounced version of setDateRange with a delay. this prevents the API from DoS attacks 
+  const debouncedSetDateRange = debounce((range) => {
+    setDateRange(range);
+  }, 700);
+
+  // Original function
+  const fetchDashboardDataForSelectedWeek = (range) => {
+      debouncedSetDateRange(range);
+  };
+
+
   return (
     <div>
+      {/* <DashboardDataFilter callBackFunction={fetchDashboardDataForSelectedWeek} disabled={currentPage !== 'ip'} /> */}
       {currentPage === 'ip' && <Box sx={{ paddingY: "20px" }}>
         <MatTablePage
           columns={ipColumns}

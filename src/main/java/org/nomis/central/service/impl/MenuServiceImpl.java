@@ -28,11 +28,9 @@ import static org.nomis.central.service.impl.ImplementerServiceImpl.UN_ARCHIVED;
 @RequiredArgsConstructor
 @Transactional
 public class MenuServiceImpl implements MenuService {
-
     private final MenuRepository menuRepository;
     private final UserServiceImpl userService;
     private final RoleMenuRepository roleMenuRepository;
-
     private final static String ALL_PERMISSION = "all_permission";
 
 
@@ -83,6 +81,12 @@ public class MenuServiceImpl implements MenuService {
                 .build();
     }
 
+    private Menu getMenuById(Long id){
+        return menuRepository
+                .findById(id)
+                .orElseThrow(()-> new EntityNotFoundException( "id"+ id));
+    }
+
 
     @Override
     public List<MenuRequest> getAllMenus(Boolean withChild) {
@@ -91,7 +95,6 @@ public class MenuServiceImpl implements MenuService {
                         .filter(permission -> permission.getArchived() == 0)
                         .map(Permission::getName)
                         .collect(Collectors.toSet());
-//                .orElse(Collections.emptySet());
 
         if (withChild) {
             return menuRepository.findAllByArchivedOrderByPositionAsc(UN_ARCHIVED).stream()
@@ -103,7 +106,7 @@ public class MenuServiceImpl implements MenuService {
                         return menuDTO;
                     })
                     .sorted(comparePositionAndId())
-                    .collect(Collectors.toList());
+                    .toList();
         }
 
         Set<Menu> menus = filterMenuByCurrentUser();
@@ -119,14 +122,13 @@ public class MenuServiceImpl implements MenuService {
                 })
                 .filter(menuDTO -> menuDTO.getId() != null)
                 .sorted(comparePositionAndId())
-                .collect(Collectors.toList());
+                .toList();
     }
 
     private Set<Menu> filterMenuByCurrentUser() {
         return userService.getCurrentLoggedInUser().getRoles().stream()
                         .flatMap(role -> role.getMenu().stream())
                         .collect(Collectors.toSet());
-//                .orElse(Collections.emptySet());
     }
 
     private Comparator<MenuRequest> comparePositionAndId() {
@@ -145,7 +147,7 @@ public class MenuServiceImpl implements MenuService {
                     Menu parent = menu.getParent();
                     if(parent != null)menuDTO.setParentName(parent.getName());
                     return menuDTO;
-                }).collect(Collectors.toList());
+                }).toList();
     }
 
 

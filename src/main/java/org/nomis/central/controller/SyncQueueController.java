@@ -55,6 +55,7 @@ public class SyncQueueController {
         return ResponseEntity.ok(syncQueueService.getAllTrackerForCboProjectBySyncQueueUuid(queueUuid));
     }
 
+    // TODO Move these back to the top of sync controller, after upload
 
     @GetMapping(value = BASE_URL_V1 + "/count/ip")
     public ResponseEntity<List<SyncPerIp>> getSyncQueueCount(){
@@ -68,11 +69,11 @@ public class SyncQueueController {
     }
 
 
-    @GetMapping(value = BASE_URL_V1 + "/count/facility/date-range")
-    public ResponseEntity<List<SyncPerFacility>> getSyncQueueCountForFacility(@RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
-                                                                              @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
-        return ResponseEntity.ok(syncQueueService.getSyncQueuePerFacility(start, end));
-    }
+//    @GetMapping(value = BASE_URL_V1 + "/count/facility/date-range")
+//    public ResponseEntity<List<SyncPerFacility>> getSyncQueueCountForFacility(@RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+//                                                                              @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+//        return ResponseEntity.ok(syncQueueService.getSyncQueuePerFacility(start, end));
+//    }
 
 
 

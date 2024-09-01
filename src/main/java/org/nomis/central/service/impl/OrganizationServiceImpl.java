@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -35,62 +34,12 @@ public class OrganizationServiceImpl implements OrganizationService {
 
     @Override
     public ApiResponse createOrganization(OrganizationRequest request) {
-//        Optional<Organization> savedOrganization = organisationUnitRepository.findByName(request.getName());
-//        log.info("Organization found: {}", savedOrganization);
-//
-//        // Check if the organization already exists
-//        if (savedOrganization.isPresent()) {
-//            throw new EntityAlreadyExistException("Organization already exists");
-//        }
-//
-//        String subOrganizationUuid = UUIDGenerator.generateRandomUUID();
-//
-//
-//        // Create a new organization
-//        Organization organization = new Organization();
-//        organization.setName(request.getName());
-//        organization.setOrganizationUuid(subOrganizationUuid);
-//        organization.setDescription(request.getDescription());
-//        organization.setType(request.getType());
-//
-//
-//
-//        List<SubOrganization>subOrganizations = new ArrayList<>();
-//
-//        // For each sub-organization in the request, create a new sub-organization and save it in the database
-//        for (SubOrganization subOrganizationName : request.getSubOrganizations()) {
-//
-//            SubOrganization subOrganization = new SubOrganization();
-//
-//            subOrganization.setSubOrganizationUuid(subOrganizationUuid);
-//            subOrganization.setName(subOrganizationName.getName());
-//            subOrganization.setDescription(subOrganizationName.getDescription());
-//            subOrganization.setType(subOrganizationName.getType());
-//
-//
-//            subOrganizations.add(subOrganization);
-//
-//        }
-//
-//        organization.setSubOrganizations(subOrganizations);
-//
-//
-//           organisationUnitRepository.save(organization);
-//           subOrganizationRepository.saveAll(subOrganizations);
-//
-//        OrganizationResponse organizationResponse = mapOrganizationToResponse(organization);
-//
-//        return ApiResponse.builder()
-//                     .statusCode(String.valueOf(HttpStatus.CREATED.value()))
-//                     .message("Organization Created Successfully")
-//                     .data(organizationResponse)
-//                     .build();
         return null;
     }
 
     public ApiResponse getAllOrganizations(){
         List<OrganizationResponse> list = organisationUnitRepository.findAll().stream().map(ApiMapper::mapOrganizationToResponse)
-                .collect(Collectors.toList());
+                .toList();
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Fetched Successfully")
@@ -108,9 +57,6 @@ public class OrganizationServiceImpl implements OrganizationService {
         organisationUnitHierarchies.forEach(organisationUnitHierarchy -> {
             OrganisationUnit organisationUnit = organisationUnitHierarchy.getOrganisationUnitByOrganisationUnitId();
             Long orgUnitId = organisationUnit.getParentOrganisationUnitId();
-//            if (organisationUnit.getOrganisationUnitLevelId() == WARD_LEVEL) {
-//                organisationUnit.setHouseholdMaxCount(householdService.getMaxHouseholdIdByWardId(organisationUnit.getId()));
-//            }
             organisationUnitDTOS.add(OrganizationResponse.fromEntity(findOrganisationUnits(organisationUnit, orgUnitId)));
         });
 
@@ -131,7 +77,4 @@ public class OrganizationServiceImpl implements OrganizationService {
         }
         return organisationUnit;
     }
-
-
-
 }

@@ -47,7 +47,6 @@ public class OrganizationController {
     //  @PreAuthorize("hasAnyAuthority('organisation_unit_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<OrganizationResponse>> getOrganisationUnitSubsetByParentOrganisationUnitIdAndOrganisationUnitLevelId(@PathVariable Long parentOrgUnitId, @PathVariable Long orgUnitLevelId, @PageableDefault(300) Pageable pageable) {
         Page<OrganisationUnitHierarchy> page = organizationService.getOrganisationUnitHierarchies(parentOrgUnitId, orgUnitLevelId, pageable);
-//        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         HttpHeaders headers = new HttpHeaders();
 
         List<OrganizationResponse> organisationResponseList = organizationService

@@ -176,20 +176,20 @@ public class SyncQueueServiceImpl implements SyncQueueService {
 
 
 
-    @Override
-    public List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end) {
-        LocalDateTime startTime = start.atStartOfDay();
-        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
-        log.info("Start Time: {}, End time: {}", startTime, endTime);
-
-
-        User user = userServiceImpl.getCurrentLoggedInUser();
-        List<String> cboProjectUids = cboProjectRepository.findByUserIdAndArchivedStatus(user.getId(), UN_ARCHIVED)
-                .stream().map(CboProject::getUid)
-                .collect(Collectors.toList());
-
-        return syncQueueRepository.getSyncQueuePerFacilityAndDateRange(cboProjectUids, startTime, endTime);
-    }
+//    @Override
+//    public List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end) {
+//        LocalDateTime startTime = start.atStartOfDay();
+//        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+//        log.info("Start Time: {}, End time: {}", startTime, endTime);
+//
+//
+//        User user = userServiceImpl.getCurrentLoggedInUser();
+//        List<String> cboProjectUids = cboProjectRepository.findByUserIdAndArchivedStatus(user.getId(), UN_ARCHIVED)
+//                .stream().map(CboProject::getUid)
+//                .collect(Collectors.toList());
+//
+//        return syncQueueRepository.getSyncQueuePerFacilityAndDateRange(cboProjectUids, startTime, endTime);
+//    }
 
 
 }

@@ -61,7 +61,7 @@ const SyncConfig = (props) => {
         // const file = new Blob([response], {type: 'text/json'});
         const file = new Blob([JSON.stringify(response, null, 2)], {type: 'text/json'})
         element.href = URL.createObjectURL(file);
-        element.download = `nomis_sync_config_version${row ? row.id : latestConfig.version}.json`;
+        element.download = `nomis_sync_config_version_${row ? row.id : latestConfig.version}.json`;
         document.body.appendChild(element); // Required for this to work in FireFox
         element.click();
       })

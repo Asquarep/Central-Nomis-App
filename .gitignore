@@ -36,3 +36,7 @@ build/
 /node_modules/
 /out/
 /src/main/resources/static/
+
+.env.development.local
+.env.production.local
+/nomis-config.yml

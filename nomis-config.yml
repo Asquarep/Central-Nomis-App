@@ -2,8 +2,8 @@ spring:
     datasource:
         driver-class-name: org.postgresql.Driver
         username: postgres
-        password: admin
-        url: jdbc:postgresql://localhost:5432/new-nomis-database
+        password: emeka
+        url: jdbc:postgresql://localhost:5432/nomis-test300824
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
@@ -37,18 +37,6 @@ spring:
                     connection timeout: 5000
                     timeout: 5000
                     write timeout: 5000
-
-#    mail:
-#     host: smtp.gmail.com
-#     port: 465
-#     username: testnomiscentral@gmail.com
-#     password: tjebqxqmyffxxlfg
-#     properties:
-#        mail:
-#         smtp:
-#          auth: true
-#            ssl:
-#             enable: true
     liquibase:
         enabled: true
         drop-first: false

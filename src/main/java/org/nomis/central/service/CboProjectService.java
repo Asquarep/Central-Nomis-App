@@ -1,15 +1,11 @@
 package org.nomis.central.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.nomis.central.domain.dto.CboProjectDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CboProject;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 import java.util.Optional;
@@ -27,13 +23,7 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
     void exportCboProjectsToJson(OutputStream outputStream);
     CboProject getCboProjectByUid(String uid);
 
+    CboProject getCboById(Long id);
 
-//    Optional<CboProject> findByCboIdAndDonorIdAndImplementerIdAndArchived(Long cboId, Long donorId, Long implementer, int archived);
-//
-//    void exportCboProject() throws IOException;
-//    void importCboProjectFromJson(String jsonPath);
-//    String exportCboProjectAsJson() throws JsonProcessingException;
-//    void exportCboProjectAsJson(String exportDirectory) throws JsonProcessingException;
-
-
+    PageDTO getPageQuery(Pageable pageable);
 }
