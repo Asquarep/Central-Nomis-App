@@ -11,11 +11,11 @@ import static org.springframework.http.HttpStatus.*;
 public enum ErrorCodes {
 
     NO_Code(0,NOT_IMPLEMENTED,"No code"),
-    INCORRECT_PASSWORD(300,BAD_REQUEST,"Password is incorrect"),
-    UNMATCHED_PASSWORD(301,BAD_REQUEST,"new password does not match"),
-    ACCOUNT_LOCKED(302,FORBIDDEN,"User account is locked"),
-    ACCOUNT_DISABLED(301,FORBIDDEN,"user account is disable"),
-    BAD_CREDENTIALS(301,FORBIDDEN,"login/password is incorrect"),
+//    INCORRECT_PASSWORD(300,BAD_REQUEST,"Password is incorrect"),
+//    UNMATCHED_PASSWORD(301,BAD_REQUEST,"new password does not match"),
+    ACCOUNT_LOCKED(401,UNAUTHORIZED,"User account is locked"),
+    ACCOUNT_DISABLED(401,UNAUTHORIZED,"user account is disabled"),
+    BAD_CREDENTIALS(401,UNAUTHORIZED,"login/password is incorrect"),
     ;
 
 

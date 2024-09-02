@@ -10,6 +10,7 @@ import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -40,6 +41,7 @@ public class UserController {
 
 
     @GetMapping(BASE_VERSION)
+    @PreAuthorize("hasAnyAuthority('admin_read', 'admin_write', 'all_permission')")
     public ResponseEntity<ApiResponse> getAllUsers(){
         return ResponseEntity.ok(userService.getAllUsers());
     }
