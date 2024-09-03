@@ -205,14 +205,6 @@ const UploadData = (props) => {
           if (zipEntry.name.startsWith('meta_data')) {
             zip.file(zipEntry.name).async('string').then(function (content) {
               const metaDataAsJson = JSON.parse(content);
-              // console.log(metaDataAsJson);
-              // if (metaDataAsJson.datimId === null || metaDataAsJson.datimId !== selectedFacilityDatimId) {
-              //   setDatimIdError(`Datim Id error: Datim id in file ${metaDataAsJson.datimId} does not match the selected facility's datim id: ${selectedFacilityDatimId}.`);
-              // } else {
-              //   setDatimIdError("");
-              //   // setDataJsonFile(metaDataAsJson);
-              //   datimIdMatches.current = true;
-              // }
               dataJsonFile2.current = metaDataAsJson;
               // apiHelper.postResource(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
               axios.post(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
