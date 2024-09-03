@@ -3,8 +3,10 @@ package org.nomis.central.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.nomis.central.domain.dto.DonorDTO;
 import org.nomis.central.domain.entity.Donor;
 import org.nomis.central.exception.EntityAlreadyExistException;
+import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.DonorRepository;
 import org.nomis.central.service.DonorService;
 import org.springframework.data.domain.Page;
@@ -85,13 +87,20 @@ public class DonorServiceImpl implements DonorService {
 
     @Override
     public Donor update(Donor entity, Long id) {
+
         Optional<Donor> optional = findById(id);
+
         if (optional.isPresent()) {
+            log.info("saved: {}", entity.toString());
             entity.setArchived(UN_ARCHIVED);
-            entity.setId(optional.get().getId());
-            return repository.save(entity);
+            Donor donorFound = optional.get();
+            entity.setId(donorFound.getId());
+            entity.setUid(donorFound.getUid());
+            Donor saved = repository.save(entity);
+            log.info("saved: {}", saved.toString());
+            return saved;
         }
-        return null;
+        throw new EntityNotFoundException("Donor not found by id "+id);
     }
 
     @Override

@@ -74,5 +74,4 @@ public class DonorController {
         return ResponseEntity.ok(DonorDTO.fromEntity(donorService.update(donor, id)));
     }
 
-
 }

@@ -70,7 +70,7 @@ public class MenuServiceImpl implements MenuService {
         }
 
         Menu menu = toMenu(request);
-        menu.setId(id); menu.setId(id);
+        menu.setId(id);
 
         menuRepository.save(menu);
 
@@ -162,7 +162,11 @@ public class MenuServiceImpl implements MenuService {
         //delete roleMenu
         roleMenuRepository.deleteByMenuId(menu.getId());
         menuRepository.delete(menu);
-        return ApiResponse.builder().message("Menu Deleted Succeccfully").build();
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.CREATED.value()))
+                .message("Menu Deleted Succeccfully")
+                .build();
     }
 
 

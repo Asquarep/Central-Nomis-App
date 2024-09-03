@@ -1,6 +1,7 @@
 package org.nomis.central.domain.mapper;
 
 import lombok.*;
+import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.ApplicationUserCboProject;
 import org.nomis.central.domain.entity.OrganisationUnit;
@@ -16,12 +17,14 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.nomis.central.utils.Constants.UN_ARCHIVED;
 
 
 @RequiredArgsConstructor
+@Slf4j
 @Component
 public class ApiMapper {
     private final OrganisationUnitRepository organisationUnitRepository;
@@ -78,7 +81,6 @@ public class ApiMapper {
         SimplifiedOrganizationResponse response = new SimplifiedOrganizationResponse();
         response.setName(organization.getName());
         response.setDescription(organization.getDescription());
-        //response.setType(organization.getType());
         response.setOrganizationUuid(organization.getOrganizationUuid());
         return response;
     }
@@ -88,14 +90,10 @@ public class ApiMapper {
 
         UserResponse response = new UserResponse();
         response.setUsername(user.getUserName());
-//        OrganisationUnit organisationUnit = organisationUnitRepository.findById(user.getCurrentOrganisationUnitId())
-//                .orElseThrow(() -> new EntityNotFoundException("Organisation Unit not found"));
 
-//        response.setCurrentOrganisationUnitName(organisationUnit.getName());
         BeanUtils.copyProperties(user, response);
 
-        
-
+        response.setUserUuid(user.getUserUuid());
 
         // Map roles using inline lambda expression
         List<String> roleResponses = user.getRoles().stream()
@@ -110,12 +108,6 @@ public class ApiMapper {
                 .map(ApiMapper::mapSimplePermissionToResponse)
                 .collect(Collectors.toList());
         response.setPermissions(permissionResponses);
-        // Map organisation ids
-//        List<Long> organisationResponses = applicationUserOrganisationUnitRepository
-//                .findByUserId(user.getId()).stream()
-//                        .map(each-> each.getOrganisationUnitId())
-//                                .collect(Collectors.toList());
-//        response.setOrganisationIds(organisationResponses);
 
         // Map cboProjects ids
         List<Long> cboProjectIds = user.getApplicationUserCboProjectsById()

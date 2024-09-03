@@ -23,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -87,9 +88,13 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
-        Role role = roleRepository.findByName(roleRequest.getName())
-                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
+    public ApiResponse updateRole(String code, RoleRequest roleRequest) {
+
+        Role role = roleRepository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Role with name " + code + " not found"));
+
+//        Role role = roleRepository.findByName(roleRequest.getName())
+//                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
 
         log.info("Role Found: {}", role);
 
@@ -98,6 +103,7 @@ public class RoleServiceImpl implements RoleService {
         validatePermissions(roleRequest);
 
         Set<Menu> menus = assignMenuRole(roleRequest.getMenuIds());
+
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);

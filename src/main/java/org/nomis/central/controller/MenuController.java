@@ -46,8 +46,8 @@ public class MenuController {
     }
 
     @DeleteMapping(BASE_VERSION +"/{id}")
-    public void delete(@PathVariable("id") Long id) {
-        this.menuService.delete(id);
+    public ResponseEntity<ApiResponse>delete(@PathVariable("id") Long id) {
+       return ResponseEntity.ok(menuService.delete(id));
     }
 
 }

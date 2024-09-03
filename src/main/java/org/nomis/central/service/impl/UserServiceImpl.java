@@ -87,7 +87,6 @@ public class UserServiceImpl implements UserService {
         User savedUser = userRepository.save(user);
 
 
-
         //AssignUserToOrganisation(request, savedUser);
         AssignUserToCBOProjects(request,savedUser);
 

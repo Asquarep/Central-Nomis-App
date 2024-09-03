@@ -8,7 +8,6 @@ import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.security.Principal;
-import java.util.Arrays;
 import java.util.Collection;
 
 import static org.nomis.central.utils.Constants.ARCHIVED;
