@@ -31,6 +31,7 @@ public class ConfigFileServiceImpl implements ConfigFileService {
      * @return ConfigFileResponse - response
      */
     public ConfigFileResponse uploadJsonConfiguration(SendConfigFileDTO sendConfigFileDTO) {
+
         List<ConfigFile> existingConfig = configFileRepository.findAllByVersion(sendConfigFileDTO.getVersion());
         if (!existingConfig.isEmpty()) {
             throw new EntityAlreadyExistException("Version " + sendConfigFileDTO.getVersion() + " already exists.");

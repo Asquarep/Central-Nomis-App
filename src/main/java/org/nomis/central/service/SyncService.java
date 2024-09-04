@@ -27,5 +27,8 @@ public interface SyncService {
 
     List<SyncCatalogue> getSyncCatalogueByIpInDateRange(Long implementerId, LocalDate start, LocalDate end);
 
+    ResponseEntity<String> sendingToFileServer(byte[] data, String fileName, String datimId, FileDetail fileDetail) throws IOException;
+
+
 
 }

@@ -20,6 +20,8 @@ public interface SyncQueueRepository extends JpaRepository<SyncQueue,Long> {
     List<SyncQueue> findAllByCboProjectIdAndDateCreatedBetween(String cboProjectId, LocalDateTime start, LocalDateTime end);
 
 
+//    @Query(value = "SELECT cbo_project_id  FROM central_partner_mapping where cbo_project_id = ?1", nativeQuery = true)
+//    Long getFacilityId(String cbo_project_id);
 
 
     @Query(value = "SELECT sq.* from sync_queue sq " +
@@ -65,8 +67,7 @@ public interface SyncQueueRepository extends JpaRepository<SyncQueue,Long> {
             "GROUP BY cbo_project_Id)s on s.id=sq.id and s.cbo_project_Id=sq.cbo_project_Id ", nativeQuery = true)
     List<SyncQueue> getLatestSyncRecordByCboProjectsIdsWithDates(List<Long> cboProjectId, LocalDateTime start, LocalDateTime end);
 
-
-
+//    Long findCboProjectId(String cboProjectId);
 
 
 //    @Query(value = "SELECT * from sync_queue sq " +
