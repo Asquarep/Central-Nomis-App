@@ -39,6 +39,11 @@ public class CaseManagerServiceImpl implements CaseManagerService {
     public static final int UN_ARCHIVED = 0;
     public static final int ARCHIVED = 1;
 
+    /**
+     *
+     * @param entity
+     * @return
+     */
     @Override
     public CaseManager save(CaseManager entity) {
         boolean nameExist = repository.managerExists(entity.getFirstName(), entity.getLastName(), entity.getPhoneNumber(), entity.getCboProjectId());
@@ -57,6 +62,11 @@ public class CaseManagerServiceImpl implements CaseManagerService {
         return repository.save(entity);
     }
 
+    /**
+     *
+     * @param entities
+     * @return
+     */
     @Override
     public List<CaseManager> save(List<CaseManager> entities) {
         Set<CaseManager> caseManagers = new HashSet<>();
@@ -77,6 +87,10 @@ public class CaseManagerServiceImpl implements CaseManagerService {
         return repository.saveAll(caseManagers);
     }
 
+    /**
+     *
+     * @param id
+     */
     @Override
     public void deleteById(Long id) {
         Optional<CaseManager> caseManager = repository.findById(id);
@@ -114,6 +128,12 @@ public class CaseManagerServiceImpl implements CaseManagerService {
         return repository.findAllByArchivedAndSearchParameterOrderByIdDesc(search, UN_ARCHIVED, pageable);
     }
 
+    /**
+     *
+     * @param entity
+     * @param id
+     * @return
+     */
     @Override
     public CaseManager update(CaseManager entity, Long id) {
         Optional<CaseManager> caseManager = repository.findById(id);
@@ -128,6 +148,10 @@ public class CaseManagerServiceImpl implements CaseManagerService {
         return entity;
     }
 
+    /**
+     * 
+     * @return
+     */
     private Long getCurrentCboProjectId() {
         Optional<User> user = Optional.ofNullable(userService.getCurrentLoggedInUser());
         if (!user.isPresent()) {
