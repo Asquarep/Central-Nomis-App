@@ -29,7 +29,7 @@ async function getResource (url) {
         }).catch((error) => {
         });
     } catch (error) {
-        console.log(error);
+        console.log(error.message);
     }
 }
 
@@ -54,7 +54,7 @@ async function postResource(url, body, extraOptions = {}) {
     });
     return response.data;
   } catch (error) {
-    throw new Error(`Failed to post resource to ${url}: ${error.message}`);
+    throw new Error(`Failed to post resource to ${url}`);
   }
 }
 
