@@ -107,9 +107,11 @@ public class OrganizationServiceImpl implements OrganizationService {
 
 
     private OrganizationResponse mapOrganizationResponse(OrganisationUnit organisationUnit) {
-        OrganizationResponse OrganizationResponse = new OrganizationResponse();
-        BeanUtils.copyProperties(organisationUnit, OrganizationResponse);
-        return OrganizationResponse;
+        OrganizationResponse organizationResponse = new OrganizationResponse();
+        organizationResponse.setOrganizationUuid(organisationUnit.getOrganizationUuid());
+        organizationResponse.setName(organisationUnit.getName());
+        BeanUtils.copyProperties(organisationUnit, organizationResponse);
+        return organizationResponse;
     }
 
 }

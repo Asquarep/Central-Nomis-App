@@ -6,18 +6,23 @@ import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.ConfigFile;
 import org.nomis.central.domain.entity.ConfigFileAppKey;
 import org.nomis.central.domain.entity.ConfigFileRequiredField;
+import org.nomis.central.domain.entity.Donor;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.ConfigFileAppKeyRepository;
 import org.nomis.central.repository.ConfigFileRepository;
 import org.nomis.central.service.ConfigFileService;
+import org.nomis.central.utils.PaginationUtil;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -147,5 +152,32 @@ public class ConfigFileServiceImpl implements ConfigFileService {
     public String getAppKey(String configId){
         ConfigFile configFile = getConfig(configId);
         return configFile.getConfigFileAppKey().getAppKey();
+    }
+
+    @Override
+    public PageDTO getPageQueryConfigFile(Pageable pageable) {
+        Page<ConfigFile> configFilePage = findAllConfigFiles(pageable);
+        return PaginationUtil.generatePagination(configFilePage, getConfigFilesFromPage(configFilePage));
+    }
+
+    private Page<ConfigFile> findAllConfigFiles(Pageable pageable) {
+        Page<ConfigFile> configFilePage = configFileRepository.findAll(pageable);
+        if (configFilePage.isEmpty()) {
+            throw new EntityNotFoundException("No config File found");
+        }
+        return configFilePage;
+
+    }
+
+    public List<ConfigFileResponseDTO> getConfigFilesFromPage(Page<ConfigFile> page) {
+        return page.getContent().stream()
+                .map(this::mapToImplementerDto)
+                .collect(Collectors.toList());
+    }
+
+    private ConfigFileResponseDTO mapToImplementerDto(ConfigFile configFile) {
+        ConfigFileResponseDTO configFileResponseDto = new ConfigFileResponseDTO();
+        BeanUtils.copyProperties(configFile, configFileResponseDto);
+        return configFileResponseDto;
     }
 }

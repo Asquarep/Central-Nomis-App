@@ -3,6 +3,7 @@ package org.nomis.central.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.DonorDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.Donor;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.DonorService;
@@ -59,19 +60,25 @@ public class DonorController {
         );
     }
 
-    @GetMapping("/page-query")
-    public ResponseEntity<Page<DonorDTO>> pageQuery(Pageable pageable) {
-        Page<Donor> donorPage = donorService.findAll(pageable);
-        List<DonorDTO> dtoList = donorPage
-                .stream()
-                .map(DonorDTO::fromEntity).toList();
-        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, donorPage.getTotalElements()));
-    }
+//    @GetMapping("/page-query")
+//    public ResponseEntity<Page<DonorDTO>> pageQuery(Pageable pageable) {
+//        Page<Donor> donorPage = donorService.findAll(pageable);
+//        List<DonorDTO> dtoList = donorPage
+//                .stream()
+//                .map(DonorDTO::fromEntity).toList();
+//        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, donorPage.getTotalElements()));
+//    }
 
     @PutMapping("/{id}")
     public ResponseEntity<DonorDTO> update(@RequestBody DonorDTO donorDTO, @PathVariable("id") Long id) {
         Donor donor = Donor.fromDto(donorDTO);
         return ResponseEntity.ok(DonorDTO.fromEntity(donorService.update(donor, id)));
+    }
+
+
+    @GetMapping( "/page-query")
+    public ResponseEntity<PageDTO> pageQueryDonor(Pageable pageable) {
+        return ResponseEntity.ok(donorService.getPageQueryDonor(pageable));
     }
 
 }

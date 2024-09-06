@@ -4,11 +4,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nomis.central.domain.dto.DonorDTO;
+import org.nomis.central.domain.dto.ImplementerDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.Donor;
+import org.nomis.central.domain.entity.Implementer;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.DonorRepository;
 import org.nomis.central.service.DonorService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -116,5 +122,37 @@ public class DonorServiceImpl implements DonorService {
     public Optional<Donor> findByNameAndArchived(String name){
         return repository.findByNameAndArchived(name, UN_ARCHIVED);
     }
+
+
+    @Override
+    public PageDTO getPageQueryDonor(Pageable pageable) {
+        Page<Donor> donorPage = findAllPermissions(pageable);
+        return PaginationUtil.generatePagination(donorPage, getPermissionsFromPage(donorPage));
+    }
+
+
+
+    private Page<Donor> findAllPermissions(Pageable pageable) {
+        Page<Donor> donorPage = repository.findAll(pageable);
+        if (donorPage.isEmpty()) {
+            throw new EntityNotFoundException("No donor found");
+        }
+        return donorPage;
+
+    }
+
+    public List<DonorDTO> getPermissionsFromPage(Page<Donor> page) {
+        return page.getContent().stream()
+                .map(this::mapToImplementerDto)
+                .collect(Collectors.toList());
+    }
+
+    private DonorDTO mapToImplementerDto(Donor donor) {
+        DonorDTO donorDto = new DonorDTO();
+        BeanUtils.copyProperties(donor, donorDto);
+        return donorDto;
+    }
+
+
 
 }

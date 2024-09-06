@@ -4,9 +4,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.CboProjectLocationDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CboProjectLocation;
 import org.nomis.central.domain.entity.OrganisationUnit;
 import org.nomis.central.service.CboProjectLocationService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 //import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -48,6 +50,12 @@ public class CboProjectLocationController {
 //    @PreAuthorize("hasAnyAuthority('cbo_project_write', 'admin_write', 'all_permission')")
     public ResponseEntity<List<CboProjectLocation>> update(@Valid @RequestBody List<CboProjectLocationDTO> cboProjectLocationDTOS) {
         return ResponseEntity.ok(cboProjectLocationService.updateCboProjectLocation(cboProjectLocationDTOS));
+    }
+
+
+    @GetMapping( "/page-query")
+    public ResponseEntity<PageDTO> pageQueryCboProjectLocation(Pageable pageable) {
+        return ResponseEntity.ok(cboProjectLocationService.pageQueryCboProjectLocation(pageable));
     }
 
 }

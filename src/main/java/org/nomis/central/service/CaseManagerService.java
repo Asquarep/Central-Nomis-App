@@ -1,5 +1,6 @@
 package org.nomis.central.service;
 
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CaseManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,13 +15,11 @@ public interface CaseManagerService extends GenericService<CaseManager, Long> {
 
     Page<CaseManager> findByCaseManagerIdNot(Long caseManagerId, Pageable pageable);
 
-//    void exportCaseManagerToJson() throws IOException;
-//
-//    void importCaseManagerFromJson(String jsonFilePath) throws IOException;
-
     Page<CaseManager> findAll(String search, Pageable pageable);
 
     Page<CaseManager> findByDesignation(String designation, Pageable pageable);
 
     Page<CaseManager> findByAnyOfTheDesignations(Pageable pageable);
+
+    PageDTO pageQueryCaseManager(Pageable pageable);
 }

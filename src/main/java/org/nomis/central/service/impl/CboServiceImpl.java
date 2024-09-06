@@ -2,11 +2,17 @@ package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.CboDTO;
+import org.nomis.central.domain.dto.CboProjectLocationDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.Cbo;
+import org.nomis.central.domain.entity.CboProjectLocation;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CboRepository;
 import org.nomis.central.service.CboService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -18,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -40,6 +47,7 @@ public class CboServiceImpl implements CboService {
 
         return new PageImpl<>(entityPage.getContent(), pageable, entityPage.getTotalElements());
     }
+
 
     @Override
     public Cbo save(Cbo entity) {
@@ -104,4 +112,26 @@ public class CboServiceImpl implements CboService {
     public Optional<Cbo> findByNameAndArchived(String name){
         return repository.findByNameAndArchived(name, UN_ARCHIVED);
     }
+
+    @Override
+    public PageDTO pageQueryCbo(Pageable pageable) {
+        Page<Cbo> cboProjectLocations = findAllCbos(pageable);
+        return PaginationUtil.generatePagination(cboProjectLocations, getConfigFilesFromPage(cboProjectLocations));
+    }
+
+    private Page<Cbo> findAllCbos(Pageable pageable) {
+        Page<Cbo> cbos = repository.findAll(pageable);
+        if (cbos.isEmpty()) {
+            throw new EntityNotFoundException("No Cbos found");
+        }
+        return cbos;
+    }
+
+    public List<CboDTO> getConfigFilesFromPage(Page<Cbo> page) {
+        return page.getContent().stream()
+                .map(CboDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+
 }

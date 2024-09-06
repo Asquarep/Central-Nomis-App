@@ -53,8 +53,8 @@ public class MenuController {
     }
 
 
-    @GetMapping("/page-query")
-    public ResponseEntity<PageDTO> pageQuerySchool(Pageable pageable) {
+    @GetMapping(BASE_VERSION +"/page-query")
+    public ResponseEntity<PageDTO> pageQueryMenu(Pageable pageable) {
         return ResponseEntity.ok(menuService.getPageQueryMenu(pageable));
     }
 

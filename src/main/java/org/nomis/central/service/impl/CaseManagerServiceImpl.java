@@ -3,12 +3,18 @@ package org.nomis.central.service.impl;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.CaseManagerDTO;
+import org.nomis.central.domain.dto.CboDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CaseManager;
+import org.nomis.central.domain.entity.Cbo;
 import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CaseManagerRepository;
 import org.nomis.central.service.CaseManagerService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.beans.BeanUtils;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,6 +31,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -137,6 +144,7 @@ public class CaseManagerServiceImpl implements CaseManagerService {
     @Override
     public CaseManager update(CaseManager entity, Long id) {
         Optional<CaseManager> caseManager = repository.findById(id);
+
         if (caseManager.isPresent()) {
             Long projectId = getCurrentCboProjectId();
             entity.setId(caseManager.get().getId());
@@ -183,6 +191,10 @@ public class CaseManagerServiceImpl implements CaseManagerService {
 
         return repository.findByAnyOfTheDesignations(UN_ARCHIVED, pageable);
     }
+
+
+
+
     static class EntityResultMapper implements ResultSetExtractor<List<CaseManager>> {
 
         @Override
@@ -209,5 +221,37 @@ public class CaseManagerServiceImpl implements CaseManagerService {
             return managerList;
         }
     }
+
+
+    @Override
+    public PageDTO pageQueryCaseManager(Pageable pageable) {
+        Page<CaseManager> caseManagers = findAllCaseManagers(pageable);
+        return PaginationUtil.generatePagination(caseManagers, getConfigFilesFromPage(caseManagers));
+    }
+
+
+    private Page<CaseManager> findAllCaseManagers(Pageable pageable) {
+        Page<CaseManager> caseManagers= repository.findAll(pageable);
+        if (caseManagers.isEmpty()) {
+            throw new EntityNotFoundException("No Case manager found");
+        }
+        return caseManagers;
+    }
+
+    public List<CaseManagerDTO> getConfigFilesFromPage(Page<CaseManager> page) {
+        return page.getContent().stream()
+                .map(CaseManagerDTO::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    private CaseManagerDTO mapCaseManagerDTO(CaseManager caseManager) {
+        CaseManagerDTO caseManagerDTO = new CaseManagerDTO();
+        BeanUtils.copyProperties(caseManager, caseManagerDTO);
+        return caseManagerDTO;
+    }
+
+
+
+
 
 }

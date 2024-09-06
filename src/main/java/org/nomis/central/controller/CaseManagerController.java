@@ -2,6 +2,7 @@ package org.nomis.central.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.CaseManagerDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CaseManager;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CaseManagerRepository;
@@ -119,6 +120,12 @@ public class CaseManagerController {
         CaseManager caseManager = CaseManager.fromDto(caseManagerDTO);
 
         return ResponseEntity.ok(CaseManagerDTO.fromEntity(service.update(caseManager, id)));
+    }
+
+
+    @GetMapping( "/page-query/case-manager")
+    public ResponseEntity<PageDTO> pageQueryCaseManager(Pageable pageable) {
+        return ResponseEntity.ok(service.pageQueryCaseManager(pageable));
     }
 
 

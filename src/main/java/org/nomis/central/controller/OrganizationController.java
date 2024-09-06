@@ -57,7 +57,7 @@ public class OrganizationController {
         return new ResponseEntity<>(organisationResponseList, headers, HttpStatus.OK);
     }
 
-    @GetMapping("/page-query")
+    @GetMapping(BASE_VERSION +"/page-query")
     public ResponseEntity<PageDTO> pageQueryOrganisation(Pageable pageable) {
         return ResponseEntity.ok(organizationService.getPageQueryOrganization(pageable));
     }
