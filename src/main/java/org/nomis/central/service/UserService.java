@@ -5,6 +5,7 @@ import org.nomis.central.controller.vm.LoginVM;
 import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.User;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -46,4 +47,6 @@ public interface UserService {
     AuthenticationResponse verifyMfaToken(String mfaToken);
 
     Optional<User> getUserWithRoles();
+
+    PageDTO getPageQueryUsers(Pageable pageable);
 }

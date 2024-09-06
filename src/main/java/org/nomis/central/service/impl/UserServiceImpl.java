@@ -23,8 +23,11 @@ import org.nomis.central.security.JwtService;
 import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
 
+import org.nomis.central.utils.PaginationUtil;
 import org.nomis.central.utils.TokenGenerator;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,6 +39,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 import static org.nomis.central.utils.Constants.ACTIVATED;
 import static org.nomis.central.utils.Constants.ARCHIVED;
@@ -51,16 +55,14 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    private final OrganisationUnitRepository organisationUnitRepository;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final TokenRepository tokenRepository;
     private final EmailServiceImpl emailService;
     private final TokenGenerator tokenGenerator;
     private final ApiMapper apiMapper;
-    private final ApplicationUserOrganisationUnitRepository applicationUserOrganisationUnitRepository;
-    private final ApplicationUserRoleRepository applicationUserRoleRepository;
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
+
 
 
     @Override
@@ -458,6 +460,8 @@ public class UserServiceImpl implements UserService {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
     }
 
+
+
     @Transactional
     @Override
     public ApiResponse enableMfaForCurrentUser() {
@@ -625,6 +629,32 @@ public class UserServiceImpl implements UserService {
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Password reset successfully")
                 .build();
+    }
+
+
+    @Override
+    public PageDTO getPageQueryUsers(Pageable pageable) {
+        Page<User> userPage = findAllUsers(pageable);
+        return PaginationUtil.generatePagination(userPage, getUsersFromPage(userPage));
+    }
+
+
+    public Page<User> findAllUsers(Pageable pageable) {
+
+        Page<User> usersPage = userRepository.findAll(pageable);
+
+        if (usersPage.isEmpty()) {
+            throw new EntityNotFoundException("No users found");
+        }
+
+        return usersPage;
+    }
+
+
+    public List<UserResponse> getUsersFromPage(Page<User> page) {
+        return page.getContent().stream()
+                .map(apiMapper::mapUserToResponse)
+                .collect(Collectors.toList());
     }
 
 

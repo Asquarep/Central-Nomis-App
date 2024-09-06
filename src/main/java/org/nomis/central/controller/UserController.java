@@ -6,8 +6,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.controller.vm.ManagedUserVM;
 import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.CboProject;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -97,6 +101,11 @@ public class UserController {
     public ResponseEntity<ApiResponse> enableMfa() {
         return ResponseEntity.ok(userService.enableMfaForCurrentUser());
 
+    }
+
+    @GetMapping(BASE_VERSION + "/page-query")
+    public ResponseEntity<PageDTO> pageQueryUsers(Pageable pageable) {
+        return ResponseEntity.ok(userService.getPageQueryUsers(pageable));
     }
 
 

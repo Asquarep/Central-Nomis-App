@@ -2,6 +2,7 @@ package org.nomis.central.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.nomis.central.domain.dto.SyncQueueTrackerDto;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -9,6 +10,7 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "sync_queue_tracker")
@@ -46,4 +48,23 @@ public class SyncQueueTracker extends Audit{
     public void setUuid(){
         if(uuid == null) uuid = UUID.randomUUID();
     }
+
+
+    public static SyncQueueTracker fromDto(SyncQueueTrackerDto dto) {
+        SyncQueueTracker syncQueueTracker = new SyncQueueTracker();
+        syncQueueTracker.setQueueUuid(dto.getQueueUuid());
+        syncQueueTracker.setFileName(dto.getFileName());
+        syncQueueTracker.setRecordSize(dto.getRecordSize());
+        syncQueueTracker.setStatus(dto.getStatus());
+        syncQueueTracker.setTimeCreated(dto.getTimeCreated());
+        syncQueueTracker.setArchived(dto.getArchived());
+        syncQueueTracker.setCboProjectId(dto.getCboProjectId());
+        syncQueueTracker.setCreatedBy(dto.getCreatedBy());
+        syncQueueTracker.setHistoryUuid(dto.getHistoryUuid());
+        syncQueueTracker.setUuid(dto.getUuid());
+        syncQueueTracker.setErrorMessage(dto.getErrorMessage());
+        return syncQueueTracker;
+    }
+
+
 }

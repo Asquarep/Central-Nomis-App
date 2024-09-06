@@ -6,7 +6,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.MenuRequest;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.service.MenuService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -48,6 +50,12 @@ public class MenuController {
     @DeleteMapping(BASE_VERSION +"/{id}")
     public ResponseEntity<ApiResponse>delete(@PathVariable("id") Long id) {
        return ResponseEntity.ok(menuService.delete(id));
+    }
+
+
+    @GetMapping("/page-query")
+    public ResponseEntity<PageDTO> pageQuerySchool(Pageable pageable) {
+        return ResponseEntity.ok(menuService.getPageQueryMenu(pageable));
     }
 
 }

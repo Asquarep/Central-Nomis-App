@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.ApiResponse;
 import org.nomis.central.domain.dto.OrganizationRequest;
 import org.nomis.central.domain.dto.OrganizationResponse;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.OrganisationUnitHierarchy;
 import org.nomis.central.service.impl.OrganizationServiceImpl;
 import org.springframework.data.domain.Page;
@@ -54,5 +55,10 @@ public class OrganizationController {
         organisationResponseList.sort(Comparator.comparing(OrganizationResponse::getName));
 
         return new ResponseEntity<>(organisationResponseList, headers, HttpStatus.OK);
+    }
+
+    @GetMapping("/page-query")
+    public ResponseEntity<PageDTO> pageQueryOrganisation(Pageable pageable) {
+        return ResponseEntity.ok(organizationService.getPageQueryOrganization(pageable));
     }
 }

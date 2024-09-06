@@ -4,8 +4,10 @@ package org.nomis.central.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.RoleRequest;
 import org.nomis.central.service.impl.RoleServiceImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -47,6 +49,12 @@ public class RoleController {
     public ResponseEntity<ApiResponse> deleteRole(@PathVariable String code) {
         ApiResponse apiResponse = roleService.deleteRole(code);
         return ResponseEntity.ok(apiResponse);
+    }
+
+
+    @GetMapping(BASE_VERSION + "/page-query")
+    public ResponseEntity<PageDTO> pageQueryRoles(Pageable pageable) {
+        return ResponseEntity.ok(roleService.getPageQueryRoles(pageable));
     }
 
 }

@@ -15,6 +15,7 @@ import org.nomis.central.utils.DateUtility;
 import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
@@ -27,7 +28,7 @@ import static org.nomis.central.utils.ConstantUtility.*;
 @Slf4j
 public class ServerApiJobs {
 
-    private static final String FILE_PROCESSING_STATUS_API = "/api/v1/sync-file/file-processing-status?facilityId=";
+    private static final String FILE_PROCESSING_STATUS_API = "/api/v1/sync-file/file-processing-status?cbo_project_id=";
     private static final String PATIENT_COUNT_API = "/api/v1/partner-mapping/facility-patient-count";
     private final SyncServerConfigRepository syncServerConfigRepository;
     private static final String FILE_SERVER = "file-server";
@@ -82,7 +83,9 @@ public class ServerApiJobs {
                 } else {
                     log.info("responseEntity not successful {}", responseEntity.getBody());
                 }
-            } catch (Exception e) {
+            } catch (HttpClientErrorException e) {
+                log.error("HTTP error occurred: {}", e.getMessage());
+            }catch (Exception e){
                 e.printStackTrace();
             }
         }

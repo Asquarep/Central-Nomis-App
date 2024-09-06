@@ -2,12 +2,13 @@ package org.nomis.central.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.domain.dto.SyncPerFacility;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SyncQueueDto;
 import org.nomis.central.domain.dto.SyncQueueTrackerDto;
 import org.nomis.central.domain.entity.SyncQueueTracker;
 import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.SyncQueueService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -69,12 +70,16 @@ public class SyncQueueController {
     }
 
 
-//    @GetMapping(value = BASE_URL_V1 + "/count/facility/date-range")
-//    public ResponseEntity<List<SyncPerFacility>> getSyncQueueCountForFacility(@RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
-//                                                                              @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
-//        return ResponseEntity.ok(syncQueueService.getSyncQueuePerFacility(start, end));
-//    }
+    @GetMapping(BASE_URL_V1 + "/sync-queue-tracker/page-query")
+    public ResponseEntity<PageDTO> pageQuerySyncQueueTracker(Pageable pageable) {
+        return ResponseEntity.ok(syncQueueService.getPageQuerySyncQueueTracker(pageable));
+    }
 
+
+    @GetMapping(BASE_URL_V1 + "/sync-queue/page-query")
+    public ResponseEntity<PageDTO> pageQuerySyncQueue(Pageable pageable) {
+        return ResponseEntity.ok(syncQueueService.getPageQuerySyncQueue(pageable));
+    }
 
 
 
