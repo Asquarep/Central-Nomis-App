@@ -69,62 +69,71 @@ const UploadConfigFile = (props) => {
     const [patDetails, setPatDetails] = useState(defaultValues);
     const [serverUrl, setServerUrl] = useState('');
     const [saving, setSaving] = useState(false);
-
+    const [isUploading, setIsUploading] = useState(false);
     const [errors, setErrors] = useState({});
-    const [fileToUpload, setFileToUpload] = useState(null)
-    const [dataJSONFile, setDataJSONFile] = useState(null)
-    const [dataJSONFileContent, setDataJSONFileContent] = useState(null)
+    const [fileToUpload, setFileToUpload] = useState(null);
+    const [dataJSONFile, setDataJSONFile] = useState(null);
+    const [dataJSONFileContent, setDataJSONFileContent] = useState(null);
 
-    const handleInputChange = e => {
-        setPatDetails({ ...patDetails, [e.target.name]: e.target.value });
-    }
+    const handleInputChange = (e) => {
+      setPatDetails({ ...patDetails, [e.target.name]: e.target.value });
+    };
     const handleUrlChange = (e) => {
-        setServerUrl(e.target.value)
-
-    }
+      setServerUrl(e.target.value);
+    };
     /*****  Validation */
     const validate = () => {
-        let temp = { ...errors };
-        temp.file = patDetails.file
-            ? ""
-            : "File is required";
+      let temp = { ...errors };
+      temp.file = patDetails.file ? "" : "File is required";
 
-        setErrors({
-            ...temp,
-        });
-        return Object.values(temp).every((x) => x === "");
+      setErrors({
+        ...temp,
+      });
+      return Object.values(temp).every((x) => x === "");
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setSaving(true);
-        const formData = new FormData();
-        formData.append('file', fileToUpload);
-        
-        // formData.append('url', serverUrl);
-        apiHelper.postResource(`${url}config-file`, dataJSONFile, {
-            // headers: {
-            //     'Content-Type': 'multipart/form-data'
-            // }
-        })
-            .then(response => {
-                setSaving(false);
-                toast.success("Config File Uploaded Successful");
-                setDataJSONFile(null);
-                setDataJSONFileContent(null)
-                setFileToUpload(null)
-                setServerUrl(null)
-                props.serverConfigFile();
-                props.toggleModal()
+   const handleSubmit = async (e) => {
+     e.preventDefault();
+     setIsUploading(true);
 
-            })
-            .catch(error => {
-                setSaving(false);
-                toast.error(error);
-                // props.toggleModal();
-            });
-        props.toggleModal()
-    }
+     try {
+       const formData = new FormData();
+       formData.append("file", fileToUpload);
+
+       const response = await apiHelper.postResource(
+         `${url}config-file`,
+         dataJSONFile
+       );
+       setDataJSONFile(null);
+       setDataJSONFileContent(null);
+       setFileToUpload(null);
+       setServerUrl(null);
+       props.serverConfigFile();
+         props.toggleModal();
+        //   toast.success("Config File Uploaded Successfully", {
+        //     position: "top-right",
+        //     autoClose: 3000,
+        //     hideProgressBar: false,
+        //     closeOnClick: true,
+        //     pauseOnHover: true,
+        //     draggable: true,
+        //   });
+     } catch (error) {
+    //    toast.error(
+    //      error.message || "An error occurred while uploading the config file",
+    //      {
+    //        position: "top-right",
+    //        autoClose: 5000,
+    //        hideProgressBar: false,
+    //        closeOnClick: true,
+    //        pauseOnHover: true,
+    //        draggable: true,
+    //      }
+    //    );
+     } finally {
+       setIsUploading(false);
+     }
+   };
 
     const readFileOnUpload = (uploadedFile) => {
         setFileToUpload(uploadedFile);
@@ -145,107 +154,110 @@ const UploadConfigFile = (props) => {
 
 
     return (
-        <div >
-            <Modal
-                show={props.showModal}
-                size='lg'
-                onHide={() => props.toggleModal()}
-                dialogClassName="modal-90w"
-                aria-labelledby="custom-modal-styling-title"
-                enforceFocus={true}
-            >
-                <Modal.Header closeButton>
-                    <Modal.Title id="custom-modal-styling-title">
-                        {'Uplaod Configuration File'}
-                    </Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <Card >
-                        <CardBody>
-                            <Row >
-                                <Col md={12}>
-                                    <FormGroup>
-                                        <Form.Label>Config File</Form.Label>
-                                        <FormControl
-                                            type="file"
-                                            name="file"
-                                            id="file"
-                                            accept=".json"
-                                            onChange={(e) => readFileOnUpload(e.target.files[0])}
-                                            style={{ border: "1px solid #014D88", borderRadius: "0.2rem" }}
-                                            required
-                                        />
-                                        {errors.file !== "" ? (
-                                            <span className={classes.error}>{errors.file}</span>
-                                        ) : ""}
+      <div>
+        <Modal
+          show={props.showModal}
+          size="lg"
+          onHide={() => props.toggleModal()}
+          dialogClassName="modal-90w"
+          aria-labelledby="custom-modal-styling-title"
+          enforceFocus={true}
+        >
+          <Modal.Header closeButton>
+            <Modal.Title id="custom-modal-styling-title">
+              {"Uplaod Configuration File"}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Card>
+              <CardBody>
+                <Row>
+                  <Col md={12}>
+                    <FormGroup>
+                      <Form.Label>Config File</Form.Label>
+                      <FormControl
+                        type="file"
+                        name="file"
+                        id="file"
+                        accept=".json"
+                        onChange={(e) => readFileOnUpload(e.target.files[0])}
+                        style={{
+                          border: "1px solid #014D88",
+                          borderRadius: "0.2rem",
+                        }}
+                        required
+                      />
+                      {errors.file !== "" ? (
+                        <span className={classes.error}>{errors.file}</span>
+                      ) : (
+                        ""
+                      )}
+                    </FormGroup>
+                  </Col>
+                  <Col md={12}>
+                    <FormGroup>
+                      <Form.Label>Server Url</Form.Label>
+                      <FormControl
+                        type="text"
+                        name="url"
+                        cols="15"
+                        rows="25"
+                        value={serverUrl}
+                        // onChange={(e) => handleUrlChange(e)}
+                        disabled
+                      />
+                    </FormGroup>
+                  </Col>
+                  <Col md={12}>
+                    <FormGroup>
+                      <Form.Label>App Key</Form.Label>
+                      <FormControl
+                        type="text"
+                        name="appKey"
+                        cols="15"
+                        rows="25"
+                        value={dataJSONFile ? dataJSONFile.appKey : ""}
+                        disabled
+                      />
+                    </FormGroup>
+                  </Col>
+                  {dataJSONFileContent !== null && (
+                    <>
+                      <Col md={12}>
+                        <FormGroup>
+                          <Form.Label>Config File</Form.Label>
+                          <FormControl
+                            as="textarea"
+                            name="file"
+                            cols="15"
+                            rows="25"
+                            disabled
+                            value={dataJSONFileContent}
+                          />
+                        </FormGroup>
+                      </Col>
+                    </>
+                  )}
+                </Row>
+                {saving ? <Spinner /> : ""}
+                <br />
+                <Button
+                  type="submit"
+                  variant="contained"
+                  style={{ backgroundColor: "#0b795f", fontWeight: "bolder" }}
+                  onClick={handleSubmit}
+                  disabled={isUploading}
+                >
+                  <span style={{ textTransform: "capitalize ", color: "#fff" }}>
+                    {isUploading ? "Uploading..." : "Upload Config File"}
+                  </span>
+                </Button>
+              </CardBody>
+            </Card>
+          </Modal.Body>
+        </Modal>
 
-                                    </FormGroup>
-                                </Col>
-                                <Col md={12}>
-                                    <FormGroup>
-                                        <Form.Label >Server Url</Form.Label>
-                                        <FormControl
-                                            type="text"
-                                            name="url"
-                                            cols="15"
-                                            rows="25"
-                                            value={serverUrl}
-                                            // onChange={(e) => handleUrlChange(e)}
-                                            disabled
-                                        />
-
-                                    </FormGroup>
-                                </Col>
-                                <Col md={12}>
-                                    <FormGroup>
-                                        <Form.Label >App Key</Form.Label>
-                                        <FormControl
-                                            type="text"
-                                            name="appKey"
-                                            cols="15"
-                                            rows="25"
-                                            value={dataJSONFile ? dataJSONFile.appKey : ''}
-                                            disabled
-                                        />
-
-                                    </FormGroup>
-                                </Col>
-                                {dataJSONFileContent !== null && (
-                                    <>
-                                        <Col md={12}>
-                                            <FormGroup>
-                                                <Form.Label >Config File</Form.Label>
-                                                <FormControl
-                                                    as="textarea"
-                                                    name="file"
-                                                    cols="15"
-                                                    rows="25"
-                                                    disabled
-                                                    value={dataJSONFileContent}
-                                                />
-
-                                            </FormGroup>
-                                        </Col>
-                                    </>
-                                )}
-                            </Row>
-                            {saving ? <Spinner /> : ""}
-                            <br />
-                            <Button
-                                type='submit'
-                                variant='contained'
-                                style={{ backgroundColor: '#0b795f', fontWeight: "bolder" }}
-                                onClick={handleSubmit}
-                            >
-                                <span style={{ textTransform: "capitalize ", color: "#fff" }}>Upload Config File</span>
-                            </Button>
-                        </CardBody>
-                    </Card>
-
-                </Modal.Body>
-            </Modal>
-
-            {/* <Modal isOpen={props.showModal} toggle={props.toggleModal} className={props.className} size="lg" backdrop="static">
+        {/* <Modal isOpen={props.showModal} toggle={props.toggleModal} className={props.className} size="lg" backdrop="static">
                 <Form >
                     <ModalHeader className={classes.header} toggle={props.toggleModal}>UPLOAD CONFIG FILE</ModalHeader>
                     <ModalBody>
@@ -332,7 +344,7 @@ const UploadConfigFile = (props) => {
                     </ModalBody>
                 </Form>
             </Modal> */}
-        </div>
+      </div>
     );
 }
 

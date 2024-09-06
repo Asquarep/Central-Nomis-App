@@ -25,7 +25,8 @@ const MenuProps = {
 //  const roles2 = [{name: 'hello'},{name:'hey'}]
 const UserAdd = (props) => {
   const location = useLocation();
-  const {pathname, state} = location;
+  const { pathname, state } = location;
+  const [showPassword, setShowPassword] = useState(false);
   const [userData, setUserData] = useState(
    {
     id : 0,
@@ -54,10 +55,90 @@ const UserAdd = (props) => {
   const [disabled, setDisabled] = useState(false)
   const [isViewPage, setIsViewPage] = useState(false)
   const [isUpdatePage, setIsUpdatePage] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleChange = (e) => {
     setUserData({ ...userData, [e.target.name]: e.target.value })
   }
+
+
+  const handlePhoneChange = (e) => {
+    const { name, value } = e.target;
+    setUserData({ ...userData, [name]: value });
+
+    if (name === "phoneNumber") {
+      if (!/^\d{11}$/.test(value)) {
+        setErrors({
+          ...errors,
+          phoneNumber: "Phone number must be exactly 11 digits.",
+        });
+      } else {
+        setErrors({ ...errors, phoneNumber: "" });
+      }
+    }
+  };
+
+
+const handlePasswordChange = (e) => {
+  const { name, value } = e.target;
+  setUserData({ ...userData, [name]: value });
+
+  const passwordRegex =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]).{8,16}$/;
+  if (!passwordRegex.test(value)) {
+    setErrors({
+      ...errors,
+      password:
+        "Password must be 8-16 characters and include uppercase, lowercase, number, and special character.",
+    });
+  } else {
+    setErrors({ ...errors, password: "" });
+  }
+
+  // Check confirm password
+  if (userData.confirmPassword && value !== userData.confirmPassword) {
+    setErrors({ ...errors, confirmPassword: "Passwords do not match." });
+  } else if (userData.confirmPassword && value === userData.confirmPassword) {
+    setErrors({ ...errors, confirmPassword: "" });
+  }
+};
+
+  const checkPasswordStrength = (password) => {
+    let strength = 0;
+    if (password.match(/[a-z]+/)) strength += 1;
+    if (password.match(/[A-Z]+/)) strength += 1;
+    if (password.match(/[0-9]+/)) strength += 1;
+    if (password.match(/[$@#&!]+/)) strength += 1;
+
+    switch (strength) {
+      case 0:
+        return "Very Weak";
+      case 1:
+        return "Weak";
+      case 2:
+        return "Fair";
+      case 3:
+        return "Good";
+      case 4:
+        return "Strong";
+      default:
+        return "Very Weak";
+    }
+  };
+
+
+  const handleConfirmPasswordChange = (e) => {
+    const { name, value } = e.target;
+    setUserData({ ...userData, [name]: value });
+
+    if (value !== userData.password) {
+      setErrors({ ...errors, confirmPassword: "Passwords do not match." });
+    } else {
+      setErrors({ ...errors, confirmPassword: "" });
+    }
+  };
+
+
   const customNavigate = useCustomNavigate();
 
   const handleChangeRoles = (e) => {
@@ -176,6 +257,13 @@ const UserAdd = (props) => {
     }
   }
 
+  const handleKeyPress = (e) => {
+    const charCode = e.which ? e.which : e.keyCode;
+    if (charCode > 31 && (charCode < 48 || charCode > 57)) {
+      e.preventDefault();
+    }
+  };
+
   const goBack = () => {
     doNavigate("../system-configuration/userList")
   }
@@ -183,15 +271,25 @@ const UserAdd = (props) => {
   return (
     <>
       <div>
-        <Row style={{ color: 'black' }}>
+        <Row style={{ color: "black" }}>
           <Col xl="12" lg="12">
             <Card>
               <Card.Header className="d-flex justify-content-between">
                 <div className="header-title">
-                  {isUpdatePage && <h4 className="card-title">Edit User Details</h4>}
-                  {isViewPage && <h4 className="card-title">View User Details</h4>}
-                  {(!isUpdatePage && !isViewPage) && <h4 className="card-title">Add New User</h4>}
-                  {!isViewPage && <p style={{ fontSize: "12", marginTop: '20px' }}>Enter user details below</p>}
+                  {isUpdatePage && (
+                    <h4 className="card-title">Edit User Details</h4>
+                  )}
+                  {isViewPage && (
+                    <h4 className="card-title">View User Details</h4>
+                  )}
+                  {!isUpdatePage && !isViewPage && (
+                    <h4 className="card-title">Add New User</h4>
+                  )}
+                  {!isViewPage && (
+                    <p style={{ fontSize: "12", marginTop: "20px" }}>
+                      Enter user details below
+                    </p>
+                  )}
                 </div>
                 <Box
                   onClick={() => goBack()}
@@ -204,9 +302,7 @@ const UserAdd = (props) => {
                   }}
                 >
                   <ArrowBackIosNewOutlinedIcon />
-                  <Typography fontWeight={600}>
-                     Back
-                  </Typography>
+                  <Typography fontWeight={600}>Back</Typography>
                 </Box>
               </Card.Header>
               <Card.Body>
@@ -214,7 +310,14 @@ const UserAdd = (props) => {
                   <form>
                     <div className="row">
                       <Form.Group className="col-md-4 form-group">
-                        <Form.Label htmlFor="firstName">First Name: <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
+                        <Form.Label htmlFor="firstName">
+                          First Name:{" "}
+                          <span
+                            style={{ fontWeight: "bold", color: "#DC143C" }}
+                          >
+                            *
+                          </span>
+                        </Form.Label>
                         <Form.Control
                           disabled={disabled}
                           value={userData?.firstName}
@@ -225,11 +328,25 @@ const UserAdd = (props) => {
                           placeholder="Enter First Name"
                         />
                         {errors?.firstName !== "" ? (
-                           <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.firstName}</span>
-                        ): ""}
+                          <span
+                            className={`${classes.error}`}
+                            style={{ color: "#DC143C", fontSize: "13px" }}
+                          >
+                            {errors?.firstName}
+                          </span>
+                        ) : (
+                          ""
+                        )}
                       </Form.Group>
                       <Form.Group className="col-md-4 form-group">
-                        <Form.Label htmlFor="lastName">Last Name: <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
+                        <Form.Label htmlFor="lastName">
+                          Last Name:{" "}
+                          <span
+                            style={{ fontWeight: "bold", color: "#DC143C" }}
+                          >
+                            *
+                          </span>
+                        </Form.Label>
                         <Form.Control
                           disabled={disabled}
                           value={userData?.lastName}
@@ -240,8 +357,15 @@ const UserAdd = (props) => {
                           placeholder="Last Name"
                         />
                         {errors?.lastName !== "" ? (
-                           <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.lastName}</span>
-                        ): ""}
+                          <span
+                            className={`${classes.error}`}
+                            style={{ color: "#DC143C", fontSize: "13px" }}
+                          >
+                            {errors?.lastName}
+                          </span>
+                        ) : (
+                          ""
+                        )}
                       </Form.Group>
                       <Form.Group className="col-md-4 form-group">
                         <Form.Label htmlFor="username">Username</Form.Label>
@@ -257,23 +381,45 @@ const UserAdd = (props) => {
                       </Form.Group>
                       <Form.Group className="col-md-4 form-group">
                         <Form.Label htmlFor="phoneNumber">
-                          Phone Number <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span>
+                          Phone Number{" "}
+                          <span
+                            style={{ fontWeight: "bold", color: "#DC143C" }}
+                          >
+                            *
+                          </span>
                         </Form.Label>
                         <Form.Control
                           disabled={disabled}
                           value={userData?.phoneNumber}
                           name="phoneNumber"
-                          onChange={handleChange}
+                          onChange={handlePhoneChange}
+                          onBlur={handlePhoneChange}
                           type="text"
                           id="phoneNumber"
                           placeholder="Phone Number"
+                          pattern="\d{11}"
+                          onKeyDown={handleKeyPress}
                         />
-                       {errors?.phoneNumber !== "" ? (
-                            <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.phoneNumber}</span>
-                        ): ""}
+                        {errors?.phoneNumber !== "" ? (
+                          <span
+                            className={`${classes.error}`}
+                            style={{ color: "#DC143C", fontSize: "13px" }}
+                          >
+                            {errors?.phoneNumber}
+                          </span>
+                        ) : (
+                          ""
+                        )}
                       </Form.Group>
                       <Form.Group className="col-md-4  form-group">
-                        <Form.Label htmlFor="email">Email: <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
+                        <Form.Label htmlFor="email">
+                          Email:{" "}
+                          <span
+                            style={{ fontWeight: "bold", color: "#DC143C" }}
+                          >
+                            *
+                          </span>
+                        </Form.Label>
                         <Form.Control
                           disabled={disabled}
                           value={userData?.email}
@@ -284,8 +430,15 @@ const UserAdd = (props) => {
                           placeholder="Email"
                         />
                         {errors?.email !== "" ? (
-                            <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.email}</span>
-                        ): ""}
+                          <span
+                            className={`${classes.error}`}
+                            style={{ color: "#DC143C", fontSize: "13px" }}
+                          >
+                            {errors?.email}
+                          </span>
+                        ) : (
+                          ""
+                        )}
                       </Form.Group>
                       {!isViewPage && (
                         <Row
@@ -298,33 +451,89 @@ const UserAdd = (props) => {
                           }}
                         >
                           <Form.Group className="col-md-4 form-group">
-                            <Form.Label htmlFor="password">Password</Form.Label>
-                            <Form.Control
-                              disabled={disabled}
-                              value={userData.password}
-                              name="password"
-                              onChange={handleChange}
-                              type="password"
-                              id="password"
-                              placeholder="Password"
-                            />
+                            <Form.Label htmlFor="password">
+                              Password{" "}
+                              <span
+                                style={{ fontWeight: "bold", color: "#DC143C" }}
+                              >
+                                *
+                              </span>
+                            </Form.Label>
+                            <div className="input-group">
+                              <Form.Control
+                                disabled={disabled}
+                                value={userData.password}
+                                name="password"
+                                onChange={handlePasswordChange}
+                                type={showPassword ? "text" : "password"}
+                                id="password"
+                                placeholder="Password"
+                                minLength="8"
+                                maxLength="16"
+                                required
+                              />
+                              <button
+                                className="btn btn-outline-secondary"
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                              >
+                                {showPassword ? "Hide" : "Show"}
+                              </button>
+                            </div>
+                            {errors?.password && (
+                              <span
+                                className={`${classes.error}`}
+                                style={{ color: "#DC143C", fontSize: "13px" }}
+                              >
+                                {errors.password}
+                              </span>
+                            )}
+                            {userData.password && (
+                              <div>
+                                Password Strength:{" "}
+                                {checkPasswordStrength(userData.password)}
+                              </div>
+                            )}
                           </Form.Group>
+
                           <Form.Group className="col-md-4 form-group">
                             <Form.Label htmlFor="confirmPassword">
-                              Confirm Password <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span>
+                              Confirm Password{" "}
+                              <span
+                                style={{ fontWeight: "bold", color: "#DC143C" }}
+                              >
+                                *
+                              </span>
                             </Form.Label>
-                            <Form.Control
-                              disabled={disabled}
-                              value={userData?.confirmPassword}
-                              name="confirmPassword"
-                              onChange={handleChange}
-                              type="password"
-                              id="confirmPassword"
-                              placeholder="Confirm Password"
-                            />
-                           {errors?.confirmPassword !== "" ? (
-                           <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.confirmPassword}</span>
-                           ): ""}
+                            <div className="input-group">
+                              <Form.Control
+                                disabled={disabled}
+                                value={userData?.confirmPassword}
+                                name="confirmPassword"
+                                onChange={handleConfirmPasswordChange}
+                                type={showConfirmPassword ? "text" : "password"}
+                                id="confirmPassword"
+                                placeholder="Confirm Password"
+                                required
+                              />
+                              <button
+                                className="btn btn-outline-secondary"
+                                type="button"
+                                onClick={() =>
+                                  setShowConfirmPassword(!showConfirmPassword)
+                                }
+                              >
+                                {showConfirmPassword ? "Hide" : "Show"}
+                              </button>
+                            </div>
+                            {errors?.confirmPassword && (
+                              <span
+                                className={`${classes.error}`}
+                                style={{ color: "#DC143C", fontSize: "13px" }}
+                              >
+                                {errors.confirmPassword}
+                              </span>
+                            )}
                           </Form.Group>
                         </Row>
                       )}
@@ -334,25 +543,31 @@ const UserAdd = (props) => {
                           <Select
                             labelId="demo-multiple-name-label"
                             id="roles"
-                            name='roles'
+                            name="roles"
                             multiple
-                            value={roleState  || []}
+                            value={roleState || []}
                             onChange={handleChangeRoles}
                             MenuProps={MenuProps}
                             placeholder="Select Roles"
                             sx={{ height: "40px" }}
                             disabled={disabled}
                           >
-                            {roles.map((each) => (<MenuItem 
-                              key={each.name} 
-                              value={each.code}
-                              >
+                            {roles.map((each) => (
+                              <MenuItem key={each.name} value={each.code}>
                                 {each.name}
-                              </MenuItem>))}
+                              </MenuItem>
+                            ))}
                           </Select>
                           {errors?.roles !== "" ? (
-                           <span className={`${classes.error}`} style={{color: '#DC143C', fontSize: '13px'}}>{errors?.roles}</span>
-                        ): ""}
+                            <span
+                              className={`${classes.error}`}
+                              style={{ color: "#DC143C", fontSize: "13px" }}
+                            >
+                              {errors?.roles}
+                            </span>
+                          ) : (
+                            ""
+                          )}
                         </FormControl>
                       </Form.Group>
 
@@ -364,11 +579,14 @@ const UserAdd = (props) => {
                             options={cboProjects}
                             onChange={handleChangeCboProjects}
                             selected={cboProjectsState}
-                            style={{border: 'solid 1px #014d88', borderRadius: '5px' }}
+                            style={{
+                              border: "solid 1px #014d88",
+                              borderRadius: "5px",
+                            }}
                           />
                         </FormControl>
                       </Form.Group>
-                     </div>
+                    </div>
 
                     <br />
                     <br />
@@ -400,7 +618,8 @@ const UserAdd = (props) => {
                         disabled={disabled}
                       >
                         {isUpdatePage ? "Update User" : "Add New User"}
-                      </Button>)}
+                      </Button>
+                    )}
                   </form>
                 </div>
               </Card.Body>
@@ -409,7 +628,7 @@ const UserAdd = (props) => {
         </Row>
       </div>
     </>
-  )
+  );
 }
 
 export default UserAdd;

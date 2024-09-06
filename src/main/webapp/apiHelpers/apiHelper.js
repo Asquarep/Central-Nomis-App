@@ -45,18 +45,17 @@ async function getResourceWithExtraOptions(url, extraOptions) {
     }
 }
 
-async function postResource (url, body, extraOptions) {
-    const requestOptions = await getRequestOptions('POST');
-    try {
-        return http.post(url, body, {...requestOptions, ...extraOptions}).then((response) =>{
-            return response.data;
-        }).catch((error) => {
-        });
-    } catch (error) {
-        console.log(error);
-    }
-
-
+async function postResource(url, body, extraOptions = {}) {
+  try {
+    const requestOptions = await getRequestOptions("POST");
+    const response = await http.post(url, body, {
+      ...requestOptions,
+      ...extraOptions,
+    });
+    return response.data;
+  } catch (error) {
+    throw new Error(`Failed to post resource to ${url}: ${error.message}`);
+  }
 }
 
 async function postUnauthenticatedResource (url, body) {
