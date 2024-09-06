@@ -20,10 +20,6 @@ import RolesAdd from '../views/dashboard/app/RolesAdd';
 import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
 import SyncConfig from '../views/dashboard/data/SyncConfig';
 import ServerConfig from '../views/dashboard/data/ServerConfig';
-import SignIn from '../views/dashboard/auth/sign-in';
-import SignUp from '../views/dashboard/auth/sign-up';
-import VerifyEmailPage from '../views/dashboard/auth/VerifyEmailPage';
-import VerifyMfaPage from '../views/dashboard/auth/VerifyMfaPage';
 
 
 
@@ -35,26 +31,6 @@ export const DefaultRouter = [
             {
                 path: 'dashboard',
                 element: <Index />
-            },
-            {
-                path: '/',
-                element: <SignIn />
-            },
-            {
-                path: 'auth/sign-in',
-                element: <SignIn />
-            },
-            {
-                path: 'auth/sign-up',
-                element: <SignUp />
-            },
-            {
-                path: 'verify-page',
-                element: <VerifyEmailPage />
-            }, 
-            {
-                path: 'mfa-verify',
-                element: <VerifyMfaPage />
             },
             {
                 path: 'dashboard/app/user-add',
