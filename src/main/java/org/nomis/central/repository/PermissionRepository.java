@@ -16,5 +16,5 @@ public interface PermissionRepository extends JpaRepository<Permission,Long>{
     Optional<Permission> findByCode(String permissionName);
 
     @Query(value = "SELECT * FROM permission WHERE code in (?1) AND archived=0", nativeQuery = true)
-    List<Permission> findAllInRolesCodes(Set<String> codes);
+    List<Permission> findAllInPermissionCodes(Set<String> codes);
 }
