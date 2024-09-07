@@ -14,7 +14,7 @@ http.interceptors.response.use(
         return response;
     },
     error => {
-        alert("ERROR")
+        // alert("ERROR")
         if (error.response) {
             const { data: responseData, status } = error.response;
             if (status == 401) {

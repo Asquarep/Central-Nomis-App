@@ -158,7 +158,7 @@ const CustomTreeItem = React.forwardRef(function CustomTreeItem(props, ref) {
   }
 
   return (
-    <TreeItem2Provider itemId={itemId}>
+    <TreeItem2Provider itemId={itemId.toString()}>
       <StyledTreeItemRoot {...getRootProps(other)}>
         <CustomTreeItemContent
           {...getContentProps({
@@ -183,32 +183,6 @@ const CustomTreeItem = React.forwardRef(function CustomTreeItem(props, ref) {
     </TreeItem2Provider>
   );
 });
-
-
-function CustomToggle({ children, eventKey, onClick }) {
-  const { activeEventKey } = useContext(AccordionContext);
-
-  const decoratedOnClick = useAccordionButton(eventKey, (active) =>
-    onClick({ state: !active, eventKey: eventKey })
-  );
-
-  const isCurrentEventKey = activeEventKey === eventKey;
-
-  return (
-    <Link
-      to="#"
-      aria-expanded={isCurrentEventKey ? "true" : "false"}
-      className="nav-link"
-      role="button"
-      onClick={(e) => {
-        decoratedOnClick(isCurrentEventKey);
-      }}
-      style={{ backgroundColor: "#0C795E", color: "#fff" }}
-    >
-      {children}
-    </Link>
-  );
-}
 
 const VerticalNav = memo((props) => {
   const [menuTree, setMenuTree] = useState([]);
