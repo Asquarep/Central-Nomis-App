@@ -109,9 +109,10 @@ public class CboProjectController {
     public ResponseEntity<CboProjectDTO> save(@Valid @RequestBody CboProjectDTO cboProjectDTO) {
         CboProject cboProject  = cboProjectService.save(CboProject.fromDto(cboProjectDTO));
         cboProjectService.saveProjectLocation(cboProjectDTO, cboProject.getId());
-
-        return ResponseEntity.ok(cboProjectService.mapToCboProjectDTO());
+        return ResponseEntity.ok(CboProjectDTO.fromEntity(cboProject));
     }
+
+
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

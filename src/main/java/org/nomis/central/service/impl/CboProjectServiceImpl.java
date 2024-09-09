@@ -66,7 +66,7 @@ public class CboProjectServiceImpl implements CboProjectService {
             throw new EntityAlreadyExistException("Cbo Project already exists");
         }
 
-
+        cboProject.setUid(UUID.randomUUID().toString());
         CboProject saveCboProject = repository.save(cboProject);
 
         log.info("getCboByCboId : {}", saveCboProject.getCboByCboId());
@@ -75,6 +75,27 @@ public class CboProjectServiceImpl implements CboProjectService {
 
         return saveCboProject;
     }
+
+
+
+//    public CboProject createCboProject(CboProjectDTO cboProjectDto) {
+//
+//        Optional<CboProject> existingCboProject = repository
+//                .findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(cboProjectDto.getCboId(),
+//                cboProjectDto.getDonorId(),
+//                cboProjectDto.getImplementerId(), UN_ARCHIVED);
+//
+//        if(existingCboProject.isPresent()){
+//            throw new EntityAlreadyExistException("Cbo Project already exists");
+//        }
+//        CboProject cboProject = mapToCboProject(cboProjectDto);
+//
+//        CboProject saveCboProject = repository.save(cboProject);
+//        log.info("saved to db: {}", saveCboProject);
+//
+//        return saveCboProject;
+//    }
+
 
     @Override
     public List<CboProject> save(List<CboProject> entities) {
@@ -319,9 +340,6 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
 
-
-
-
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
         return page.getContent().stream()
                 .map(CboProjectDTO::fromEntity).toList();
@@ -336,6 +354,9 @@ public class CboProjectServiceImpl implements CboProjectService {
         BeanUtils.copyProperties(cboProject, cboProjectDTO);
         return cboProjectDTO;
     }
+
+
+
 
     private CboProject transformCboProjectObject(CboProject cboProject) {
         String cboName = cboProject.getCboByCboId().getName();

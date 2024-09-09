@@ -28,5 +28,7 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
 
     PageDTO getPageQuery(Pageable pageable);
 
+   // CboProject createCboProject(CboProjectDTO cboProjectDto);
+
     CboProjectDTO mapToCboProjectDTO(CboProject cboProject);
 }
