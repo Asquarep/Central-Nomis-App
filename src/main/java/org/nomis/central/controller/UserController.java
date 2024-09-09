@@ -45,6 +45,7 @@ public class UserController {
 
 
     @GetMapping(BASE_VERSION)
+    @PreAuthorize("hasAnyAuthority('admin_read', 'admin_write', 'all_permission')")
     public ResponseEntity<ApiResponse> getAllUsers(){
         return ResponseEntity.ok(userService.getAllUsers());
     }

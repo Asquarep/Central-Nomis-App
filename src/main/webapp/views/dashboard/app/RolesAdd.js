@@ -96,7 +96,7 @@ const RolesAdd = () => {
          } else {
             apiHelper.postResource(`${url}roles`, data, {})
             .then((response) => {
-                doNavigate("../system-configuration/UserGroups")
+                doNavigate("../system-configuration/userGroups")
             }).catch((error) => {
                 console.log(error);
             })
@@ -104,7 +104,7 @@ const RolesAdd = () => {
         // doNavigate("../system-configuration/UserGroups")
     }
     const goBack = () => {
-        doNavigate("../system-configuration/UserGroups")
+        doNavigate("../system-configuration/userGroups")
     }
 
     const handleChangePrivileges = (e) => {
@@ -146,30 +146,6 @@ const RolesAdd = () => {
                                                 <Form.Label htmlFor="description">Description</Form.Label>
                                                 <Form.Control value={userData.description} disabled={disabled} as="textarea" rows={3} name='description' onChange={handleChange} id="description" placeholder="enter brief description of the role" />
                                             </Form.Group>
-                                            {/* <Form.Group className="col-sm-8 form-group">
-                                                <FormControl sx={{ m: 0, width: "100%" }}>
-                                                    <Form.Label>User Privileges</Form.Label>
-                                                    <Select
-                                                        labelId="demo-multiple-name-label"
-                                                        id="permissions"
-                                                        name='permissions'
-                                                        multiple
-                                                        value={permissionsState}
-                                                        onChange={handleChangePrivileges}
-                                                        MenuProps={MenuProps}
-                                                        placeholder="Select Permissions"
-                                                        sx={{ height: "40px", border: '.1px solid #eee' }}
-                                                        disabled={disabled}
-                                                    >
-                                                        {permissions.map((each) => (<MenuItem
-                                                            key={`${each.code}: ${each.name}`}
-                                                            value={each.code}
-                                                        >
-                                                            {each.name}
-                                                        </MenuItem>))}
-                                                    </Select>
-                                                </FormControl>
-                                            </Form.Group> */}
                                             <Form.Group className="col-sm-12 form-group">
                                                 <FormControl sx={{ m: 0, width: "100%" }}>
                                                     <Form.Label>User Privileges</Form.Label>
