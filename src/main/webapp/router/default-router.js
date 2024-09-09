@@ -19,7 +19,7 @@ import Setting from '../views/dashboard/settings/setting';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
 import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
 import SyncConfig from '../views/dashboard/data/SyncConfig';
-import ServerConfig from '../views/dashboard/data/ServerConfig';
+// import ServerConfig from '../views/dashboard/data/ServerConfig';
 
 
 
@@ -96,10 +96,10 @@ export const DefaultRouter = [
                 path: 'data/sync-config',
                 element: <SyncConfig />
             },
-            {
-                path: 'data/server-config',
-                element: <ServerConfig />
-            },
+            // {
+            //     path: 'data/server-config',
+            //     element: <ServerConfig />
+            // },
             {
                 path: 'system-configuration/userGroups',
                 element: <UserGroups />
