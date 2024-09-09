@@ -30,10 +30,10 @@ public class CboProjectDTO {
     private String cboName;
     private String donorName;
     private String implementerName;
-    private String organisationUnitName;
+//    private String organisationUnitName;
     @NotBlank(message = "description is mandatory")
     private String description;
-    private List organisationUnits;
+//    private List organisationUnits;
     private Integer archived;
     private UUID uid;
 
@@ -48,9 +48,9 @@ public class CboProjectDTO {
         this.cboName = cboName;
         this.donorName = donorName;
         this.implementerName = implementerName;
-        this.organisationUnitName = organisationUnitName;
+//        this.organisationUnitName = organisationUnitName;
         this.description = description;
-        this.organisationUnits = organisationUnits;
+//        this.organisationUnits = organisationUnits;
         this.archived = archived;
     }
 
@@ -81,9 +81,10 @@ public class CboProjectDTO {
                 .cboId(cboProject.getCboId())
                 .donorId(cboProject.getDonorId())
                 .implementerId(cboProject.getImplementerId())
-//                .organisationUnitIds(cboProject.getOrganisationUnitIds())
                 .description(cboProject.getDescription())
-//                .archived(cboProject.getArchived())
+                .cboName(cboProject.getCboByCboId().getName())
+                .donorName(cboProject.getDonorByDonorId().getName())
+                .implementerName(cboProject.getImplementerByImplementerId().getName())
                 .uid(UUID.fromString(cboProject.getUid()))
                 .build();
     }

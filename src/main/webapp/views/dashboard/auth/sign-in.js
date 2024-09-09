@@ -3,17 +3,17 @@ import { Row, Col, Image, Form, Button } from "react-bootstrap";
 import Card from "../../../components/Card";
 
 import coat from "../../../assets/images/coat3.png";
-import useCustomNavigate from "../../../utilities/useCustomNavigate";
 import { authentication } from "../../../apiHelpers/authentication";
 import { useDispatch } from "react-redux";
-import * as ACTION_TYPES from "../../../utilities/ACTION_TYPES"
+// import * as ACTION_TYPES from "../../../utilities/ACTION_TYPES"
 import { SAVE_USER } from "../../../utilities/ACTION_TYPES";
+import { useNavigate } from "react-router-dom";
 
 const SignIn = () => {
   const [userData, setUserData] = useState();
-  const customNavigate = useCustomNavigate()
+  const navigate = useNavigate()
   const doNavigate = (link) => {
-    customNavigate(link)
+    navigate(link)
   }
 
   const dispatch = useDispatch()

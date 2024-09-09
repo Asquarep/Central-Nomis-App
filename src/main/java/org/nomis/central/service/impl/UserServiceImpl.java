@@ -89,6 +89,7 @@ public class UserServiceImpl implements UserService {
         User savedUser = userRepository.save(user);
 
 
+
         //AssignUserToOrganisation(request, savedUser);
         AssignUserToCBOProjects(request,savedUser);
 
@@ -134,7 +135,6 @@ public class UserServiceImpl implements UserService {
     public User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
-        log.info("Current user login: {}", currentUsername);
 
         return userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
@@ -178,8 +178,6 @@ public class UserServiceImpl implements UserService {
 
         // Save the user to update roles and details
         User savedUser = userRepository.save(user);
-
-        //AssignUserToOrganisation(request, savedUser);
 
         AssignUserToCBOProjects(request,savedUser);
 
@@ -233,7 +231,6 @@ public class UserServiceImpl implements UserService {
     public ApiResponse getAllUsers() {
 
         List<User> users = userRepository.findAll();
-//        log.info("Users found: {}", users);
 
         if (users.isEmpty()){
             throw  new EntityNotFoundException("No users found");
@@ -242,82 +239,12 @@ public class UserServiceImpl implements UserService {
                 .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
-//        log.info("Users response: {}", userResponses);
-
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Users retrieved successfully")
                 .data(userResponses)
                 .build();
     }
-
-
-
-/*
-
-    @Override
-    public AuthenticationResponse authenticate(LoginVM loginVM) {
-        // Authenticate the user with the provided email and password
-        var auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginVM.getEmail(),
-                        loginVM.getPassword()
-                )
-        );
-
-        var userPrincipal = (UserPrincipal) auth.getPrincipal();
-        var user = userPrincipal.getUser();
-        if (user.isVerified()){
-
-            var claims = new HashMap<String, Object>();
-            var jwtToken = jwtService.generateToken(claims, userPrincipal);
-
-            String mfaToken = tokenGenerator.generateActivationCode(4);
-            // Save the generated tokens
-            saveToken(mfaToken, jwtToken, user);
-
-            // If MFA is not enabled, proceed to generate a JWT token for the user
-            if (user.isMFAEnabled()) {
-                try {
-
-                    sendMfaToken(user,mfaToken);
-
-                } catch (MessagingException e) {
-
-                    throw new EntityNotFoundException("Failed to send MFA token");
-                }
-                return AuthenticationResponse.builder()
-                        .token(null) // No JWT token yet since MFA verification is required
-                        .MFAEnabled(user.isMFAEnabled())
-                        .isVerified(user.isVerified())
-                        .build();
-            }
-
-
-
-            // Return a response with the generated JWT token and indicate that MFA is not enabled
-            return AuthenticationResponse.builder()
-                    .token(jwtToken)
-                    .MFAEnabled(false)
-                    .isVerified(user.isVerified())
-                    .build();
-        } else {
-            String verifyToken = tokenGenerator.generateActivationCode(4);
-
-            try {
-                sendMfaToken(user,verifyToken);
-            } catch (MessagingException e) {
-                throw new RuntimeException(e);
-            }
-
-            return AuthenticationResponse.builder()
-                    .token(null)
-                    .MFAEnabled(user.isMFAEnabled())
-                    .isVerified(user.isVerified())
-                    .build();
-        }
-    }
-*/
 
     @Override
     public AuthenticationResponse authenticate(LoginVM loginVM) {
@@ -335,11 +262,7 @@ public class UserServiceImpl implements UserService {
         var jwtToken = jwtService.generateToken(claims, userPrincipal);
         boolean shouldSendToken = !user.isVerified() || user.isMFAEnabled();
         try {
-
-            //revokeAllTokensByUser(user);
-
             sendAndSaveToken(user, shouldSendToken, jwtToken);
-
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
@@ -352,35 +275,6 @@ public class UserServiceImpl implements UserService {
                 .isVerified(user.isVerified())
                 .build();
     }
-
-
-//    private void revokeAllTokensByUser(User user){
-//        var  validUserTokens = tokenRepository.findAllValidTokenByUser(user.getId());
-//        if(validUserTokens.isEmpty())
-//            return;;
-//
-//            validUserTokens.forEach(token -> {
-//                token.setExpired(true);
-//                token.setRevoked(true);
-//            });
-//
-//            tokenRepository.saveAll(validUserTokens);
-//    }
-
-
-
-//    private void saveUserToken(User user, String jwtToken) {
-//        Token  token = Token.builder()
-//                .user(user)
-//                .createdAt(LocalDateTime.now())
-//                .expiredAt(LocalDateTime.now().plusMinutes(20))
-//                .jwtToken(jwtToken)
-//                .revoked(false)
-//                .expired(false)
-//                .build();
-//
-//        tokenRepository.save(token);
-//    }
 
     private void sendAndSaveToken(User user, boolean sendToken, String jwtToken) throws MessagingException {
         if (sendToken) {

@@ -10,6 +10,7 @@ import { useLocation } from "react-router-dom";
 import DualListBox from "react-dual-listbox";
 import "react-dual-listbox/lib/react-dual-listbox.css";
 import { toast } from "react-toastify";
+import { StyledFormControl } from "../../../utilities/StyledFormControl";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -21,6 +22,8 @@ const MenuProps = {
     },
   },
 };
+
+
 
 //  const roles2 = [{name: 'hello'},{name:'hey'}]
 const UserAdd = (props) => {
@@ -215,7 +218,7 @@ const UserAdd = (props) => {
                     <div className="row">
                       <Form.Group className="col-md-4 form-group">
                         <Form.Label htmlFor="firstName">First Name: <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
-                        <Form.Control
+                        <StyledFormControl
                           disabled={disabled}
                           value={userData?.firstName}
                           name="firstName"
@@ -231,6 +234,7 @@ const UserAdd = (props) => {
                       <Form.Group className="col-md-4 form-group">
                         <Form.Label htmlFor="lastName">Last Name: <span style={{ fontWeight: 'bold', color: '#DC143C' }}>*</span></Form.Label>
                         <Form.Control
+                          style={{}}
                           disabled={disabled}
                           value={userData?.lastName}
                           name="lastName"

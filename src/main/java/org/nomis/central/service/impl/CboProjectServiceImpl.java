@@ -316,7 +316,8 @@ public class CboProjectServiceImpl implements CboProjectService {
 
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
         return page.getContent().stream()
-                .map(this::mapToCboProjectDTO).toList();
+                .map(CboProjectDTO::fromEntity).toList();
+//                .map(this::mapToCboProjectDTO).toList();
     }
 
     private CboProjectDTO mapToCboProjectDTO(CboProject cboProject){

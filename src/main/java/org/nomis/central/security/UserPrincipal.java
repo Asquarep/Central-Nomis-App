@@ -1,7 +1,7 @@
 package org.nomis.central.security;
 
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.domain.entity.Permission;
+import org.nomis.central.domain.entity.Role;
 import org.nomis.central.domain.entity.User;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -21,16 +21,13 @@ public class UserPrincipal implements UserDetails, Principal {
 
     public UserPrincipal(User user) {
         this.user = user;
-        String[] permissions = user.getRoles().stream()
-                .flatMap(role -> role.getPermissions().stream())
-                .map(Permission::getCode)
+        String[] roles = user.getRoles().stream()
+                .map(Role::getCode)
                 .toArray(String[]::new);
-        this.authorities = AuthorityUtils.createAuthorityList(permissions);
+        this.authorities = AuthorityUtils.createAuthorityList(roles);
 
 
     }
-
-
 
     public User getUser() {
         return user;
@@ -48,7 +45,7 @@ public class UserPrincipal implements UserDetails, Principal {
 
     @Override
     public String getUsername() {
-        return user.getUserName();
+        return user.getEmail();
     }
 
     @Override
