@@ -10,6 +10,10 @@ import { useLocation } from "react-router-dom";
 import DualListBox from "react-dual-listbox";
 import "react-dual-listbox/lib/react-dual-listbox.css";
 import { toast } from "react-toastify";
+import {
+  StyledFormControl,
+  StyledSelect,
+} from "../../../utilities/StyledFormControl";
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -21,6 +25,8 @@ const MenuProps = {
     },
   },
 };
+
+
 
 //  const roles2 = [{name: 'hello'},{name:'hey'}]
 const UserAdd = (props) => {
@@ -89,7 +95,7 @@ const handlePasswordChange = (e) => {
     setErrors({
       ...errors,
       password:
-        "Password must be  include uppercase, lowercase, number, and special character.",
+        "Password must include uppercase, lowercase, number, and special character.",
     });
   } else {
     setErrors({ ...errors, password: "" });
@@ -328,13 +334,14 @@ return (
                             *
                           </span>
                         </Form.Label>
-                        <Form.Control
+                        <StyledFormControl
                           disabled={disabled}
                           value={userData?.firstName}
                           name="firstName"
                           onChange={handleChange}
                           type="text"
                           id="firstName"
+                          placeholder="First Name"
                         />
                         {errors?.firstName !== "" && (
                           <span
@@ -355,13 +362,15 @@ return (
                             *
                           </span>
                         </Form.Label>
-                        <Form.Control
+                        <StyledFormControl
+                          style={{}}
                           disabled={disabled}
                           value={userData?.lastName}
                           name="lastName"
                           onChange={handleChange}
                           type="text"
                           id="lastName"
+                          placeholder="Last Name"
                         />
                         {errors?.lastName !== "" && (
                           <span
@@ -375,14 +384,14 @@ return (
 
                       <Form.Group className="mb-3">
                         <Form.Label htmlFor="username">Username</Form.Label>
-                        <Form.Control
+                        <StyledFormControl
                           disabled={disabled}
                           value={userData.username}
                           name="username"
                           onChange={handleChange}
                           type="text"
                           id="username"
-                          placeholder="username"
+                          placeholder="Username"
                         />
                       </Form.Group>
 
@@ -395,7 +404,7 @@ return (
                             *
                           </span>
                         </Form.Label>
-                        <Form.Control
+                        <StyledFormControl
                           disabled={disabled}
                           value={userData?.phoneNumber}
                           name="phoneNumber"
@@ -405,6 +414,7 @@ return (
                           id="phoneNumber"
                           pattern="\d{11}"
                           onKeyDown={handleKeyPress}
+                          placeholder="Phone Number"
                         />
                         {errors?.phoneNumber !== "" && (
                           <span
@@ -427,13 +437,14 @@ return (
                             *
                           </span>
                         </Form.Label>
-                        <Form.Control
+                        <StyledFormControl
                           disabled={disabled}
                           value={userData?.email}
                           name="email"
                           onChange={handleChange}
                           type="email"
                           id="email"
+                          placeholder="Email"
                         />
                         {errors?.email !== "" && (
                           <span
@@ -460,7 +471,7 @@ return (
                               </span>
                             </Form.Label>
                             <div className="input-group">
-                              <Form.Control
+                              <StyledFormControl
                                 disabled={disabled}
                                 value={userData.password}
                                 name="password"
@@ -470,6 +481,7 @@ return (
                                 minLength="4"
                                 maxLength="8"
                                 required
+                                placeholder="Password"
                               />
                               <button
                                 className="btn btn-outline-secondary"
@@ -480,13 +492,13 @@ return (
                               </button>
                             </div>
                             {errors?.password && (
-                                <span
-                                  className={`${classes.error}`}
-                                  style={{ color: "#DC143C", fontSize: "13px" }}
-                                >
-                                  {errors.password}
-                                </span>
-                              )}
+                              <span
+                                className={`${classes.error}`}
+                                style={{ color: "#DC143C", fontSize: "13px" }}
+                              >
+                                {errors.password}
+                              </span>
+                            )}
                             {/* {userData.password && (
                                 <span>
                                   Password Strength:{" "}
@@ -508,7 +520,7 @@ return (
                               </span>
                             </Form.Label>
                             <div className="input-group">
-                              <Form.Control
+                              <StyledFormControl
                                 disabled={disabled}
                                 value={userData?.confirmPassword}
                                 name="confirmPassword"
@@ -516,6 +528,7 @@ return (
                                 type={showConfirmPassword ? "text" : "password"}
                                 id="confirmPassword"
                                 required
+                                placeholder="Confirm Password"
                               />
                               <button
                                 className="btn btn-outline-secondary"
@@ -528,13 +541,13 @@ return (
                               </button>
                             </div>
                             {errors?.confirmPassword && (
-                                <span
-                                  className={`${classes.error}`}
-                                  style={{ color: "#DC143C", fontSize: "13px" }}
-                                >
-                                  {errors.confirmPassword}
-                                </span>
-                              )}
+                              <span
+                                className={`${classes.error}`}
+                                style={{ color: "#DC143C", fontSize: "13px" }}
+                              >
+                                {errors.confirmPassword}
+                              </span>
+                            )}
                           </Form.Group>
                         </>
                       )}
@@ -548,25 +561,27 @@ return (
                             *
                           </span>
                         </Form.Label>
-                        <Select
-                          labelId="demo-multiple-name-label"
-                          id="roles"
-                          name="roles"
-                          multiple
-                          value={roleState || []}
-                          onChange={handleChangeRoles}
-                          MenuProps={MenuProps}
-                          sx={{ height: "40px" }}
-                          disabled={disabled}
-                          className="form-control"
-                          placeholder=""
-                        >
-                          {roles.map((each) => (
-                            <MenuItem key={each.name} value={each.code}>
-                              {each.name}
-                            </MenuItem>
-                          ))}
-                        </Select>
+                        <FormControl fullWidth>
+                          <StyledSelect
+                            labelId="demo-multiple-name-label"
+                            id="roles"
+                            name="roles"
+                            multiple
+                            value={roleState || []}
+                            onChange={handleChangeRoles}
+                            MenuProps={MenuProps}
+                            sx={{ height: "40px" }}
+                            disabled={disabled}
+                            displayEmpty
+                            placeholder="Select User Group"
+                          >
+                            {roles.map((each) => (
+                              <MenuItem key={each.name} value={each.code}>
+                                {each.name}
+                              </MenuItem>
+                            ))}
+                          </StyledSelect>
+                        </FormControl>
                         {errors?.roles !== "" && (
                           <span
                             className={`${classes.error}`}
@@ -614,7 +629,10 @@ return (
                         sx={{
                           bgcolor: "#0B795F",
                           color: "#fff",
-                   
+                          "&:hover": {
+                            bgcolor: "#08664d",
+                            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.2)",
+                          },
                         }}
                         onClick={handleSubmit}
                         disabled={disabled}
