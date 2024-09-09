@@ -110,7 +110,7 @@ public class CboProjectController {
         CboProject cboProject  = cboProjectService.save(CboProject.fromDto(cboProjectDTO));
         cboProjectService.saveProjectLocation(cboProjectDTO, cboProject.getId());
 
-        return ResponseEntity.ok(CboProjectDTO.fromEntity(cboProject));
+        return ResponseEntity.ok(cboProjectService.mapToCboProjectDTO());
     }
 
     @PutMapping("/{id}")

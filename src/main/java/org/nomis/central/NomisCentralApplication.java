@@ -21,7 +21,6 @@ import java.util.Collections;
 @EnableAsync
 @Slf4j
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
-@EnableGlobalMethodSecurity
 public class NomisCentralApplication {
     public static String userDir = System.getProperty ("user.dir");
 

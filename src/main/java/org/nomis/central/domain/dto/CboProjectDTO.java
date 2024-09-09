@@ -82,9 +82,9 @@ public class CboProjectDTO {
                 .donorId(cboProject.getDonorId())
                 .implementerId(cboProject.getImplementerId())
                 .description(cboProject.getDescription())
-                .cboName(cboProject.getCboByCboId().getName())
-                .donorName(cboProject.getDonorByDonorId().getName())
-                .implementerName(cboProject.getImplementerByImplementerId().getName())
+                .cboName(cboProject.getCboByCboId() == null ? null: cboProject.getCboByCboId().getName())
+                .donorName(cboProject.getDonorByDonorId() == null ? null: cboProject.getDonorByDonorId().getName())
+                .implementerName(cboProject.getImplementerByImplementerId() == null ? null: cboProject.getImplementerByImplementerId().getName())
                 .uid(UUID.fromString(cboProject.getUid()))
                 .build();
     }

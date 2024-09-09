@@ -13,6 +13,7 @@ import java.util.UUID;
 
 @Service
 public interface CboProjectService extends GenericService<CboProject, Long> {
+
     void saveProjectLocation(CboProjectDTO cboProjectDTO, Long id);
     void updateProjectLocation(CboProjectDTO cboProjectDTO, Long id);
     Page<CboProject> getCboProjects(Long cboId, Long donorId, Long implementerId, Pageable pageable);
@@ -26,4 +27,6 @@ public interface CboProjectService extends GenericService<CboProject, Long> {
     CboProject getCboById(Long id);
 
     PageDTO getPageQuery(Pageable pageable);
+
+    CboProjectDTO mapToCboProjectDTO(CboProject cboProject);
 }
