@@ -2,11 +2,20 @@ package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.nomis.central.domain.dto.ImplementerDTO;
+import org.nomis.central.domain.dto.OrganizationResponse;
+import org.nomis.central.domain.dto.PageDTO;
+import org.nomis.central.domain.dto.PermissionResponse;
 import org.nomis.central.domain.entity.Implementer;
+import org.nomis.central.domain.entity.OrganisationUnit;
+import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.ImplementerRepository;
 import org.nomis.central.service.ImplementerService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -91,5 +101,35 @@ public class ImplementerServiceImpl implements ImplementerService {
     public void deleteImplementer(Long id) {
         implementerRepository.deleteById(id);
     }
+
+    @Override
+    public PageDTO getPageQueryimplementer(Pageable pageable) {
+        Page<Implementer> implementerPage = findAllPermissions(pageable);
+        return PaginationUtil.generatePagination(implementerPage, getPermissionsFromPage(implementerPage));
+    }
+
+
+
+    private Page<Implementer> findAllPermissions(Pageable pageable) {
+        Page<Implementer> rolePage = implementerRepository.findAll(pageable);
+        if (rolePage.isEmpty()) {
+            throw new EntityNotFoundException("No implementer found");
+        }
+        return rolePage;
+
+    }
+
+    public List<ImplementerDTO> getPermissionsFromPage(Page<Implementer> page) {
+        return page.getContent().stream()
+                .map(this::mapToImplementerDto)
+                .collect(Collectors.toList());
+    }
+
+    private ImplementerDTO mapToImplementerDto(Implementer implementer) {
+        ImplementerDTO implementerDto = new ImplementerDTO();
+        BeanUtils.copyProperties(implementer, implementerDto);
+        return implementerDto;
+    }
+
 
 }

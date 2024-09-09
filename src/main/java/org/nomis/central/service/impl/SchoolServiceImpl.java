@@ -2,15 +2,20 @@ package org.nomis.central.service.impl;
 
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SchoolDTO;
+import org.nomis.central.domain.dto.SyncQueueDto;
 import org.nomis.central.domain.entity.OrganisationUnit;
 import org.nomis.central.domain.entity.School;
+import org.nomis.central.domain.entity.SyncQueue;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.OrganisationUnitRepository;
 import org.nomis.central.repository.SchoolRepository;
 import org.nomis.central.service.SchoolService;
+import org.nomis.central.utils.PaginationUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +28,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -125,8 +131,37 @@ public class SchoolServiceImpl implements SchoolService {
         return status;
     }
 
+
     private OrganisationUnit getOrganisationUnit(Long orgUnitId) {
         return organisationUnitRepository
                 .findByIdAndArchived(orgUnitId, UNARCHIVED).orElse(null);
+    }
+
+    @Override
+    public PageDTO getPageQuerySchool(Pageable pageable) {
+        Page<School> allSchool = findAllSchool(pageable);
+        return PaginationUtil.generatePagination(allSchool, getSchoolFromPage(allSchool));
+    }
+
+    private Page<School> findAllSchool(Pageable pageable) {
+
+        Page<School> allSchool = repository.findAll(pageable);
+        if (allSchool.isEmpty()) {
+            throw new EntityNotFoundException("No school found");
+        }
+        return allSchool;
+    }
+
+    public List<SchoolDTO> getSchoolFromPage(Page<School> page) {
+        return page.getContent().stream()
+                .map(this::mapToSyncQueueDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    private SchoolDTO mapToSyncQueueDTO(School school) {
+        SchoolDTO schoolDTO = new SchoolDTO();
+        BeanUtils.copyProperties(school, schoolDTO);
+        return schoolDTO;
     }
 }

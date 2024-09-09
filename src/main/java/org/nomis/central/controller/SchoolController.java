@@ -1,6 +1,7 @@
 package org.nomis.central.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SchoolDTO;
 import org.nomis.central.repository.SchoolRepository;
 import org.nomis.central.service.SchoolService;
@@ -68,5 +69,11 @@ public class SchoolController {
         schoolService.deleteSchool(schoolId);
 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+
+    @GetMapping("/page-query")
+    public ResponseEntity<PageDTO> pageQuerySchool(Pageable pageable) {
+        return ResponseEntity.ok(schoolService.getPageQuerySchool(pageable));
     }
 }

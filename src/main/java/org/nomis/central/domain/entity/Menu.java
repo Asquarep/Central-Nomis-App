@@ -51,6 +51,7 @@ public class Menu {
     @JsonIgnore
     @JoinColumn(name = "parent_id", referencedColumnName = "id", insertable = false, updatable = false)
     private Menu parent;
+
     private String parentName;
 
     @Column(name = "parent_id")

@@ -21,6 +21,12 @@ import static org.nomis.central.service.impl.CboServiceImpl.UN_ARCHIVED;
 public class ApplicationUserCboProjectServiceImpl implements ApplicationUserCboProjectService {
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
 
+
+    /**
+     *
+     * @param applicationUserCboProjectDTO
+     * @return
+     */
     //assign a cboProject to a user
     public List<ApplicationUserCboProject> save(ApplicationUserCboProjectDTO applicationUserCboProjectDTO) {
         List<ApplicationUserCboProject> applicationUserCboProjects = applicationUserCboProjectRepository.findAllByApplicationUserIdAndArchivedOrderByIdAsc(applicationUserCboProjectDTO.getApplicationUserId(), UN_ARCHIVED);

@@ -39,15 +39,32 @@ public class JwtService {
 
     private final RoleRepository roleRepository;
 
+    /**
+     *
+     * @param token
+     * @return
+     */
     public String extractUsername(String token) {
         return extractClaim(token,Claims::getSubject);
     }
 
+    /**
+     *
+     * @param token
+     * @param claimResolver
+     * @return
+     * @param <T>
+     */
     public  <T> T extractClaim(String token, Function<Claims, T > claimResolver) {
         final Claims claims = extractAllClaims(token);
         return claimResolver.apply(claims);
     }
 
+    /**
+     *
+     * @param token
+     * @return
+     */
     private Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
@@ -57,6 +74,11 @@ public class JwtService {
     }
 
 
+    /**
+     *
+     * @param userDetails
+     * @return
+     */
     public String generateToken(UserDetails userDetails) {
         return generateToken(new HashMap<>(), userDetails);
     }
@@ -65,6 +87,13 @@ public class JwtService {
         return buildToken(claims, userDetails, jwtExpiration );
     }
 
+    /**
+     *
+     * @param extraClaims
+     * @param userDetails
+     * @param jwtExpiration
+     * @return
+     */
     private String buildToken(Map<String, Object> extraClaims,
                               UserDetails userDetails,
                               long jwtExpiration) {
@@ -124,6 +153,11 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    /**
+     *
+     * @param token
+     * @return
+     */
     public Authentication getAuthentication(String token) {
         Claims claims = Jwts.parserBuilder().setSigningKey(this.getSigningKey()).build().parseClaimsJws(token).getBody();
 
@@ -137,6 +171,11 @@ public class JwtService {
         return new UsernamePasswordAuthenticationToken(principal, token, authorities);
     }
 
+    /**
+     *
+     * @param claims
+     * @return
+     */
     private String getPermissionsFromClaims(Claims claims){
         //Get all user permissions
         List<String> auths = (List<String>) claims.get(AUTHORITIES_KEY);

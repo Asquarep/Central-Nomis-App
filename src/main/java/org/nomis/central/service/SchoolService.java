@@ -1,6 +1,7 @@
 package org.nomis.central.service;
 
 
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SchoolDTO;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,7 @@ public interface SchoolService {
 //    SchoolDTO updateSchool(SchoolDTO schoolDTO, Long id);
     void deleteSchool(Long id);
     Boolean checkIfSchoolExists(String name, Long stateId, Long lgaId);
+    PageDTO getPageQuerySchool(Pageable pageable);
 //    boolean importSchoolData(String filePath, String fileExtension);
 
 //    void exportSchoolToJson(String exportDirectory);

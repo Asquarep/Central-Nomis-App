@@ -2,16 +2,19 @@ package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.MenuRequest;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
+import org.nomis.central.domain.entity.School;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.MenuRepository;
 import org.nomis.central.repository.RoleMenuRepository;
 import org.nomis.central.service.MenuService;
 
+import org.nomis.central.utils.PaginationUtil;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,7 +73,7 @@ public class MenuServiceImpl implements MenuService {
         }
 
         Menu menu = toMenu(request);
-        menu.setId(id); menu.setId(id);
+        menu.setId(id);
 
         menuRepository.save(menu);
 
@@ -162,7 +165,11 @@ public class MenuServiceImpl implements MenuService {
         //delete roleMenu
         roleMenuRepository.deleteByMenuId(menu.getId());
         menuRepository.delete(menu);
-        return ApiResponse.builder().message("Menu Deleted Succeccfully").build();
+
+        return ApiResponse.builder()
+                .statusCode(String.valueOf(HttpStatus.CREATED.value()))
+                .message("Menu Deleted Succeccfully")
+                .build();
     }
 
 
@@ -219,4 +226,39 @@ public class MenuServiceImpl implements MenuService {
 
         return new MenuRequest();
     }
+
+
+
+    @Override
+    public PageDTO getPageQueryMenu(Pageable pageable) {
+        Page<Menu> allMenu = findAllMenu(pageable);
+        return PaginationUtil.generatePagination(allMenu, getMenuFromPage(allMenu));
+    }
+
+    private Page<Menu> findAllMenu(Pageable pageable) {
+
+        Page<Menu> menus = menuRepository.findAll(pageable);
+        if (menus.isEmpty()) {
+            throw new EntityNotFoundException("No school found");
+        }
+        return menus;
+    }
+
+    public List<MenuRequest> getMenuFromPage(Page<Menu> page) {
+        return page.getContent().stream()
+                .map(this::toMenuRequestDTO)
+                .collect(Collectors.toList());
+    }
+
+    public MenuRequest toMenuRequestDTO(Menu menu) {
+        if (menu == null) {
+            return null;
+        }
+        MenuRequest menuDTO = new MenuRequest();
+        BeanUtils.copyProperties(menu, menuDTO);
+        return menuDTO;
+    }
+
+
+
 }

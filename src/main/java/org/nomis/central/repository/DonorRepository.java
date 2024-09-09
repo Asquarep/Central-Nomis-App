@@ -18,6 +18,8 @@ public interface DonorRepository extends JpaRepository<Donor, Long>, JpaSpecific
 
     Optional<Donor> findByNameAndArchived(String name, int archived);
 
+    Optional<Donor> findByCode(String code);
+
     @Query(value = "SELECT id FROM donor WHERE archived=0", nativeQuery = true)
     List<Long> findAllId();
 

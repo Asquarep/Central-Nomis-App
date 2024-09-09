@@ -22,8 +22,12 @@ import org.nomis.central.repository.*;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
+
+import org.nomis.central.utils.PaginationUtil;
 import org.nomis.central.utils.TokenGenerator;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,6 +39,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 import static org.nomis.central.utils.Constants.ACTIVATED;
 import static org.nomis.central.utils.Constants.ARCHIVED;
@@ -59,6 +64,7 @@ public class UserServiceImpl implements UserService {
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
 
 
+
     @Override
     public ApiResponse register(ManagedUserVM request) throws MessagingException {
 
@@ -81,6 +87,7 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
 
         //AssignUserToOrganisation(request, savedUser);
         AssignUserToCBOProjects(request,savedUser);
@@ -127,6 +134,7 @@ public class UserServiceImpl implements UserService {
     public User getCurrentLoggedInUser() {
         String currentUsername = SecurityUtils.getCurrentUserLogin()
                 .orElseThrow(() -> new UsernameNotFoundException("Current user login not found"));
+        log.info("Current user login: {}", currentUsername);
 
         return userRepository.findByEmailWithRoles(currentUsername)
                 .orElseThrow(() -> new EntityNotFoundException("User not found for email: " + currentUsername));
@@ -170,6 +178,8 @@ public class UserServiceImpl implements UserService {
 
         // Save the user to update roles and details
         User savedUser = userRepository.save(user);
+
+        //AssignUserToOrganisation(request, savedUser);
 
         AssignUserToCBOProjects(request,savedUser);
 
@@ -223,6 +233,7 @@ public class UserServiceImpl implements UserService {
     public ApiResponse getAllUsers() {
 
         List<User> users = userRepository.findAll();
+//        log.info("Users found: {}", users);
 
         if (users.isEmpty()){
             throw  new EntityNotFoundException("No users found");
@@ -231,12 +242,82 @@ public class UserServiceImpl implements UserService {
                 .map(apiMapper::mapUserToResponse)
                 .collect(Collectors.toList());
 
+//        log.info("Users response: {}", userResponses);
+
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Users retrieved successfully")
                 .data(userResponses)
                 .build();
     }
+
+
+
+/*
+
+    @Override
+    public AuthenticationResponse authenticate(LoginVM loginVM) {
+        // Authenticate the user with the provided email and password
+        var auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        loginVM.getEmail(),
+                        loginVM.getPassword()
+                )
+        );
+
+        var userPrincipal = (UserPrincipal) auth.getPrincipal();
+        var user = userPrincipal.getUser();
+        if (user.isVerified()){
+
+            var claims = new HashMap<String, Object>();
+            var jwtToken = jwtService.generateToken(claims, userPrincipal);
+
+            String mfaToken = tokenGenerator.generateActivationCode(4);
+            // Save the generated tokens
+            saveToken(mfaToken, jwtToken, user);
+
+            // If MFA is not enabled, proceed to generate a JWT token for the user
+            if (user.isMFAEnabled()) {
+                try {
+
+                    sendMfaToken(user,mfaToken);
+
+                } catch (MessagingException e) {
+
+                    throw new EntityNotFoundException("Failed to send MFA token");
+                }
+                return AuthenticationResponse.builder()
+                        .token(null) // No JWT token yet since MFA verification is required
+                        .MFAEnabled(user.isMFAEnabled())
+                        .isVerified(user.isVerified())
+                        .build();
+            }
+
+
+
+            // Return a response with the generated JWT token and indicate that MFA is not enabled
+            return AuthenticationResponse.builder()
+                    .token(jwtToken)
+                    .MFAEnabled(false)
+                    .isVerified(user.isVerified())
+                    .build();
+        } else {
+            String verifyToken = tokenGenerator.generateActivationCode(4);
+
+            try {
+                sendMfaToken(user,verifyToken);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+
+            return AuthenticationResponse.builder()
+                    .token(null)
+                    .MFAEnabled(user.isMFAEnabled())
+                    .isVerified(user.isVerified())
+                    .build();
+        }
+    }
+*/
 
     @Override
     public AuthenticationResponse authenticate(LoginVM loginVM) {
@@ -254,10 +335,16 @@ public class UserServiceImpl implements UserService {
         var jwtToken = jwtService.generateToken(claims, userPrincipal);
         boolean shouldSendToken = !user.isVerified() || user.isMFAEnabled();
         try {
+
+            //revokeAllTokensByUser(user);
+
             sendAndSaveToken(user, shouldSendToken, jwtToken);
+
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
+
+
 
         return AuthenticationResponse.builder()
                 .token(shouldSendToken ? null : jwtToken)
@@ -265,6 +352,35 @@ public class UserServiceImpl implements UserService {
                 .isVerified(user.isVerified())
                 .build();
     }
+
+
+//    private void revokeAllTokensByUser(User user){
+//        var  validUserTokens = tokenRepository.findAllValidTokenByUser(user.getId());
+//        if(validUserTokens.isEmpty())
+//            return;;
+//
+//            validUserTokens.forEach(token -> {
+//                token.setExpired(true);
+//                token.setRevoked(true);
+//            });
+//
+//            tokenRepository.saveAll(validUserTokens);
+//    }
+
+
+
+//    private void saveUserToken(User user, String jwtToken) {
+//        Token  token = Token.builder()
+//                .user(user)
+//                .createdAt(LocalDateTime.now())
+//                .expiredAt(LocalDateTime.now().plusMinutes(20))
+//                .jwtToken(jwtToken)
+//                .revoked(false)
+//                .expired(false)
+//                .build();
+//
+//        tokenRepository.save(token);
+//    }
 
     private void sendAndSaveToken(User user, boolean sendToken, String jwtToken) throws MessagingException {
         if (sendToken) {
@@ -343,6 +459,8 @@ public class UserServiceImpl implements UserService {
     public Optional<User> getUserWithRoles() {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
     }
+
+
 
     @Transactional
     @Override
@@ -511,6 +629,32 @@ public class UserServiceImpl implements UserService {
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Password reset successfully")
                 .build();
+    }
+
+
+    @Override
+    public PageDTO getPageQueryUsers(Pageable pageable) {
+        Page<User> userPage = findAllUsers(pageable);
+        return PaginationUtil.generatePagination(userPage, getUsersFromPage(userPage));
+    }
+
+
+    public Page<User> findAllUsers(Pageable pageable) {
+
+        Page<User> usersPage = userRepository.findAll(pageable);
+
+        if (usersPage.isEmpty()) {
+            throw new EntityNotFoundException("No users found");
+        }
+
+        return usersPage;
+    }
+
+
+    public List<UserResponse> getUsersFromPage(Page<User> page) {
+        return page.getContent().stream()
+                .map(apiMapper::mapUserToResponse)
+                .collect(Collectors.toList());
     }
 
 

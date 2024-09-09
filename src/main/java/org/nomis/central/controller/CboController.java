@@ -3,6 +3,7 @@ package org.nomis.central.controller;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.CboDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.Cbo;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.CboService;
@@ -61,16 +62,16 @@ public class CboController {
                 .stream().map(CboDTO::fromEntity).collect(Collectors.toList()));
     }
 
-    @GetMapping("/page-query")
-//    @PreAuthorize("hasAnyAuthority('cbo_read', 'general_read', 'admin_read', 'all_permission')")
-    public ResponseEntity<Page<CboDTO>> pageQuery(Pageable pageable) {
-        Page<Cbo> cboPage = cboService.findAll(pageable);
-        List<CboDTO> dtoList = cboPage
-                .stream()
-                .map(CboDTO::fromEntity).collect(Collectors.toList());
-
-        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboPage.getTotalElements()));
-    }
+//    @GetMapping("/page-query")
+////    @PreAuthorize("hasAnyAuthority('cbo_read', 'general_read', 'admin_read', 'all_permission')")
+//    public ResponseEntity<Page<CboDTO>> pageQuery(Pageable pageable) {
+//        Page<Cbo> cboPage = cboService.findAll(pageable);
+//        List<CboDTO> dtoList = cboPage
+//                .stream()
+//                .map(CboDTO::fromEntity).collect(Collectors.toList());
+//
+//        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboPage.getTotalElements()));
+//    }
 
     @PutMapping("/{id}")
 //    @PreAuthorize("hasAnyAuthority('cbo_write', 'admin_write', 'all_permission')")
@@ -85,6 +86,13 @@ public class CboController {
     public ResponseEntity<Boolean> existByCode(@PathVariable String code) {
         return ResponseEntity.ok(cboService.existByCode(code));
     }
+
+
+    @GetMapping( "/page-query")
+    public ResponseEntity<PageDTO> pageQueryCbo(Pageable pageable) {
+        return ResponseEntity.ok(cboService.pageQueryCbo(pageable));
+    }
+
 
 
 
