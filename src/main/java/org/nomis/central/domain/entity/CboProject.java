@@ -11,6 +11,7 @@ import org.nomis.central.domain.dto.CboProjectDTO;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Data
@@ -35,8 +36,7 @@ public class CboProject {
     private Long implementerId;
     @Basic
     @Column(name = "archived")
-    private int archived;
-
+    private int archived=0;
 
     @Basic
     @Column(name = "description")
@@ -93,6 +93,11 @@ public class CboProject {
                 .description(cboProjectDTO.getDescription())
                 .uid(String.valueOf(cboProjectDTO.getUid()))
                 .build();
+    }
+
+    @PrePersist
+    public void setFields(){
+        if(uid == null)uid=String.valueOf(UUID.randomUUID());
     }
 
 

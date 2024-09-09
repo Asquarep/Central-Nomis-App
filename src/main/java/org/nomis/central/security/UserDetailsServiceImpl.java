@@ -9,6 +9,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 import static org.nomis.central.utils.Constants.ARCHIVED;
 import static org.nomis.central.utils.Constants.DEACTIVATED;
 
@@ -42,4 +44,6 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("not found");
         }
     }
+
+
 }

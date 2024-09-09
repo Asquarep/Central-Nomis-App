@@ -57,15 +57,45 @@ public class CboProjectServiceImpl implements CboProjectService {
     public static final int ARCHIVED = 1;
 
     public CboProject save(CboProject cboProject) {
-        repository.findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(cboProject.getCboId(), cboProject.getDonorId(), cboProject.getImplementerId(), UN_ARCHIVED).ifPresent(d -> {
-            throw new EntityAlreadyExistException("Cbo Project already exists");
-        });
-        cboProject.setUid(String.valueOf(UUID.randomUUID()));
-        cboProject.setArchived(UN_ARCHIVED);
-        cboProject = repository.save(cboProject);
 
-        return cboProject;
+        Optional<CboProject> cboProject1 = repository.findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(cboProject.getCboId(),
+                cboProject.getDonorId(),
+                cboProject.getImplementerId(), UN_ARCHIVED);
+
+        if(cboProject1.isPresent()){
+            throw new EntityAlreadyExistException("Cbo Project already exists");
+        }
+
+        cboProject.setUid(UUID.randomUUID().toString());
+        CboProject saveCboProject = repository.save(cboProject);
+
+        log.info("getCboByCboId : {}", saveCboProject.getCboByCboId());
+        log.info("cbo project saved successfully: {}", saveCboProject);
+
+
+        return saveCboProject;
     }
+
+
+
+//    public CboProject createCboProject(CboProjectDTO cboProjectDto) {
+//
+//        Optional<CboProject> existingCboProject = repository
+//                .findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(cboProjectDto.getCboId(),
+//                cboProjectDto.getDonorId(),
+//                cboProjectDto.getImplementerId(), UN_ARCHIVED);
+//
+//        if(existingCboProject.isPresent()){
+//            throw new EntityAlreadyExistException("Cbo Project already exists");
+//        }
+//        CboProject cboProject = mapToCboProject(cboProjectDto);
+//
+//        CboProject saveCboProject = repository.save(cboProject);
+//        log.info("saved to db: {}", saveCboProject);
+//
+//        return saveCboProject;
+//    }
+
 
     @Override
     public List<CboProject> save(List<CboProject> entities) {
@@ -284,10 +314,9 @@ public class CboProjectServiceImpl implements CboProjectService {
 
         List<CboProject> projects;
         if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
-
             projects = repository.findAllByArchived(UN_ARCHIVED);
-        } else {
 
+        } else {
             projects = repository.findByUserIdAndArchivedStatus(currentLoggedInUser.getId(), UN_ARCHIVED);
         }
 
@@ -311,16 +340,13 @@ public class CboProjectServiceImpl implements CboProjectService {
     }
 
 
-
-
-
     public List<CboProjectDTO> getCboProjectsFromPage(Page<CboProject> page) {
         return page.getContent().stream()
                 .map(CboProjectDTO::fromEntity).toList();
 //                .map(this::mapToCboProjectDTO).toList();
     }
 
-    private CboProjectDTO mapToCboProjectDTO(CboProject cboProject){
+    public CboProjectDTO mapToCboProjectDTO(CboProject cboProject){
         CboProjectDTO cboProjectDTO = new CboProjectDTO();
         cboProject.setCboName(cboProject.getCboByCboId().getName());
         cboProject.setDonorName(cboProject.getDonorByDonorId().getName());
@@ -328,6 +354,9 @@ public class CboProjectServiceImpl implements CboProjectService {
         BeanUtils.copyProperties(cboProject, cboProjectDTO);
         return cboProjectDTO;
     }
+
+
+
 
     private CboProject transformCboProjectObject(CboProject cboProject) {
         String cboName = cboProject.getCboByCboId().getName();
