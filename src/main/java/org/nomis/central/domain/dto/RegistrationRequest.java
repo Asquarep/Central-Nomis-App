@@ -35,8 +35,6 @@ public class RegistrationRequest{
     @Pattern(regexp = "^[0-9]+$", message = "Phone number must contain only digits")
     private String phoneNumber;
     private List<String> roles = new ArrayList<>();
-    @NotEmpty(message = "organization is required")
-    @NotBlank(message = "organization is required")
     private String  organizationName;
     private Long organisationId;
     private List<Long> cboProjectIds;
