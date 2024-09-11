@@ -85,10 +85,6 @@ public class SyncServerConfigServiceImpl implements SyncServerConfigService {
 
         List<SyncServerConfig> allConfigs = syncServerConfigRepository.findAll();
 
-        if(allConfigs.isEmpty()){
-            throw new EntityNotFoundException("no sync Config Servers found");
-        }
-
         return ApiResponse.builder()
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("success")
