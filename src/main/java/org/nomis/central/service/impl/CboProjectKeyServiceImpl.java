@@ -9,14 +9,11 @@ import org.nomis.central.repository.CboProjectKeyRepository;
 import org.nomis.central.repository.CboProjectRepository;
 import org.nomis.central.repository.SyncServerConfigRepository;
 import org.nomis.central.service.CboProjectKeyService;
-import org.nomis.central.utils.RSAUtils;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.security.GeneralSecurityException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Optional;
 
 
@@ -29,61 +26,12 @@ public class CboProjectKeyServiceImpl implements CboProjectKeyService {
     private final SyncServerConfigRepository syncServerConfigRepository;
     private final CboProjectRepository cboProjectRepository;
     public static final String KEY_SERVER = "key-server";
-    private final RSAUtils rsaUtils;
+
 
 
     @Override
     public CboProjectKey retrievePublicKeyByCboProjectId(String cboProjectId) {
         return keyRepository.findByCboProjectId(cboProjectId).orElse(null);
-    }
-
-
-    @Override
-    public String getPublicKeyByCboProjectId(String cboProjectId) {
-
-
-
-        CboProjectKey cboProjectKey = retrievePublicKeyByCboProjectId(cboProjectId);
-
-        if (cboProjectKey == null) {
-            // Generate RSA keys
-            HashMap<String, String> keys = rsaUtils.keyGenerateAndReturnKey();
-
-            // Create new CboProjectKey entity
-            cboProjectKey = new CboProjectKey();
-            cboProjectKey.setCboProjectId(cboProjectId);
-            cboProjectKey.setId(java.util.UUID.randomUUID());
-            cboProjectKey.setCreateDate(LocalDateTime.now());
-            cboProjectKey.setPublicKey(keys.get("publicKeyPEM"));
-            cboProjectKey.setPrivateKey(keys.get("privateKeyPEM"));
-
-            // Save the new entity
-            CboProjectKey savedCboProjectKey = Save(cboProjectKey);
-            log.info("Cbo project key saved successfully: {}", savedCboProjectKey);
-
-        }
-
-        // Return the public key
-        return cboProjectKey.getPublicKey();
-    }
-
-    public CboProjectKey Save(CboProjectKey cboProjectKey){
-
-        if(cboProjectKey.getId()==null){
-            cboProjectKey.setId(java.util.UUID.randomUUID());
-        }
-        return keyRepository.save(cboProjectKey);
-    }
-
-
-    public String decrypt(String privateKey, String encryptedMsg){
-        byte[] encryptedBytes = javax.xml.bind.DatatypeConverter.parseBase64Binary(encryptedMsg);
-        try {
-            return rsaUtils.decryptWithPrivateKey(encryptedBytes, privateKey);
-        } catch (GeneralSecurityException e) {
-            e.printStackTrace();
-        }
-        return null;
     }
 
     @Override
@@ -95,7 +43,7 @@ public class CboProjectKeyServiceImpl implements CboProjectKeyService {
 
         Optional<String> cboByCboProjectId = cboProjectRepository.getCboByCboProjectId(cboProjectId);
         if (cboByCboProjectId.isEmpty()){
-          throw  new EntityNotFoundException("Cbo project with " + cboByCboProjectId + "not found ");
+          throw new EntityNotFoundException("Cbo project with " + cboByCboProjectId + "not found ");
         }
 
         CboProjectKey cboProjectKey = retrievePublicKeyByCboProjectId(String.valueOf(cboByCboProjectId));

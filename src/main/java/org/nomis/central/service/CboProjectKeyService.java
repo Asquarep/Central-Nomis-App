@@ -7,12 +7,5 @@ public interface CboProjectKeyService {
 
     CboProjectKey retrievePublicKeyByCboProjectId(String cboProjectId);
 
-    String getPublicKeyByCboProjectId(String cboProjectId);
-
-    CboProjectKey Save(CboProjectKey cboProjectKey);
-
-
-    String decrypt(String privateKey, String encryptedMsg);
-
     ResponseEntity<String> getPublicKey(Long cboProjectId);
 }
