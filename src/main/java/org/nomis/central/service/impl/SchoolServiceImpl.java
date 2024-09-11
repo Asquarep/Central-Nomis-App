@@ -2,6 +2,8 @@ package org.nomis.central.service.impl;
 
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
+import org.apache.catalina.mbeans.MBeanUtils;
+import org.nomis.central.domain.dto.DonorDTO;
 import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SchoolDTO;
 import org.nomis.central.domain.dto.SyncQueueDto;
@@ -36,6 +38,8 @@ public class SchoolServiceImpl implements SchoolService {
     private final SchoolRepository repository;
     private final OrganisationUnitRepository organisationUnitRepository;
     private static final int UNARCHIVED = 0;
+
+
     @Override
     public SchoolDTO findOneSchool(Long id) {
         School school = repository.findById(id).orElse(null);
@@ -45,40 +49,22 @@ public class SchoolServiceImpl implements SchoolService {
 
     @Override
     public SchoolDTO saveSchool(SchoolDTO schoolDTO) {
+
         School school = School.fromDTO(schoolDTO);
+
         OrganisationUnit state = getOrganisationUnit(schoolDTO.getStateId());
         OrganisationUnit lga = getOrganisationUnit(schoolDTO.getLgaId());
         school.setStateUid(UUID.fromString(state.getOrganizationUuid()));
         school.setLgaUid(UUID.fromString(lga.getOrganizationUuid()));
         school.setUid(UUID.randomUUID());
+
         school = repository.save(school);
 
         return getResponseDTO(school);
     }
 
     private SchoolDTO getResponseDTO(School school) {
-        if (school != null) {
-            List<OrganisationUnit> organisationUnitList = organisationUnitRepository.findAll();
-            SchoolDTO responseDTO = SchoolDTO.fromEntity(school);
-            Optional<OrganisationUnit> state = organisationUnitList.stream()
-                    .filter(org -> org.getId() == school.getStateId())
-                    .findFirst();
-            Optional<OrganisationUnit> lga = organisationUnitList.stream()
-                    .filter(org -> org.getId() == school.getLgaId())
-                    .findFirst();
-            state.ifPresent(organisationUnit -> {
-                responseDTO.setStateName(organisationUnit.getName());
-                responseDTO.setStateId(organisationUnit.getId());
-            });
-            lga.ifPresent(organisationUnit -> {
-                responseDTO.setLgaName(organisationUnit.getName());
-                responseDTO.setLgaId(organisationUnit.getId());
-            });
-
-            return responseDTO;
-        }
-
-        return new SchoolDTO();
+        return getSchoolDTO(school);
     }
 
     @Override
@@ -161,7 +147,33 @@ public class SchoolServiceImpl implements SchoolService {
 
     private SchoolDTO mapToSyncQueueDTO(School school) {
         SchoolDTO schoolDTO = new SchoolDTO();
-        BeanUtils.copyProperties(school, schoolDTO);
-        return schoolDTO;
+        School.fromDTO(schoolDTO);
+        return getSchoolDTO(school);
+
+    }
+
+    private SchoolDTO getSchoolDTO(School school) {
+        if (school != null) {
+            List<OrganisationUnit> organisationUnitList = organisationUnitRepository.findAll();
+            SchoolDTO responseDTO = SchoolDTO.fromEntity(school);
+            Optional<OrganisationUnit> state = organisationUnitList.stream()
+                    .filter(org -> org.getId() == school.getStateId())
+                    .findFirst();
+            Optional<OrganisationUnit> lga = organisationUnitList.stream()
+                    .filter(org -> org.getId() == school.getLgaId())
+                    .findFirst();
+            state.ifPresent(organisationUnit -> {
+                responseDTO.setStateName(organisationUnit.getName());
+                responseDTO.setStateId(organisationUnit.getId());
+            });
+            lga.ifPresent(organisationUnit -> {
+                responseDTO.setLgaName(organisationUnit.getName());
+                responseDTO.setLgaId(organisationUnit.getId());
+            });
+
+            return responseDTO;
+        }
+
+        return new SchoolDTO();
     }
 }

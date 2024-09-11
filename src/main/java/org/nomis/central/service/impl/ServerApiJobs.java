@@ -48,9 +48,9 @@ public class ServerApiJobs {
         ObjectMapper mapper = dateUtility.configureObjectMapper();
         SyncServerConfig syncServerConfig = checkFileServerConfig();
 
-        List<String> cboProjectIds = syncQueueTrackerRepository.checkForFileStatusForFacility(PROCESSED);
+        List<String> syncQueueTrackerIds = syncQueueTrackerRepository.checkForFileStatusForFacility(PROCESSED);
 
-        for(String cboProjectId : cboProjectIds) {
+        for(String cboProjectId : syncQueueTrackerIds) {
 
             SyncQueueTracker tracker = syncQueueTrackerRepository.findByCboProjectId(cboProjectId)
                     .orElseThrow(() -> new EntityNotFoundException("cboProjectId not found" ));

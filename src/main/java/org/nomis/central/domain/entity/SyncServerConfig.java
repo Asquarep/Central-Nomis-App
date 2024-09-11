@@ -15,14 +15,13 @@ import java.util.UUID;
 @Table(name = "sync_server_config")
 public class SyncServerConfig extends Audit implements Serializable {
 
+
     @Id
     @Column(name = "id", updatable = false)
-    //@GeneratedValue(strategy = GenerationType.IDENTITY)
     private UUID id;
 
     @Basic
-    @Column(name = "server_name")
-    @JsonIgnore
+    @Column(name = "server_name", unique = true)
     private String serverName;
 
     @Basic
