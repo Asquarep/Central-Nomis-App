@@ -19,6 +19,7 @@ const MatTable = ({ columns = [], data = [],
     customRightButton = false,
     showBackButton = false,
     showDownloadButton = true,
+    downloadButtonCallBackFunction = () => {},
     backButtonCallBackFunction = () => { },
     tableHeader = 'Enter Table Header',
     extraComponents = (<></>),
@@ -119,7 +120,7 @@ const MatTable = ({ columns = [], data = [],
                         </Button>) : <></>}
                         {showDownloadButton && (<Button
                             //export all data that is currently in the table (ignore pagination, sorting, filtering, etc.)
-                            onClick={handleExportData}
+                            onClick={downloadButtonCallBackFunction !== (() => {}) ? downloadButtonCallBackFunction : handleExportData}
                             style={{ border:'none', backgroundColor: '#0B795F', color: '#fff', display:"flex", alignItems: "center",
                                 marginLeft: '10px', marginRight:'10px' }}
                         >

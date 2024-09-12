@@ -22,15 +22,24 @@ const getRequestOptions = async (type) => {
 }
 
 async function getResource (url) {
-    const requestOptions = await getRequestOptions('GET');
+    // const requestOptions = await getRequestOptions('GET');
+    // try {
+    //     return http.get(url, requestOptions).then((response) =>{
+    //         return response.data;
+    //     }).catch((error) => {
+    //     });
+    // } catch (error) {
+    //     console.log(error.message);
+    // }
     try {
-        return http.get(url, requestOptions).then((response) =>{
-            return response.data;
-        }).catch((error) => {
+        const requestOptions = await getRequestOptions("GET");
+        const response = await http.get(url, {
+          ...requestOptions
         });
-    } catch (error) {
-        console.log(error.message);
-    }
+        return response.data;
+      } catch (error) {
+        // throw new Error(`Failed to get resource to ${url}`);
+      }
 }
 
 async function getResourceWithExtraOptions(url, extraOptions) {
@@ -54,7 +63,7 @@ async function postResource(url, body, extraOptions = {}) {
     });
     return response.data;
   } catch (error) {
-    throw new Error(`Failed to post resource to ${url}`);
+    // throw new Error(`Failed to post resource to ${url}`);
   }
 }
 
@@ -66,7 +75,6 @@ async function postUnauthenticatedResource (url, body) {
         }).catch((error) => {
         });
     } catch (error) {
-        console.log(error);
     }
 
 
@@ -80,7 +88,6 @@ async function putResource (url, body, extraOptions) {
         }).catch((error) => {
         });
     } catch (error) {
-        console.log(error);
     }
 
 
@@ -94,6 +101,5 @@ async function deleteResource (url, extraOptions) {
         }).catch((error) => {
         });
     } catch (error) {
-        console.log(error);
     }
 }

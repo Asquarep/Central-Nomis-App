@@ -114,6 +114,29 @@ const CboProjects = () => {
       [],
    );
 
+   const downloadAsJson = () => {
+      apiHelper.getResource(`${url}cbo-projects/exportFile`)
+      .then(
+         // (response) => {
+         // const responseData = response
+         // let blob = new Blob([responseData], {type: "application/json"});
+         // FileSaver.saveAs(blob, `Cbo-projects.json`);
+         (response) => {
+            try {
+                const element = document.createElement("a");
+                //create new json file
+                const file = new Blob([JSON.stringify(response, null, 2)], {type: 'text/json'});
+                element.href = URL.createObjectURL(file);
+                element.download = `Cbo_Projects.json`;
+                document.body.appendChild(element); // Required for this to work in FireFox
+                element.click();
+        
+            } catch (err) {
+                console.error('Unable to download:', err);
+            }
+     })
+   }
+
    return (
       <>
          <CustomConfirmationModal showModal={openDeleteModal} toggleModal={toggleDeleteModal}
@@ -128,6 +151,7 @@ const CboProjects = () => {
                columns={columns}
                // data={userlist}
                data={fetchedCboProjectList}
+               downloadButtonCallBackFunction={() => downloadAsJson()}
                customRightButton={true}
                customRightButtonIcon={<AddOutlinedIcon />}
                customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}

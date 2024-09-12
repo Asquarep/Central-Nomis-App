@@ -190,7 +190,6 @@ const VerticalNav = memo((props) => {
   const GetMenusWithChildren = (menu) => {
     apiHelper.getResource(`${url}menu/all?withChild=false`, {})
     .then((res)=> {
-      console.log("logged res: ", res);
       const sorted = sortMenuItems(res)
       setMenuTree(sorted);
     }).catch((error) => {

@@ -48,12 +48,12 @@ public class ServerApiJobs {
         ObjectMapper mapper = dateUtility.configureObjectMapper();
         SyncServerConfig syncServerConfig = checkFileServerConfig();
 
-        List<String> syncQueueTrackerIds = syncQueueTrackerRepository.checkForFileStatusForFacility(PROCESSED);
+        List<String> cboProjectIds = syncQueueTrackerRepository.checkForFileStatusForFacility(PROCESSED);
 
-        for(String cboProjectId : syncQueueTrackerIds) {
+        for(String cboProjectId : cboProjectIds) {
 
-            SyncQueueTracker tracker = syncQueueTrackerRepository.findByCboProjectId(cboProjectId)
-                    .orElseThrow(() -> new EntityNotFoundException("cboProjectId not found" ));
+//            SyncQueueTracker tracker = syncQueueTrackerRepository.findByCboProjectId(syncQueueTrackerId)
+//                    .orElseThrow(() -> new EntityNotFoundException("cboProjectId not found" ));
 
             HttpHeaders headers = new HttpHeaders();
             ResponseEntity<List> responseEntity;
@@ -62,7 +62,7 @@ public class ServerApiJobs {
             HttpEntity<String> entity = new HttpEntity<>(headers);
 
 
-            String apiUrl = syncServerConfig.getUrl() + FILE_PROCESSING_STATUS_API + tracker.getCboProjectId();
+            String apiUrl = syncServerConfig.getUrl() + FILE_PROCESSING_STATUS_API + cboProjectId;
             log.info("apiUrl {}", apiUrl);
             RestTemplate restTemplate = new RestTemplate();
 

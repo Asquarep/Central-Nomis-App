@@ -234,7 +234,7 @@ public class CboProjectServiceImpl implements CboProjectService {
                 .map(Permission::getName)
                 .collect(Collectors.toSet());
 
-        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+        if (permissions.contains("all_permission")) {
             return repository.findAllByArchived(UN_ARCHIVED, pageable);
         }else {
             return repository.findByUserIdAndArchived(currentLoggedInUser.getId(), UN_ARCHIVED, pageable);
@@ -313,7 +313,7 @@ public class CboProjectServiceImpl implements CboProjectService {
                 .collect(Collectors.toSet());
 
         List<CboProject> projects;
-        if (permissions.contains("admin_read") || permissions.contains("all_permission")) {
+        if (permissions.contains("all_permission")) {
             projects = repository.findAllByArchived(UN_ARCHIVED);
 
         } else {

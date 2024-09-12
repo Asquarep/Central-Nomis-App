@@ -598,6 +598,7 @@ return (
                     <FormControl sx={{ m: 0, width: "100%" }}>
                       <Form.Label>CBO Projects</Form.Label>
                       <DualListBox
+                        disabled={disabled}
                         canFilter
                         options={cboProjects}
                         onChange={handleChangeCboProjects}

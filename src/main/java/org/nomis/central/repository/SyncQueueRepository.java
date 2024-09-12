@@ -44,7 +44,7 @@ public interface SyncQueueRepository extends JpaRepository<SyncQueue,Long> {
             "            FROM sync_queue sq  \n" +
             "            INNER JOIN cbo_project cpm ON cpm.uid=sq.cbo_project_id  \n" +
             "            INNER JOIN (select implementer_id, count(id) as count from cbo_project group by implementer_id) expected_cpm  \n" +
-            "            on expected_cpm.implementer_id = cpm.id  \n" +
+            "            on expected_cpm.implementer_id = cpm.implementer_id  \n" +
             " join implementer ip on cpm.implementer_id = ip.id\n" +
             "         WHERE cbo_project_id IN (?1) \n" +
             " AND sq.date_created > ?2 AND sq.date_created <= ?3  \n" +

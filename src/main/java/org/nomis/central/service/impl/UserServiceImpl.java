@@ -196,6 +196,9 @@ public class UserServiceImpl implements UserService {
 
     }
     private void AssignUserToCBOProjects(RegistrationRequest request, User user) {
+        if (user.getId() != 0){
+            applicationUserCboProjectRepository.deleteByApplicationUserId(user.getId());
+        }
         Set<ApplicationUserCboProject> appUserCboProjects = request.getCboProjectIds().stream()
                 .map(cboProjectId-> {
                     ApplicationUserCboProject applicationUserCboProject = new ApplicationUserCboProject();

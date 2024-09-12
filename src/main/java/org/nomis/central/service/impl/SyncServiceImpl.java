@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -68,6 +69,7 @@ public class SyncServiceImpl  implements SyncService {
             MultipartFile file, String cboProjectId) throws IOException {
 
         log.info("entering the upload method in the serviceImpl....");
+        log.info("GENKEY.... {}", genKey);
 
         if (file == null) {
             return getNumberOfFilesSynced(genKey);
@@ -263,8 +265,12 @@ public class SyncServiceImpl  implements SyncService {
         HttpEntity<byte[]> request = new HttpEntity<>(data, headers);
         SyncServerConfig syncServerConfig = findByServerName(FILE_SERVER);
 
-        String apiUrl = syncServerConfig.getUrl() + API_URL + "/%s/%s/%s/%s/%s";
-        apiUrl = String.format(apiUrl, cboProjectId, fileDetail.getHistory(), fileDetail.getTracker(), fileDetail.getFileName(), fileDetail.getGenKey());
+        String apiUrl = syncServerConfig.getUrl() + API_URL + "/%s/%s/%s/%s?generationKey=%s";
+        apiUrl = String.format(apiUrl, cboProjectId,
+                fileDetail.getHistory(), fileDetail.getTracker(),
+                fileDetail.getFileName(),
+                URLEncoder.encode(fileDetail.getGenKey(), java.nio.charset.StandardCharsets.UTF_8)
+        );
         log.info("apiUrl {}", apiUrl);
 
         RestTemplate restTemplate = new RestTemplate();
