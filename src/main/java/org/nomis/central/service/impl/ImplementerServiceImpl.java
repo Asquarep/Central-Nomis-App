@@ -15,23 +15,20 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class ImplementerServiceImpl implements ImplementerService {
-
     private final ImplementerRepository implementerRepository;
-
     public static final int UN_ARCHIVED = 0;
     public static final int ARCHIVED = 1;
 
     @Override
     public List<ImplementerDTO> getAllImplementers() {
         return implementerRepository.findAll().stream()
-                .map(each -> ImplementerDTO.fromEntity(each)).collect(Collectors.toList());
+                .map(ImplementerDTO::fromEntity).toList();
     }
 
     @Override

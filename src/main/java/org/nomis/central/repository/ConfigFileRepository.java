@@ -15,4 +15,6 @@ public interface ConfigFileRepository extends JpaRepository<ConfigFile, String> 
     Optional<ConfigFile> findByIdAndActive(String id, boolean active);
 
     List<ConfigFile> findAllByOrderByCreatedAtDesc();
+
+    List<ConfigFile> findAllByVersion(String version);
 }

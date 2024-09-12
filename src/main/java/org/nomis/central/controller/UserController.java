@@ -10,6 +10,7 @@ import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -20,14 +21,10 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
-public class                   UserController {
-
+public class UserController {
     private final UserService userService;
-
     //Versioning through URI Path
     private static final String BASE_VERSION = "/api/v1/users";
-
-
 
     @GetMapping(BASE_VERSION + "/{userUuid}")
     public ResponseEntity<ApiResponse> getUserByUserUuId(@PathVariable UUID userUuid){
@@ -44,6 +41,7 @@ public class                   UserController {
 
 
     @GetMapping(BASE_VERSION)
+    @PreAuthorize("hasAnyAuthority('admin_read', 'admin_write', 'all_permission')")
     public ResponseEntity<ApiResponse> getAllUsers(){
         return ResponseEntity.ok(userService.getAllUsers());
     }
@@ -65,8 +63,8 @@ public class                   UserController {
 
     @PostMapping(BASE_VERSION + "/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid ManagedUserVM Request) throws MessagingException {
-        return ResponseEntity.ok(userService.register(Request));
+    public ResponseEntity<ApiResponse> register(@RequestBody  @Valid ManagedUserVM request) throws MessagingException {
+        return ResponseEntity.ok(userService.register(request));
     }
 
     @DeleteMapping(BASE_VERSION + "/{userUuid}")

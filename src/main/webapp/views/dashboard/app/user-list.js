@@ -120,8 +120,8 @@ const UserList = () => {
             size: 150,
          },
          {
-            accessorKey: 'username', //normal accessorKey
-            header: 'UserName',
+            accessorKey: 'email', //normal accessorKey
+            header: 'Email',
             size: 200,
          },
          {

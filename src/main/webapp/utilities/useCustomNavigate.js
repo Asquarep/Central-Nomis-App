@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { IndexRouters } from "../router";
 import { DefaultRouter } from "../router/default-router";
+import { SimpleRouter } from "../router/simple-router";
 import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -13,6 +14,8 @@ const useCustomNavigate = () => {
     const navigate = useNavigate()
     const [allAvailableRoutes, setAllAvailableRoutes] = useState([])
     const allRoutes = [...DefaultRouter[0].children, ...IndexRouters];
+    const simpleRoutes = [...SimpleRouter];
+    // const simpleRoutes = [];
 
     useEffect(()=> {
       if (allRoutes !== null && allRoutes !== undefined && allRoutes.length > 0){
@@ -27,7 +30,17 @@ const useCustomNavigate = () => {
     
     
     const confirmAccess = (path) => {
-      const route = allAvailableRoutes.find((one) => one.path === path);
+      if (path.startsWith("../")){
+        path = path.substring(3, path.length)
+      }
+      let route;
+
+      route = simpleRoutes.find((one) => one.path === path)
+      if (route !== null && route !== undefined) {
+        return true;
+      }
+
+      route = allAvailableRoutes.find((one) => one.path === path);
       if (!route) {
         return false;
       }

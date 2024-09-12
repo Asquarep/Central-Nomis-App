@@ -56,10 +56,12 @@ const SyncConfig = (props) => {
     apiHelper
       .getResource(`${url}config-file/${row ? row.id : latestConfig.id}`)
       .then((response) => {
+        console.log("CONF: ", response);
         const element = document.createElement("a");
-        const file = new Blob([response], {type: 'text/plain'});
+        // const file = new Blob([response], {type: 'text/json'});
+        const file = new Blob([JSON.stringify(response, null, 2)], {type: 'text/json'})
         element.href = URL.createObjectURL(file);
-        element.download = `nomis_sync_config_version${row ? row.id : latestConfig.version}.json`;
+        element.download = `nomis_sync_config_version_${row ? row.id : latestConfig.version}.json`;
         document.body.appendChild(element); // Required for this to work in FireFox
         element.click();
       })
@@ -176,7 +178,7 @@ const ExtraComponents = () => {
           customRightButtonIcon={<AddOutlinedIcon />}
           customRightButtonStyles={{ bgcolor: '#0B795F', color: '#fff' }}
           customRightButtonText={'Add Config'}
-          tableHeader={'User Management'}
+          tableHeader={'Sync Configuration Management'}
           customRightButtonCallBackFunction={(e)=>doNavigate('../system-configuration/createUser')}
           actionMenuItems={menuItems}
           showDownloadButton={false}

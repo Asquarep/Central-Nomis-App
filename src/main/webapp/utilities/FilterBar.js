@@ -45,7 +45,7 @@ const Filter = () => {
         marginTop: "12px",
       }}
     >
-      <Grid container spacing={2} alignItems="center" justifyContent="center">
+      <Grid container spacing={2} alignItems="center" justifyContent="flex-start">
         <Grid item xs={12} sm={6} md={2.3}>
           <FormControl fullWidth style={{ backgroundColor: "white" }}>
             <InputLabel style={{ fontSize: "14px" }}>Funding Agency</InputLabel>

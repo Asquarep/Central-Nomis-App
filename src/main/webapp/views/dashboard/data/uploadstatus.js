@@ -1,4 +1,4 @@
-import { React, useMemo } from "react";
+import { React, useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 // import Tab from '@mui/material/Tab';
 // import TabContext from '@mui/lab/TabContext';
@@ -9,202 +9,313 @@ import MatTablePage from "../../../utilities/MatTablePage";
 import AddOutlinedIcon from "@mui/icons-material/AddOutlined";
 import UploadIcon from '@mui/icons-material/Upload';
 import useCustomNavigate from '../../../utilities/useCustomNavigate'
-
-const uploadstatus = [
-  {
-    datafile: "Week 1_OVC.json",
-    description: "Week 1 OVC beneficiaries data upload as at 22/05",
-    uploaddate: "2024-05-30",
-    processedfile: 12,
-    uploadedfiles: 13,
-    uploadedby: "Abiodun Aamal",
-    syncstatus: "Success",
-    action: "pending",
-  },
-  {
-    datafile: "Week 2_OVC.json",
-    description: "Week 2 OVC beneficiaries data upload as at 29/05",
-    uploaddate: "2024-06-06",
-    processedfile: 15,
-    uploadedfiles: 17,
-    uploadedby: "Ahmed Musa",
-    syncstatus: "Failed",
-    action: "completed",
-  },
-  {
-    datafile: "Week 3_OVC.json",
-    description: "Week 3 OVC beneficiaries data upload as at 05/06",
-    uploaddate: "2024-06-13",
-    processedfile: 14,
-    uploadedfiles: 14,
-    uploadedby: "Ngozi Okoro",
-    syncstatus: "Success",
-    action: "pending",
-  },
-  {
-    datafile: "Week 4_OVC.json",
-    description: "Week 4 OVC beneficiaries data upload as at 12/06",
-    uploaddate: "2024-06-20",
-    processedfile: 11,
-    uploadedfiles: 12,
-    uploadedby: "Ibrahim Ali",
-    syncstatus: "Success",
-    action: "pending",
-  },
-  {
-    datafile: "Week 5_OVC.json",
-    description: "Week 5 OVC beneficiaries data upload as at 19/06",
-    uploaddate: "2024-06-27",
-    processedfile: 13,
-    uploadedfiles: 15,
-    uploadedby: "Fatima Bello",
-    syncstatus: "Failed",
-    action: "completed",
-  },
-  {
-    datafile: "Week 6_OVC.json",
-    description: "Week 6 OVC beneficiaries data upload as at 26/06",
-    uploaddate: "2024-07-04",
-    processedfile: 10,
-    uploadedfiles: 11,
-    uploadedby: "Bola Ade",
-    syncstatus: "Success",
-    action: "pending",
-  },
-  {
-    datafile: "Week 7_OVC.json",
-    description: "Week 7 OVC beneficiaries data upload as at 03/07",
-    uploaddate: "2024-07-11",
-    processedfile: 16,
-    uploadedfiles: 18,
-    uploadedby: "Chidi Nwosu",
-    syncstatus: "Failed",
-    action: "completed",
-  },
-  {
-    datafile: "Week 8_OVC.json",
-    description: "Week 8 OVC beneficiaries data upload as at 10/07",
-    uploaddate: "2024-07-18",
-    processedfile: 13,
-    uploadedfiles: 14,
-    uploadedby: "Joyce Eze",
-    syncstatus: "Success",
-    action: "pending",
-  },
-  {
-    datafile: "Week 9_OVC.json",
-    description: "Week 9 OVC beneficiaries data upload as at 17/07",
-    uploaddate: "2024-07-25",
-    processedfile: 12,
-    uploadedfiles: 12,
-    uploadedby: "Samuel Johnson",
-    syncstatus: "Scheduled",
-    action: "pending",
-  },
-];
+import { apiHelper } from "../../../apiHelpers/apiHelper";
+import { url } from "../../../api";
+import { FaEye } from "react-icons/fa";
+import { Badge } from "react-bootstrap";
+import moment from "moment";
+import DashboardDataFilter from "../../../components/setting/elements/DashboardDataFilter";
+import { debounce } from "../../../utilities/CustomMethods";
 
 const UploadStatus = () => {
+  // current view
+  const [currentPage, setCurrentPage] = useState('ip')
+  // current view states
+  const [selectedIp, setSelectedIp] = useState(null)
+  const [selectedCboProject, setSelectedCboProject] = useState(null)
+  const [selectedQueue, setSelectedQueue] = useState(null)
+  const [selectedFile, setSelectedFile] = useState(null)
 
-  const customNavigate = useCustomNavigate();
+  const [loading, setLoading] = useState(false)
+  // current page content
+  const [uploadstatusByIp, setUploadStatusByIp] = useState([])
+  const [uploadstatusByCboProject, setUploadStatusByCboProject] = useState([])
+  const [uploadstatusBySyncQueue, setUploadStatusBySyncQueue] = useState([])
+  const [uploadedFiles, setUploadedFiles] = useState([])
+  const [dateRange, setDateRange] = useState([])
+
+  const customNavigate = useCustomNavigate()
   const doNavigate = (link) => {
      console.log(link);
      customNavigate(link);
   }
 
+  const GetUploadstatusAllIps =() => {
+    apiHelper.getResource(`${url}sync-queue/count/ip`)
+    .then((res) => {
+      setUploadStatusByIp(res)
+    })
+  }
+  const GetUploadstatusByIp = () => {
+    apiHelper.getResource(`${url}sync/implementer/sync-catalogue?implementerId=${selectedIp.ipCode}`)
+    .then((res) => {
+      setUploadStatusByCboProject(res)
+    })
+  }
+  const GetUploadstatusByCboProject =() => {
+    apiHelper.getResource(`${url}sync/cboProject/sync-catalogue?cboProjectId=${selectedCboProject.ipCode}`)
+    .then((res) => {
+      setUploadStatusBySyncQueue(res)
+    })
+  }
+  const GetUploadstatusForSyncQueueFiles =() => {
+    apiHelper.getResource(`${url}sync-queue/tracker/queue/${selectedQueue.syncQueueUuid}`)
+    .then((res) => {
+      setUploadedFiles(res)
+    })
+  }
 
-  const columns = useMemo(
+  useEffect(()=> {
+    switch (currentPage) {
+      case "ip":
+        GetUploadstatusAllIps()
+        break;
+      case "cboProject":
+        GetUploadstatusByIp()
+        break;
+      case "syncQueue":
+        GetUploadstatusByCboProject()
+        break;
+      case "syncQueueFiles":
+        GetUploadstatusForSyncQueueFiles()
+        break;
+      default:
+        break;
+    }
+
+  },[currentPage])
+
+  const ipColumns = useMemo(
     () => [
+      // {
+      //   accessorKey: "ipCode",
+      //   header: "Implementing Partner Code",
+      //   size: 150,
+      // },
       {
-        accessorKey: "datafile",
-        header: "Data file",
+        accessorKey: "ipName",
+        header: "Implementing Partner",
         size: 150,
       },
       {
-        accessorKey: "description",
-        header: "Description",
+        accessorKey: "expectedCount",
+        header: "Expected Uploaded CBO Projects",
         size: 150,
       },
       {
-        accessorKey: "uploaddate",
-        header: "Upload Date",
-        size: 150,
-      },
-      {
-        accessorKey: "processedfile",
-        header: "Processed Files",
+        accessorKey: "facilityCount",
+        header: "Actual Uploaded CBO Projects",
         size: 120,
       },
       {
-        accessorKey: "uploadedfiles",
-        header: "Uploaded Files",
-        size: 120,
-      },
-      {
-        accessorKey: "uploadedby",
-        header: "Uploaded By",
-        size: 150,
-      },
-      {
-        accessorKey: "syncstatus",
-        header: "Sync Status",
+        accessorKey: "percentage",
+        header: "Upload Percentage (%)",
         size: 150,
         Cell: ({ cell }) => (
           <Box
-            component="span"
-            sx={(theme) => {
-              const value = cell.getValue();
-              let backgroundColor;
-              let color;
-
-              switch (value) {
-                case "Success":
-                  backgroundColor = "rgba(100, 167, 11, 0.2)";
-                  color = "#0B795F";
-                  break;
-                case "Failed":
-                  backgroundColor = "rgba(244, 91, 105, 0.2)";
-                  color = "#F45B69";
-                  break;
-                case "Scheduled":
-                  backgroundColor = "rgba(0, 123, 255, 0.2)";
-                  color = "#007BFF";
-                  break;
-                default:
-                  backgroundColor = "transparent";
-                  color = "inherit";
-              }
-
-              return {
-                backgroundColor,
-                borderRadius: "0.25rem",
-                color,
-                maxWidth: "9ch",
-                p: "0.25rem",
-              };
-            }}
-          >
-            {cell.getValue()}
-          </Box>
+              component="span"
+              sx={{display: 'flex', justifyContent:'flex-start', alignItems:'center'}}
+           >
+              {(cell.row.original.facilityCount / cell.row.original.expectedCount)*100}
+           </Box>
         ),
       },
     ],
     []
   );
+  const cboColumns = useMemo(
+    () => [
+      {
+        accessorKey: "ipName",
+        header: "CBO Project Name",
+        size: 150,
+      },
+      {
+        accessorKey: "lastSyncDate",
+        header: "Date Of Last Sync",
+        size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
+      },
+      {
+        accessorKey: "syncStatus",
+        header: "Sync Status",
+        size: 120,
+      },
+      {
+        accessorKey: "syncedBy",
+        header: "Synced By",
+        size: 120,
+      }
+      
+    ],
+    []
+  );
+  const syncQueueColumns = useMemo(
+    () => [
+      // {
+      //   accessorKey: "ipCode",
+      //   header: "CBO Project Code",
+      //   size: 150,
+      // },
+      {
+        accessorKey: "ipName",
+        header: "CBO Project Name",
+        size: 150,
+      },
+      {
+        accessorKey: "lastSyncDate",
+        header: "Date Of Sync",
+        size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
+      },
+      {
+        accessorKey: "syncStatus",
+        header: "Sync Status",
+        size: 120,
+      },
+      {
+        accessorKey: "success",
+        header: "File Status",
+        size: 120,
+        Cell: ({ cell }) => (
+            <div style={{ display: "flex", flexDirection: "row", justifyContent: "flex-start", alignItems:"center" }}>
+                <Badge bg="success">{cell.row.original?.success || 0}</Badge>
+                <Badge style={{ marginLeft: "5px" }} bg="danger">{cell.row.original?.error || 0}</Badge>
+            </div>
+        ),
+      },
+      
+    ],
+    []
+  );
+  const syncQueueFilesColumns = useMemo(
+    () => [
+      {
+        accessorKey: "fileName",
+        header: "File Name",
+        size: 150,
+      },
+      {
+        accessorKey: "recordSize",
+        header: "Record Size (MB)",
+        size: 150,
+      },
+      {
+        accessorKey: "timeCreated",
+        header: "Date of Sync",
+        size: 150,
+        Cell: ({ cell }) => (
+          <div>{moment(cell.getValue()).format("LLLL")}</div>
+        )
+      },
+      {
+        accessorKey: "status",
+        header: "Status",
+        size: 120,
+      }
+    ],
+    []
+  );
+
+  const ipMenuItems = [
+    {
+       display: "View CBO Projects",
+       handleClick: (data) => {
+        setSelectedIp(data)
+        setCurrentPage('cboProject')
+      },
+       icon: <FaEye/>
+    }
+  ]
+  const cboProjectMenuItems = [
+    {
+       display: "View Sync History",
+       handleClick: (data) => {
+        console.log("data: ", data);
+        setSelectedCboProject(data)
+        setCurrentPage('syncQueue')
+      },
+       icon: <FaEye/>
+    }
+  ]
+  const syncQueueMenuItems = [
+    {
+       display: "View Files",
+       handleClick: (data) => {
+        setSelectedQueue(data)
+        setCurrentPage('syncQueueFiles')
+      },
+       icon: <FaEye/>
+    }
+  ]
+  const syncFilesMenuItems = [
+    {
+       display: "View Errors",
+       handleClick: (data) => {
+        selectedFile(data)
+        setCurrentPage('syncQueueFiles')
+       },
+       disabled: true,
+       icon: <FaEye/>
+    }
+  ]
+
+  // Debounced version of setDateRange with a delay. this prevents the API from DoS attacks 
+  const debouncedSetDateRange = debounce((range) => {
+    setDateRange(range);
+  }, 700);
+
+  // Original function
+  const fetchDashboardDataForSelectedWeek = (range) => {
+      debouncedSetDateRange(range);
+  };
+
 
   return (
     <div>
-      <Box sx={{ paddingY: "20px" }}>
+      {/* <DashboardDataFilter callBackFunction={fetchDashboardDataForSelectedWeek} disabled={currentPage !== 'ip'} /> */}
+      {currentPage === 'ip' && <Box sx={{ paddingY: "20px" }}>
         <MatTablePage
-          columns={columns}
-          data={uploadstatus}
-          customRightButton={true}
-          customRightButtonIcon={<UploadIcon />}
-          customRightButtonStyles={{ bgcolor: "#0B795F", color: "#fff" }}
-          customRightButtonText={"Upload Files"}
-          tableHeader={"Upload Summary"}
-          customRightButtonCallBackFunction={(e)=>doNavigate('/data/uploaddata')}
+          columns={ipColumns}
+          data={uploadstatusByIp}
+          actionMenuItems={ipMenuItems}
+          tableHeader={"Upload Summary By Implementing Partner"}
         />
-      </Box>
+      </Box>}
+      {currentPage === 'cboProject' && <Box sx={{ paddingY: "20px" }}>
+        <MatTablePage
+          columns={cboColumns}
+          data={uploadstatusByCboProject}
+          actionMenuItems={cboProjectMenuItems}
+          showBackButton={true}
+          backButtonCallBackFunction={() => setCurrentPage('ip')}
+          tableHeader={`Upload Summary By CBO Projects in ${selectedIp.ipName}`}
+        />
+      </Box>}
+      {currentPage === 'syncQueue' && <Box sx={{ paddingY: "20px" }}>
+        <MatTablePage
+          columns={syncQueueColumns}
+          data={uploadstatusBySyncQueue}
+          actionMenuItems={syncQueueMenuItems}
+          showBackButton={true}
+          backButtonCallBackFunction={() => setCurrentPage('cboProject')}
+          tableHeader={`Upload History Of ${selectedCboProject.ipName || 'CBO'}`}
+        />
+      </Box>}
+      {currentPage === 'syncQueueFiles' && <Box sx={{ paddingY: "20px" }}>
+        <MatTablePage
+          columns={syncQueueFilesColumns}
+          data={uploadedFiles}
+          actionMenuItems={syncFilesMenuItems}
+          showBackButton={true}
+          backButtonCallBackFunction={() => setCurrentPage('syncQueue')}
+          tableHeader={`Upload Files ${selectedCboProject.ipName}`}
+        />
+      </Box>}
     </div>
   );
 };

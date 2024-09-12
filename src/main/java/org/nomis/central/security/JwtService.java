@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
+import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -137,20 +138,17 @@ public class JwtService {
     }
 
     private String getPermissionsFromClaims(Claims claims){
-        //Get all user roles
-        List<Role> roles = roleRepository.findAllInRolesCodes(Arrays.stream(claims.get(AUTHORITIES_KEY).toString().split(","))
-                .collect(Collectors.toSet()));
-        String permits="";
         //Get all user permissions
+        List<String> auths = (List<String>) claims.get(AUTHORITIES_KEY);
+        String permits="";
+        List<Role> roles = roleRepository.findAllInRolesCodes(new HashSet<>(auths));
+
         for (Role role : roles) {
             if(!StringUtils.isEmpty(permits)) {
                 permits = permits +",";
             }
-            permits = permits + role.getPermissions().stream().map(Permission::getName).collect(Collectors.joining(","));
+            permits = permits + role.getPermissions().stream().map(Permission::getCode).collect(Collectors.joining(","));
         }
-        //check if no permission then it must be an ordinary user so assign the role as user authority
-        if(StringUtils.isEmpty(permits))permits = claims.get(AUTHORITIES_KEY).toString();
-
         return permits;
     }
 }

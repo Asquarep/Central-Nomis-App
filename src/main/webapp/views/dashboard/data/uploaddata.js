@@ -205,21 +205,13 @@ const UploadData = (props) => {
           if (zipEntry.name.startsWith('meta_data')) {
             zip.file(zipEntry.name).async('string').then(function (content) {
               const metaDataAsJson = JSON.parse(content);
-              // console.log(metaDataAsJson);
-              // if (metaDataAsJson.datimId === null || metaDataAsJson.datimId !== selectedFacilityDatimId) {
-              //   setDatimIdError(`Datim Id error: Datim id in file ${metaDataAsJson.datimId} does not match the selected facility's datim id: ${selectedFacilityDatimId}.`);
-              // } else {
-              //   setDatimIdError("");
-              //   // setDataJsonFile(metaDataAsJson);
-              //   datimIdMatches.current = true;
-              // }
               dataJsonFile2.current = metaDataAsJson;
               // apiHelper.postResource(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
               axios.post(`${url}sync/upload?cboProjectId=${selectedCboId}`, new FormData(),
                 {
                   headers: {
-                    // "Authorization": `Bearer ${token}`,
-                    // genKey: metaDataAsJson.key,
+                    "Authorization": `Bearer ${getToken()}`,
+                    genKey: metaDataAsJson.genKey,
                     // appKey: metaDataAsJson.appKey,
                     version: metaDataAsJson.version
                   }
@@ -515,8 +507,20 @@ const UploadData = (props) => {
           variant="secondary"
           style={{ width: "150px", borderRadius: "8px", marginLeft: "8px", backgroundColor: "#0C795E" }}
           onClick={handleSubmit}
+          disabled={saving || alreadyUploaded.length === folderContainingFiles.length}
         >
-          Upload
+          {saving ? <>
+                        <Spinner size="sm"/>
+                        <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px", height: "40px" }}>
+                            {' '}Uploading...
+                        </span>
+                    </> : <>
+                        {(alreadyUploaded.length !== 0 && alreadyUploaded.length === folderContainingFiles.length) ?
+                            <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Uploaded</span>
+                            : <span style={{ textTransform: "capitalize ", color: "#fff", fontSize: "18px" }}>Upload</span>}
+
+                    </>}
+          {/* Upload */}
         </Button>
       </div>
     </Box>

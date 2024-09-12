@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nomis.central.domain.entity.Donor;
 import org.nomis.central.exception.EntityAlreadyExistException;
+import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.DonorRepository;
 import org.nomis.central.service.DonorService;
 import org.springframework.data.domain.Page;
@@ -74,7 +75,7 @@ public class DonorServiceImpl implements DonorService {
             }
         });
 
-        return (List<Donor>) repository.saveAll(donors);
+        return repository.saveAll(donors);
     }
 
     @Override
@@ -91,7 +92,7 @@ public class DonorServiceImpl implements DonorService {
             entity.setId(optional.get().getId());
             return repository.save(entity);
         }
-        return null;
+        throw new EntityNotFoundException("Donor not found by id "+id);
     }
 
     @Override

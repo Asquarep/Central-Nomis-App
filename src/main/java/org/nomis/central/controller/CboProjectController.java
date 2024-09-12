@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.CboProjectDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.CboProject;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CboProjectRepository;
@@ -66,7 +67,10 @@ public class CboProjectController {
 
     @GetMapping
 //    @PreAuthorize("hasAnyAuthority('cbo_project_read', 'general_read', 'admin_read', 'all_permission')")
-    public ResponseEntity<List<CboProjectDTO>> getCboProjects(@RequestParam(required = false, defaultValue = "0") Long cboId, @RequestParam(required = false, defaultValue = "0") Long donorId, @RequestParam(required = false, defaultValue = "0") Long implementerId, @PageableDefault(30) Pageable pageable) {
+    public ResponseEntity<List<CboProjectDTO>> getCboProjects(@RequestParam(required = false, defaultValue = "0") Long cboId,
+                                                              @RequestParam(required = false, defaultValue = "0") Long donorId,
+                                                              @RequestParam(required = false, defaultValue = "0") Long implementerId,
+                                                              @PageableDefault(30) Pageable pageable) {
         Page<CboProject> page = cboProjectService.getCboProjects(cboId, donorId, implementerId, pageable);
 //        HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         HttpHeaders headers = new HttpHeaders();
@@ -74,14 +78,8 @@ public class CboProjectController {
     }
 
     @GetMapping("/page-query")
-//    @PreAuthorize("hasAnyAuthority('cbo_project_read', 'general_read', 'admin_read', 'all_permission')")
-    public ResponseEntity<Page<CboProjectDTO>> pageQuery(Pageable pageable) {
-        Page<CboProject> cboProjectPage = cboProjectService.findAll(pageable);
-        List<CboProjectDTO> dtoList = cboProjectPage
-                .stream()
-                .map(CboProjectDTO::fromEntity).collect(Collectors.toList());
-
-        return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, cboProjectPage.getTotalElements()));
+    public ResponseEntity<PageDTO> pageQuery(Pageable pageable) {
+        return ResponseEntity.ok(cboProjectService.getPageQuery(pageable));
     }
 
 

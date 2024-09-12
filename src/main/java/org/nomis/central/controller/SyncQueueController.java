@@ -2,16 +2,20 @@ package org.nomis.central.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.nomis.central.domain.dto.SyncPerFacility;
 import org.nomis.central.domain.dto.SyncQueueDto;
 import org.nomis.central.domain.dto.SyncQueueTrackerDto;
 import org.nomis.central.domain.entity.SyncQueueTracker;
+import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.SyncQueueService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -46,10 +50,32 @@ public class SyncQueueController {
         return ResponseEntity.ok(syncQueueService.getAllSyncQueueTrackersByQueueId(queueUuid));
     }
 
-    @GetMapping(value = BASE_URL_V1 + "/tracker/{queueUuid}")
+    @GetMapping(value = BASE_URL_V1 + "/tracker/queue/{queueUuid}")
     public ResponseEntity<List<SyncQueueTrackerDto>> getAllTrackerForCboProjectBySyncQueueUuid(@PathVariable UUID queueUuid){
         return ResponseEntity.ok(syncQueueService.getAllTrackerForCboProjectBySyncQueueUuid(queueUuid));
     }
+
+    // TODO Move these back to the top of sync controller, after upload
+
+    @GetMapping(value = BASE_URL_V1 + "/count/ip")
+    public ResponseEntity<List<SyncPerIp>> getSyncQueueCount(){
+        return ResponseEntity.ok(syncQueueService.getSyncQueuePerIP());
+    }
+
+    @GetMapping(value = BASE_URL_V1 + "/count/ip/date-range")
+    public ResponseEntity<List<SyncPerIp>> getSyncQueuePerIPByDateRange(@RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+                                                                        @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+        return ResponseEntity.ok(syncQueueService.getSyncQueuePerIPByDateRange(start,end));
+    }
+
+
+//    @GetMapping(value = BASE_URL_V1 + "/count/facility/date-range")
+//    public ResponseEntity<List<SyncPerFacility>> getSyncQueueCountForFacility(@RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate start,
+//                                                                              @RequestParam @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate end){
+//        return ResponseEntity.ok(syncQueueService.getSyncQueuePerFacility(start, end));
+//    }
+
+
 
 
 }

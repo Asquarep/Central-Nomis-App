@@ -11,7 +11,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-//import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,7 +33,6 @@ public class DonorController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-//    @PreAuthorize("hasAnyAuthority('donor_write', 'admin_write', 'all_permission')")
     public ResponseEntity<DonorDTO> save(@RequestBody DonorDTO entityDTO) {
 
         Donor donor = Donor.fromDto(entityDTO);
@@ -43,39 +41,34 @@ public class DonorController {
     }
 
     @GetMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('donor_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<DonorDTO> findById(@PathVariable("id") Long id) {
         Donor donor = donorService.findById(id).orElseThrow(() -> new EntityNotFoundException("Donor.class Id: " + String.valueOf(id)));
         return  ResponseEntity.ok(DonorDTO.fromEntity(donor));
     }
 
     @DeleteMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('donor_write', 'admin_write', 'all_permission')")
     public void delete(@PathVariable("id") Long id) {
 
         donorService.deleteById(id);
     }
 
     @GetMapping
-//    @PreAuthorize("hasAnyAuthority('donor_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<List<DonorDTO>> list() {
         return ResponseEntity.ok(donorService.findAll().stream().map(
-                DonorDTO::fromEntity).collect(Collectors.toList()
-        ));
+                DonorDTO::fromEntity).toList()
+        );
     }
 
     @GetMapping("/page-query")
-//    @PreAuthorize("hasAnyAuthority('donor_read', 'general_read', 'admin_read', 'all_permission')")
     public ResponseEntity<Page<DonorDTO>> pageQuery(Pageable pageable) {
         Page<Donor> donorPage = donorService.findAll(pageable);
         List<DonorDTO> dtoList = donorPage
                 .stream()
-                .map(DonorDTO::fromEntity).collect(Collectors.toList());
+                .map(DonorDTO::fromEntity).toList();
         return ResponseEntity.ok(new PageImpl<>(dtoList, pageable, donorPage.getTotalElements()));
     }
 
     @PutMapping("/{id}")
-//    @PreAuthorize("hasAnyAuthority('donor_write', 'admin_write', 'all_permission')")
     public ResponseEntity<DonorDTO> update(@RequestBody DonorDTO donorDTO, @PathVariable("id") Long id) {
         Donor donor = Donor.fromDto(donorDTO);
         return ResponseEntity.ok(DonorDTO.fromEntity(donorService.update(donor, id)));

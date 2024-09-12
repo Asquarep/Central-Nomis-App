@@ -109,7 +109,8 @@ const Enrollment = () => {
         <Box sx={{ paddingY: "20px" }}>
           <MatTablePage
             columns={columns}
-            data={householdList}
+            // data={householdList}
+            data={[]}
             tableHeader={"Vulnerable enrolled"}
           />
         </Box>

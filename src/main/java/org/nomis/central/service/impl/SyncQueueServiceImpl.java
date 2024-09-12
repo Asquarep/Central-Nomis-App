@@ -3,26 +3,29 @@ package org.nomis.central.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.FileDetail;
+import org.nomis.central.domain.dto.SyncPerFacility;
 import org.nomis.central.domain.dto.SyncQueueDto;
 import org.nomis.central.domain.dto.SyncQueueTrackerDto;
 import org.nomis.central.domain.entity.CboProject;
 import org.nomis.central.domain.entity.SyncQueue;
 import org.nomis.central.domain.entity.SyncQueueTracker;
+import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityNotFoundException;
+import org.nomis.central.repository.CboProjectRepository;
 import org.nomis.central.repository.SyncQueueRepository;
 import org.nomis.central.repository.SyncQueueTrackerRepository;
 
+import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.SyncQueueService;
 import org.springframework.beans.BeanUtils;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-
-import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static org.nomis.central.service.impl.SyncServiceImpl.MINUTES_IN_DAY;
+import static org.nomis.central.service.impl.SyncServiceImpl.UN_ARCHIVED;
 
 @Service
 @Slf4j
@@ -34,6 +37,8 @@ public class SyncQueueServiceImpl implements SyncQueueService {
     private final List<SyncQueueTrackerDto> queueTrackerDtos = new ArrayList<>();
     private static final LocalDateTime WAY_BACK_IN_TIME = LocalDateTime.of(1985, 1, 1, 1, 1, 1);
     private final CboProjectServiceImpl cboProjectService;
+    private final UserServiceImpl userServiceImpl;
+    private final CboProjectRepository cboProjectRepository;
     public static final String VERSION = "2.2.2";
     public static final String CONFIG_VERSION = "1.9";
 
@@ -140,113 +145,51 @@ public class SyncQueueServiceImpl implements SyncQueueService {
     }
 
 
-
-
-    public ResponseEntity<Set<String>> upload(
-            String genKey, String appKey, String version,
-            String configVersion, String historyUuid,
-            MultipartFile file, String cboProjectId) throws IOException {
-
-        log.info("entering the upload method in the serviceImpl....");
-
-        if (file == null) {
-            return getNumberOfFilesSynced(genKey);
-        }
-
-        // Check for sync version
-//        checkSyncVersion(version);
-
-        // Check config version
-//        checkConfigVersion(configVersion);
-
-        // Get CboProject by UID
-        CboProject cboProjectByUid = cboProjectService.getCboProjectByUid(cboProjectId);
-        String cboProjectUid = cboProjectByUid.getUid();
-
-        // Check app key validity
-//        ResponseEntity<String> keyServerMgtAppKey = syncService.forwardAppKeyForValidation(appKey, cboProjectUid);
-//
-//        if (keyServerMgtAppKey.getStatusCode() != HttpStatus.OK) {
-//            Set<String> error = new HashSet<>();
-//            error.add(keyServerMgtAppKey.getBody());
-//            return ResponseEntity.status(keyServerMgtAppKey.getStatusCode()).body(error);
-//        }
-//
-//        if (version.isEmpty()) {
-//            throw new EntityNotFoundException("Version required for syncing a file");
-//        }
-
-        // Process the file
-        String name = file.getOriginalFilename();
-        log.info("filename: {}",name);
-
-        if (name == null || name.isEmpty()) {
-            throw new IllegalArgumentException("File name cannot be null or empty");
-        }
-        log.info("Filename: {}", name);
-
-        FileDetail fileDetail = new FileDetail(historyUuid, historyUuid, name, version, genKey, appKey, cboProjectUid);
-        return syncService.ingestJson(file, cboProjectUid, fileDetail);
-    }
-
-
-    private void checkConfigVersion(String configVersion) {
-        if (configVersion != null && convertConfigVersionToInteger(configVersion)
-                < convertConfigVersionToInteger(CONFIG_VERSION)) {
-            throw new EntityNotFoundException("Config version not valid. Must be version " + CONFIG_VERSION + " and above.");
-        }
-    }
-
-
-    private void checkSyncVersion(String version) {
-        if (version == null || version.split("\\.").
-                length > 3 || convertSyncVersionToInteger(version) < convertSyncVersionToInteger(VERSION)) {
-            throw new EntityNotFoundException("Version not valid | must be equal to or greater than " + VERSION);
-        }
-    }
-
-
-
-
-    private Integer convertSyncVersionToInteger(String version) {
-        // split the version number by '.' and join the array, and get the first three values, and convert to integer
-        return Integer.parseInt(String.join("", version.split("\\.")).substring(0, 3));
-    }
-
-
-    private Integer convertConfigVersionToInteger(String version) {
-        // split the version number by '.' and join the array, and get the first two values, and convert to integer
-        return Integer.parseInt(String.join("", version.split("\\.")).substring(0, 2));
-    }
-
-
-    /**
-     * get Number Of Files Synced
-     *
-     * @return ResponseEntity<String>
-     * @Param genKey
-     */
     @Override
-    public ResponseEntity<Set<String>> getNumberOfFilesSynced(String genKey) {
-        Optional<SyncQueue> optionalSyncQueue = syncQueueRepository.findTopByGenKey(genKey);
-        SyncQueue syncQueue;
-        Set<String> name = new HashSet<>();
+    public List<SyncPerIp> getSyncQueuePerIP(){
+        LocalDateTime end = LocalDateTime.now();
+        LocalDateTime start = WAY_BACK_IN_TIME;
 
-        if (optionalSyncQueue.isPresent()) {
-            syncQueue = optionalSyncQueue.get();
-        }
-        else {
-            return ResponseEntity.ok(name);
-        }
-        return ResponseEntity
-                .ok(syncQueueTrackerRepository
-                        .findAllByCboProjectIdAndQueueUuidOrderByIdDesc(syncQueue
-                                .getCboProjectId(), syncQueue.getUuid())
-                        .stream()
-                        .map(SyncQueueTracker::getFileName)
-                        .collect(Collectors.toSet()));
+        User user = userServiceImpl.getCurrentLoggedInUser();
+
+        List<String> cboProjectUids = cboProjectRepository.findByUserIdAndArchivedStatus(user.getId(), UN_ARCHIVED)
+                .stream().map(CboProject::getUid)
+                .collect(Collectors.toList());
+
+        return syncQueueRepository.getSyncQueuePerIpAndDateRange(cboProjectUids, start, end);
     }
 
+
+    @Override
+    public List<SyncPerIp> getSyncQueuePerIPByDateRange(LocalDate start, LocalDate end) {
+
+        LocalDateTime startTime = start.atStartOfDay();
+        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+
+        User user = userServiceImpl.getCurrentLoggedInUser();
+        List<String> cboProjectUids = cboProjectRepository.findByUserIdAndArchivedStatus(user.getId(), UN_ARCHIVED)
+                .stream().map(CboProject::getUid)
+                .collect(Collectors.toList());
+
+        return syncQueueRepository.getSyncQueuePerIpAndDateRange(cboProjectUids, startTime, endTime);
+    }
+
+
+
+//    @Override
+//    public List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end) {
+//        LocalDateTime startTime = start.atStartOfDay();
+//        LocalDateTime endTime = end.atStartOfDay().plusMinutes(MINUTES_IN_DAY);
+//        log.info("Start Time: {}, End time: {}", startTime, endTime);
+//
+//
+//        User user = userServiceImpl.getCurrentLoggedInUser();
+//        List<String> cboProjectUids = cboProjectRepository.findByUserIdAndArchivedStatus(user.getId(), UN_ARCHIVED)
+//                .stream().map(CboProject::getUid)
+//                .collect(Collectors.toList());
+//
+//        return syncQueueRepository.getSyncQueuePerFacilityAndDateRange(cboProjectUids, startTime, endTime);
+//    }
 
 
 }

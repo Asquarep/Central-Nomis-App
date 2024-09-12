@@ -14,11 +14,12 @@ http.interceptors.response.use(
         return response;
     },
     error => {
+        // alert("ERROR")
         if (error.response) {
             const { data: responseData, status } = error.response;
             if (status == 401) {
+                toast.error(`Error: Unauthorized`);
                 authentication.logout()
-                toast.error(`Error: Invalid Token`);
             }
             if (responseData.error || responseData.errorDescription) {
                 toast.error(`Error: ${responseData?.error || responseData?.errorDescription}`);

@@ -19,6 +19,7 @@ import Setting from '../views/dashboard/settings/setting';
 import RolesAdd from '../views/dashboard/app/RolesAdd';
 import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
 import SyncConfig from '../views/dashboard/data/SyncConfig';
+import ServerConfig from '../views/dashboard/data/ServerConfig';
 
 
 
@@ -31,34 +32,6 @@ export const DefaultRouter = [
                 path: 'dashboard',
                 element: <Index />
             },
-            // {
-            //     path: 'dashboard/special-pages/billing',
-            //     element: <Billing />
-            // },
-            // {
-            //     path: 'dashboard/special-pages/calender',
-            //     element: <Calender />
-            // },
-            // {
-            //     path: 'dashboard/special-pages/kanban',
-            //     element: <Kanban />
-            // },
-            // {
-            //     path: 'dashboard/special-pages/pricing',
-            //     element: <Pricing />
-            // },
-            // {
-            //     path: 'dashboard/special-pages/timeline',
-            //     element: <Timeline />
-            // },
-            // {
-            //     path: 'dashboard/special-pages/rtl-support',
-            //     element: <RtlSupport/>,
-            // },
-            // {
-            //     path: 'dashboard/app/user-profile',
-            //     element: <UserProfile />
-            // },
             {
                 path: 'dashboard/app/user-add',
                 element: <UserAdd />
@@ -67,67 +40,6 @@ export const DefaultRouter = [
                 path: 'dashboard/app/user-list',
                 element: <UserList />
             },
-            // {
-            //     path: 'dashboard/admin/admin',
-            //     element: <Admin />
-            // },
-            // Widget
-            // {
-            //     path: 'dashboard/widget/widgetbasic',
-            //     element: <Widgetbasic />
-            // },
-            // {
-            //     path: 'dashboard/widget/widgetchart',
-            //     element: <Widgetchart />
-            // },
-            // {
-            //     path: 'dashboard/widget/widgetcard',
-            //     element: <Widgetcard />
-            // },
-            // Map
-            // {
-            //     path: 'dashboard/map/google',
-            //     element: <Google />
-            // },
-            // {
-            //     path: 'dashboard/map/vector',
-            //     element: <Vector />
-            // },
-            // // Form
-            // {
-            //     path: 'dashboard/form/form-element',
-            //     element: <FormElement />
-            // },
-            // {
-            //     path: 'dashboard/form/form-wizard',
-            //     element: <FormWizard />
-            // },
-            // {
-            //     path: 'dashboard/form/form-validation',
-            //     element: <FormValidation />
-            // },
-            // // Table
-            // {
-            //     path: 'dashboard/table/bootstrap-table',
-            //     element: <BootstrapTable />
-            // },
-            // {
-            //     path: 'dashboard/table/table-data',
-            //     element: <TableData />
-            // },
-            // // Icon
-            // {
-            //     path: 'dashboard/icon/solid',
-            //     element: <Solid />
-            // },
-            // {
-            //     path: 'dashboard/icon/outline',
-            //     element: <Outline />
-            // },
-            // {
-            //     path: 'dashboard/icon/dual-tone',
-            //     element: <DualTone />
-            // },
             {
                 path: 'system-configuration/userList',
                 element: <UserList />
@@ -185,6 +97,10 @@ export const DefaultRouter = [
                 element: <SyncConfig />
             },
             {
+                path: 'data/server-config',
+                element: <ServerConfig />
+            },
+            {
                 path: 'system-configuration/userGroups',
                 element: <UserGroups />
             },
@@ -206,8 +122,7 @@ export const DefaultRouter = [
             },
             {
                 path: 'system-configuration/account',
-                element: <Account />,
-                permissions: ["admin_route"]
+                element: <Account />
             },
             {
                 path: 'system-configuration/setting',
