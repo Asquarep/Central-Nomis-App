@@ -2,14 +2,8 @@ package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.domain.dto.FileDetail;
-import org.nomis.central.domain.dto.SyncPerFacility;
-import org.nomis.central.domain.dto.SyncQueueDto;
-import org.nomis.central.domain.dto.SyncQueueTrackerDto;
-import org.nomis.central.domain.entity.CboProject;
-import org.nomis.central.domain.entity.SyncQueue;
-import org.nomis.central.domain.entity.SyncQueueTracker;
-import org.nomis.central.domain.entity.User;
+import org.nomis.central.domain.dto.*;
+import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.CboProjectRepository;
 import org.nomis.central.repository.SyncQueueRepository;
@@ -17,7 +11,10 @@ import org.nomis.central.repository.SyncQueueTrackerRepository;
 
 import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.SyncQueueService;
+import org.nomis.central.utils.PaginationUtil;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -174,7 +171,66 @@ public class SyncQueueServiceImpl implements SyncQueueService {
         return syncQueueRepository.getSyncQueuePerIpAndDateRange(cboProjectUids, startTime, endTime);
     }
 
+    @Override
+    public PageDTO getPageQuerySyncQueueTracker(Pageable pageable) {
+        Page<SyncQueueTracker> syncQueueTrackerPage = findAllSyncQueueTracker(pageable);
+        return PaginationUtil.generatePagination(syncQueueTrackerPage, getSyncQueueTrackerFromPage(syncQueueTrackerPage));
+    }
 
+
+
+    private Page<SyncQueueTracker> findAllSyncQueueTracker(Pageable pageable) {
+        Page<SyncQueueTracker> syncQueueTrackerPage = syncQueueTrackerRepository.findAll(pageable);
+        if (syncQueueTrackerPage.isEmpty()) {
+            throw new EntityNotFoundException("No sync queue tracker found");
+        }
+        return syncQueueTrackerPage;
+    }
+
+
+    public List<SyncQueueTrackerDto> getSyncQueueTrackerFromPage(Page<SyncQueueTracker> page) {
+        return page.getContent().stream()
+                .map(this::mapToSyncQueueTrackerDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    private SyncQueueTrackerDto mapToSyncQueueTrackerDTO(SyncQueueTracker syncQueueTracker) {
+        SyncQueueTrackerDto syncQueueTrackerDTO = new SyncQueueTrackerDto();
+        BeanUtils.copyProperties(syncQueueTracker, syncQueueTrackerDTO);
+        return syncQueueTrackerDTO;
+    }
+
+
+
+    //sync queue pagination
+    @Override
+    public PageDTO getPageQuerySyncQueue(Pageable pageable) {
+        Page<SyncQueue> syncQueuePage = findAllSyncQueue(pageable);
+        return PaginationUtil.generatePagination(syncQueuePage, getSyncQueueFromPage(syncQueuePage));
+    }
+
+    private Page<SyncQueue> findAllSyncQueue(Pageable pageable) {
+        Page<SyncQueue> syncQueuePage = syncQueueRepository.findAll(pageable);
+        if (syncQueuePage.isEmpty()) {
+            throw new EntityNotFoundException("No sync queue found");
+        }
+        return syncQueuePage;
+    }
+
+
+    public List<SyncQueueDto> getSyncQueueFromPage(Page<SyncQueue> page) {
+        return page.getContent().stream()
+                .map(this::mapToSyncQueueDTO)
+                .collect(Collectors.toList());
+    }
+
+
+    private SyncQueueDto mapToSyncQueueDTO(SyncQueue syncQueue) {
+        SyncQueueDto syncQueueDTO = new SyncQueueDto();
+        BeanUtils.copyProperties(syncQueue, syncQueueDTO);
+        return syncQueueDTO;
+    }
 
 //    @Override
 //    public List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end) {

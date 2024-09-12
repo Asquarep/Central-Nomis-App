@@ -96,9 +96,6 @@ const UploadData = (props) => {
     customNavigate(link);
   }
 
-  const handleConfirm = () => {
-    doNavigate('/data/uploadstatus')
-  };
   const returnUploadStatus = (fileName) => {
     if (currentlyUploading === fileName) {
       return (
@@ -188,6 +185,10 @@ const UploadData = (props) => {
     setZipFile(null);
     setDatimIdError("");
     // document.getElementById('zipFile').value = '';
+  }
+
+  const goBack = () => {
+    doNavigate("../data/uploadstatus")
   }
 
   
@@ -500,6 +501,7 @@ const UploadData = (props) => {
         <Button
           variant="outline"
           style={{ width: "150px", borderRadius: "8px", borderColor: '#0C795E', color: '#0C795E' }}
+          onClick={() => goBack()}
         >
           Cancel
         </Button>

@@ -1,7 +1,9 @@
 package org.nomis.central.service;
 
 import org.nomis.central.domain.dto.ApiResponse;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.PermissionRequest;
+import org.springframework.data.domain.Pageable;
 
 public interface PermissionService {
 
@@ -10,4 +12,5 @@ public interface PermissionService {
     ApiResponse deletePermission(String code);
     ApiResponse getAllPermissions();
     ApiResponse findByCode(String code);
+    PageDTO getPageQueryPermission(Pageable pageable);
 }

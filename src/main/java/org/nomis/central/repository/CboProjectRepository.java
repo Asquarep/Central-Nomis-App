@@ -23,6 +23,8 @@ public interface CboProjectRepository extends JpaRepository<CboProject, Long>, J
     Optional<CboProject> findTopByCboIdAndDonorIdAndImplementerIdAndArchivedOrderByIdDesc(Long cboId, Long donorId, Long implementerId, int archived);
 
     List<CboProject> findAllByArchived(int archived);
+
+    @Query(value = "SELECT * FROM cbo_project where archived = ?1 ", nativeQuery = true)
     Page<CboProject> findAllByArchived( int archived, Pageable pageable);
 
     @Query(value = "SELECT cp.* FROM cbo_project cp JOIN application_user_cbo_project aucp ON aucp.cbo_project_id = cp.id " +

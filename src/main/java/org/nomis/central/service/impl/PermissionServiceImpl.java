@@ -2,17 +2,20 @@ package org.nomis.central.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.PermissionRequest;
-import org.nomis.central.domain.dto.PermissionResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.Permission;
+import org.nomis.central.domain.entity.Role;
 import org.nomis.central.exception.*;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.service.PermissionService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -116,6 +119,29 @@ public class PermissionServiceImpl implements PermissionService {
                 .message("Permission found")
                 .data(permissionResponse)
                 .build();
+    }
+
+    @Override
+    public PageDTO getPageQueryPermission(Pageable pageable) {
+        Page<Permission> permissionPage = findAllPermissions(pageable);
+        return PaginationUtil.generatePagination(permissionPage, getPermissionsFromPage(permissionPage));
+    }
+
+
+
+    private Page<Permission> findAllPermissions(Pageable pageable) {
+        Page<Permission> rolePage = permissionRepository.findAll(pageable);
+        if (rolePage.isEmpty()) {
+            throw new EntityNotFoundException("No permission found");
+        }
+        return rolePage;
+
+    }
+
+    public List<PermissionResponse> getPermissionsFromPage(Page<Permission> page) {
+        return page.getContent().stream()
+                .map(PermissionResponse::fromEntity)
+                .collect(Collectors.toList());
     }
 
 

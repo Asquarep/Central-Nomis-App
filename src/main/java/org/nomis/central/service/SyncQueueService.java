@@ -1,10 +1,11 @@
 package org.nomis.central.service;
 
 
-import org.nomis.central.domain.dto.SyncPerFacility;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.dto.SyncQueueDto;
 import org.nomis.central.domain.dto.SyncQueueTrackerDto;
 import org.nomis.central.domain.entity.SyncQueueTracker;
+import org.springframework.data.domain.Pageable;
 
 
 import java.time.LocalDate;
@@ -19,6 +20,6 @@ public interface SyncQueueService {
     List<SyncQueueTrackerDto> getAllTrackerForCboProjectBySyncQueueUuid(UUID syncQueueUuid);
     List<SyncPerIp> getSyncQueuePerIP();
     List<SyncPerIp> getSyncQueuePerIPByDateRange(LocalDate start, LocalDate end);
-//    List<SyncPerFacility> getSyncQueuePerFacility(LocalDate start, LocalDate end);
-
+    PageDTO getPageQuerySyncQueueTracker(Pageable pageable);
+    PageDTO getPageQuerySyncQueue(Pageable pageable);
 }

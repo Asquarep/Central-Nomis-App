@@ -4,8 +4,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.nomis.central.domain.dto.ImplementerDTO;
+import org.nomis.central.domain.dto.PageDTO;
 import org.nomis.central.domain.entity.Implementer;
 import org.nomis.central.service.ImplementerService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -57,6 +59,11 @@ public class ImplementerController {
     @ResponseStatus(HttpStatus.OK)
     public void delete(@PathVariable Long id) {
         implementerService.deleteImplementer(id);
+    }
+
+    @GetMapping( "/page-query")
+    public ResponseEntity<PageDTO> pageQueryImplementer(Pageable pageable) {
+        return ResponseEntity.ok(implementerService.getPageQueryimplementer(pageable));
     }
 
 }

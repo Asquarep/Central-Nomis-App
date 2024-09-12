@@ -77,9 +77,14 @@ public class CboProjectController {
         return new ResponseEntity<>(cboProjectService.getCboProjectsFromPage(page), headers, HttpStatus.OK);
     }
 
+//    @GetMapping("/page-query")
+//    public ResponseEntity<PageDTO> pageQuery(Pageable pageable) {
+//        return ResponseEntity.ok(cboProjectService.getPageQuery(pageable));
+//    }
+
     @GetMapping("/page-query")
-    public ResponseEntity<PageDTO> pageQuery(Pageable pageable) {
-        return ResponseEntity.ok(cboProjectService.getPageQuery(pageable));
+    public ResponseEntity<Page<CboProjectDTO>> pageQuery(Pageable pageable) {
+        return ResponseEntity.ok(cboProjectService.findAll(pageable).map(CboProjectDTO::fromEntity));
     }
 
 
@@ -109,9 +114,10 @@ public class CboProjectController {
     public ResponseEntity<CboProjectDTO> save(@Valid @RequestBody CboProjectDTO cboProjectDTO) {
         CboProject cboProject  = cboProjectService.save(CboProject.fromDto(cboProjectDTO));
         cboProjectService.saveProjectLocation(cboProjectDTO, cboProject.getId());
-
         return ResponseEntity.ok(CboProjectDTO.fromEntity(cboProject));
     }
+
+
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

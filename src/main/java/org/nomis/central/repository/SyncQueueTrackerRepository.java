@@ -19,7 +19,16 @@ public interface SyncQueueTrackerRepository extends JpaRepository<SyncQueueTrack
 
     List<SyncQueueTracker> findAllByQueueUuidOrderByIdDesc(UUID queueUuid);
 
+
+
     List<SyncQueueTracker> findAllByCboProjectIdAndQueueUuidOrderByIdDesc(String cboProjectId, UUID syncQueueUuid);
+
+    @Query(value = "SELECT * from sync_queue_tracker WHERE cbo_project_id = ?1 AND file_name=?2 LIMIT 1", nativeQuery = true)
+    Optional<SyncQueueTracker> findByFacilityIdAndFileName(String cboProjectId, String fileName);
+
+    @Query(value = "SELECT distinct cbo_project_id FROM sync_queue_tracker " +
+            "WHERE status != ?1 and cbo_project_id is not null", nativeQuery = true)
+    List<String> checkForFileStatusForFacility(String status);
 
     @Query(value = "SELECT * FROM sync_queue_tracker where file_name=?1 " +
             "and cbo_project_id=?2 LIMIT 1", nativeQuery = true)
@@ -31,7 +40,7 @@ public interface SyncQueueTrackerRepository extends JpaRepository<SyncQueueTrack
     Integer countFilesByQueueUuidAndStatus(List<String> status, UUID queueUuid, LocalDateTime start, LocalDateTime end);
 
 
+    Optional<SyncQueueTracker> findTopByFileNameAndCboProjectId(String fileName,String cboProjectId1);
 
-
-
+    Optional<SyncQueueTracker> findByCboProjectId(String cboProjectId);
 }

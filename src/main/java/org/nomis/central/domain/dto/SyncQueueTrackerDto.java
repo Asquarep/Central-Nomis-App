@@ -18,7 +18,7 @@ public class SyncQueueTrackerDto {
     private String status;
     private LocalDateTime timeCreated;
     private Integer archived;
-    private Long cboProjectId;
+    private String cboProjectId;
     private String createdBy;
     private UUID historyUuid;
     private UUID uuid;

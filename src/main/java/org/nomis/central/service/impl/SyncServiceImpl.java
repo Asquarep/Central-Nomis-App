@@ -7,14 +7,15 @@ import org.nomis.central.domain.dto.SyncCatalogue;
 import org.nomis.central.domain.entity.*;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.repository.*;
-import org.nomis.central.service.SyncPerIp;
 import org.nomis.central.service.SyncService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,7 +33,9 @@ public class SyncServiceImpl  implements SyncService {
     public static final String UPLOADED = "Uploaded";
     public static final int UN_ARCHIVED = 0;
     private final UserServiceImpl userServiceImpl;
-    private String API_URL = "/api/v1/sync-file/receive-data";
+    private String API_URL = "/api/v1/sync-file/import";
+
+    public static final String FILE_SERVER = "file-server";
 
     private final CboProjectServiceImpl cboProjectService;
 
@@ -47,6 +50,8 @@ public class SyncServiceImpl  implements SyncService {
     private final SyncQueueTrackerRepository syncQueueTrackerRepository;
 
     private final OrganisationUnitRepository orgUnitRepository;
+
+    private final  SyncServerConfigRepository syncServerConfigRepository;
 
     public static final String GEN_KEY = "genKey";
     public static final String VERSION = "2.2.2";
@@ -64,6 +69,7 @@ public class SyncServiceImpl  implements SyncService {
             MultipartFile file, String cboProjectId) throws IOException {
 
         log.info("entering the upload method in the serviceImpl....");
+        log.info("GENKEY.... {}", genKey);
 
         if (file == null) {
             return getNumberOfFilesSynced(genKey);
@@ -147,15 +153,16 @@ public class SyncServiceImpl  implements SyncService {
         log.info("json name {}",jsonFileName);
 
         SyncQueue syncQueue;
-       // byte[] data = file.getBytes();
+        byte[] data = file.getBytes();
 
         //forwarding..
-//        ResponseEntity<String> response = sendingToFileServer(data, file.getOriginalFilename(), uid, fileDetail);
-//        //check if successful...
-//        if(!response.getStatusCode().is2xxSuccessful()) {
-//            //return ResponseEntity.status(response.getStatusCode()).body("Error sending file: " + response.getBody());
-//            throw new RuntimeException(response.getBody());
-//        }
+        ResponseEntity<String> response = sendingToFileServer(data, file.getOriginalFilename(), cboProjectId, fileDetail);
+        log.info("response: {}",response);
+        //check if successful...
+        if(!response.getStatusCode().is2xxSuccessful()) {
+            //return ResponseEntity.status(response.getStatusCode()).body("Error sending file: " + response.getBody());
+            throw new RuntimeException(response.getBody());
+        }
 
         Optional<SyncQueue> optionalSyncQueue = syncQueueRepository.findTopByGenKey(fileDetail.getGenKey());
 
@@ -213,6 +220,81 @@ public class SyncServiceImpl  implements SyncService {
                 .map(SyncQueueTracker::getFileName)
                 .collect(Collectors.toSet()));
     }
+
+
+
+    /**
+     * sending file to File Server
+     * @Param data
+     * @Param folder
+     * @Param datimId
+     * @Param version
+     * @Param fileDetail
+     * @return boolean
+     */
+    @Override
+    public ResponseEntity<String> sendingToFileServer(byte[] data, String folder, String cboProjectId, FileDetail fileDetail) throws IOException {
+
+        ResponseEntity<String> responseEntity = pushToServer(data, cboProjectId, fileDetail);
+
+        if (responseEntity.getStatusCode() != HttpStatus.OK) {
+            log.info("responseEntity not successful {}", responseEntity.getBody());
+        }
+
+        log.info("responseEntity successful {}", responseEntity.getBody());
+
+        return ResponseEntity.status(responseEntity.getStatusCode())
+                .body("Error sending data: " + responseEntity.getBody());
+
+    }
+
+
+
+    private ResponseEntity<String> pushToServer(byte[] data, String cboProjectId, FileDetail fileDetail) {
+
+        HttpHeaders headers = new HttpHeaders();
+
+        headers.setContentType(MediaType.APPLICATION_STREAM_JSON);
+
+        headers.set(VERSION, fileDetail.getVersion());
+        headers.set(GEN_KEY, fileDetail.getGenKey());
+        log.info("gen key is {}", fileDetail.getGenKey());
+
+
+
+        HttpEntity<byte[]> request = new HttpEntity<>(data, headers);
+        SyncServerConfig syncServerConfig = findByServerName(FILE_SERVER);
+
+        String apiUrl = syncServerConfig.getUrl() + API_URL + "/%s/%s/%s/%s?generationKey=%s";
+        apiUrl = String.format(apiUrl, cboProjectId,
+                fileDetail.getHistory(), fileDetail.getTracker(),
+                fileDetail.getFileName(),
+                URLEncoder.encode(fileDetail.getGenKey(), java.nio.charset.StandardCharsets.UTF_8)
+        );
+        log.info("apiUrl {}", apiUrl);
+
+        RestTemplate restTemplate = new RestTemplate();
+
+        return restTemplate.exchange(apiUrl, HttpMethod.POST, request, String.class);
+    }
+
+
+    private SyncServerConfig findByServerName(String serverName){
+        return syncServerConfigRepository
+                .findByServerName(serverName)
+                .orElseThrow(()-> new EntityNotFoundException("Config not found"));
+    }
+
+
+    /**
+     * get facility Id
+     * @Param datimId
+     * @return Long
+     */
+//    private Long getCboProjectId(String cboProjectId){
+//        return syncQueueRepository.findCboProjectId(cboProjectId);
+//    }
+
 
     /**
      * get Number Of Files Synced

@@ -3,9 +3,7 @@ package org.nomis.central.service.impl;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
-import org.nomis.central.domain.dto.ApiResponse;
-import org.nomis.central.domain.dto.RoleRequest;
-import org.nomis.central.domain.dto.RoleResponse;
+import org.nomis.central.domain.dto.*;
 import org.nomis.central.domain.entity.Menu;
 import org.nomis.central.domain.entity.Permission;
 import org.nomis.central.domain.entity.Role;
@@ -13,12 +11,14 @@ import org.nomis.central.domain.entity.User;
 import org.nomis.central.exception.EntityAlreadyExistException;
 import org.nomis.central.exception.EntityNotFoundException;
 import org.nomis.central.domain.mapper.ApiMapper;
-import org.nomis.central.repository.ApplicationUserRoleRepository;
 import org.nomis.central.repository.MenuRepository;
 import org.nomis.central.repository.PermissionRepository;
 import org.nomis.central.repository.RoleRepository;
 import org.nomis.central.repository.UserRepository;
 import org.nomis.central.service.RoleService;
+import org.nomis.central.utils.PaginationUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -87,9 +87,13 @@ public class RoleServiceImpl implements RoleService {
 
 
     @Override
-    public ApiResponse updateRole(String userUuid, RoleRequest roleRequest) {
-        Role role = roleRepository.findByName(roleRequest.getName())
-                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
+    public ApiResponse updateRole(String code, RoleRequest roleRequest) {
+
+        Role role = roleRepository.findByCode(code)
+                .orElseThrow(() -> new EntityNotFoundException("Role with name " + code + " not found"));
+
+//        Role role = roleRepository.findByName(roleRequest.getName())
+//                .orElseThrow(() -> new EntityNotFoundException("Role with name " + roleRequest.getName() + " not found"));
 
         log.info("Role Found: {}", role);
 
@@ -98,6 +102,7 @@ public class RoleServiceImpl implements RoleService {
         validatePermissions(roleRequest);
 
         Set<Menu> menus = assignMenuRole(roleRequest.getMenuIds());
+
         role.setName(roleRequest.getName());
         role.setDescription(roleRequest.getDescription());
         role.setPermissions(permissions);
@@ -159,7 +164,6 @@ public class RoleServiceImpl implements RoleService {
 
 
 
-
     @Override
     public ApiResponse getRoleByCode(String code) {
 
@@ -199,6 +203,26 @@ public class RoleServiceImpl implements RoleService {
                 .message("Roles Retrieved Successfully")
                 .data(roleResponses)
                 .build();
+    }
+
+    @Override
+    public PageDTO getPageQueryRoles(Pageable pageable) {
+        Page<Role> rolePage = findAllRoles(pageable);
+        return PaginationUtil.generatePagination(rolePage, getRoleFromPage(rolePage));
+    }
+
+    private Page<Role> findAllRoles(Pageable pageable) {
+        Page<Role> rolePage = roleRepository.findAll(pageable);
+        if (rolePage.isEmpty()) {
+            throw new EntityNotFoundException("No roles found");
+        }
+        return rolePage;
+    }
+
+    public List<RoleResponse> getRoleFromPage(Page<Role> page) {
+        return page.getContent().stream()
+                .map(apiMapper::mapRoleToResponse)
+                .collect(Collectors.toList());
     }
 
 

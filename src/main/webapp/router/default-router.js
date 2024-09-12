@@ -20,6 +20,7 @@ import RolesAdd from '../views/dashboard/app/RolesAdd';
 import MenuManagements from '../views/dashboard/menuManagements/MenuManagements';
 import SyncConfig from '../views/dashboard/data/SyncConfig';
 import ServerConfig from '../views/dashboard/data/ServerConfig';
+// import ServerConfig from '../views/dashboard/data/ServerConfig';
 
 
 

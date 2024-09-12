@@ -22,8 +22,12 @@ import org.nomis.central.repository.*;
 import org.nomis.central.security.JwtService;
 import org.nomis.central.security.SecurityUtils;
 import org.nomis.central.service.UserService;
+
+import org.nomis.central.utils.PaginationUtil;
 import org.nomis.central.utils.TokenGenerator;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -35,6 +39,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+
 
 import static org.nomis.central.utils.Constants.ACTIVATED;
 import static org.nomis.central.utils.Constants.ARCHIVED;
@@ -59,6 +64,7 @@ public class UserServiceImpl implements UserService {
     private final ApplicationUserCboProjectRepository applicationUserCboProjectRepository;
 
 
+
     @Override
     public ApiResponse register(ManagedUserVM request) throws MessagingException {
 
@@ -81,6 +87,8 @@ public class UserServiceImpl implements UserService {
                 .build();
 
         User savedUser = userRepository.save(user);
+
+
 
         //AssignUserToOrganisation(request, savedUser);
         AssignUserToCBOProjects(request,savedUser);
@@ -188,6 +196,9 @@ public class UserServiceImpl implements UserService {
 
     }
     private void AssignUserToCBOProjects(RegistrationRequest request, User user) {
+        if (user.getId() != 0){
+            applicationUserCboProjectRepository.deleteByApplicationUserId(user.getId());
+        }
         Set<ApplicationUserCboProject> appUserCboProjects = request.getCboProjectIds().stream()
                 .map(cboProjectId-> {
                     ApplicationUserCboProject applicationUserCboProject = new ApplicationUserCboProject();
@@ -258,6 +269,8 @@ public class UserServiceImpl implements UserService {
         } catch (MessagingException e) {
             throw new RuntimeException(e);
         }
+
+
 
         return AuthenticationResponse.builder()
                 .token(shouldSendToken ? null : jwtToken)
@@ -343,6 +356,8 @@ public class UserServiceImpl implements UserService {
     public Optional<User> getUserWithRoles() {
         return SecurityUtils.getCurrentUserLogin().flatMap(userRepository::findOneWithRoleByUserName);
     }
+
+
 
     @Transactional
     @Override
@@ -511,6 +526,32 @@ public class UserServiceImpl implements UserService {
                 .statusCode(String.valueOf(HttpStatus.OK.value()))
                 .message("Password reset successfully")
                 .build();
+    }
+
+
+    @Override
+    public PageDTO getPageQueryUsers(Pageable pageable) {
+        Page<User> userPage = findAllUsers(pageable);
+        return PaginationUtil.generatePagination(userPage, getUsersFromPage(userPage));
+    }
+
+
+    public Page<User> findAllUsers(Pageable pageable) {
+
+        Page<User> usersPage = userRepository.findAll(pageable);
+
+        if (usersPage.isEmpty()) {
+            throw new EntityNotFoundException("No users found");
+        }
+
+        return usersPage;
+    }
+
+
+    public List<UserResponse> getUsersFromPage(Page<User> page) {
+        return page.getContent().stream()
+                .map(apiMapper::mapUserToResponse)
+                .collect(Collectors.toList());
     }
 
 

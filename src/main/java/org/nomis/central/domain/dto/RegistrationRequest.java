@@ -31,13 +31,12 @@ public class RegistrationRequest{
     private String email;
     @NotEmpty(message = "phone number is required")
     @NotBlank(message = "phone number is required")
+    @Size(min = 11, max = 11, message = "Phone number must be exactly 11 digits")
+    @Pattern(regexp = "^[0-9]+$", message = "Phone number must contain only digits")
     private String phoneNumber;
     private List<String> roles = new ArrayList<>();
-    @NotEmpty(message = "organization is required")
-    @NotBlank(message = "organization is required")
     private String  organizationName;
     private Long organisationId;
-    //private List<Long> organisationIds;
     private List<Long> cboProjectIds;
 
 }

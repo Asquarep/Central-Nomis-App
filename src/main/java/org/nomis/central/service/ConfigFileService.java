@@ -1,8 +1,7 @@
 package org.nomis.central.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.nomis.central.domain.dto.*;
-import org.nomis.central.domain.entity.ConfigFile;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -18,5 +17,5 @@ public interface ConfigFileService {
 
     String getAppKey(String configId);
 
-
+    PageDTO getPageQueryConfigFile(Pageable pageable);
 }
